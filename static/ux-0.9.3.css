@@ -1,0 +1,10 @@
+/* SGQIA 0.9.3: alterações pontuais para cadastro e cópias. */
+.first-revision-card{border:1px solid #bdd8ca;background:#fcfefd}
+.first-revision-card input[type=file]{width:100%;max-width:100%;padding:12px;border:1px dashed #88b9a2;border-radius:9px;box-sizing:border-box}
+.ux-issued-row{background:#edf9f1}
+.ux-return-form{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:9px}
+.ux-return-form label{font-size:12px;min-width:132px}
+.ux-return-form select{max-width:225px}
+
+/* Identificação do build para homologação: evita confundir instalações. */
+.app-build-version{display:block;margin-top:10px;color:#a9c7bb;font-size:11px;font-weight:600;letter-spacing:.02em}

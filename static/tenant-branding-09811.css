@@ -1,0 +1,36 @@
+/* SGQIA 0.9.8.11: somente no ambiente autenticado do cliente; login e Super Master preservados. */
+:root {
+  --platform-nav:var(--tenant-nav, #0b241f);
+  --platform-nav-hover:var(--tenant-nav-bottom, #071b17);
+  --nav:var(--tenant-nav, #0b241f);
+  --nav-2:var(--tenant-nav-bottom, #071b17);
+}
+.platform-layout .primary-sidebar {
+  background:linear-gradient(180deg,var(--tenant-nav, #0b241f), var(--tenant-nav-bottom,#071b17));
+}
+.platform-layout .primary-sidebar .primary-nav-label,
+.platform-layout .primary-sidebar .primary-bottom small,
+.platform-layout .primary-sidebar .tenant-mini small,
+.platform-layout .primary-sidebar .primary-logout {
+  color:var(--tenant-muted,#8eaea4);
+}
+.platform-layout .primary-sidebar .primary-nav-link .module-glyph { color:#d0dfea; }
+.platform-layout .primary-sidebar .primary-nav-link.active .module-glyph { color:#fff; }
+.platform-layout .module-subnav a.active,
+.platform-layout .module-subnav a:hover {background:var(--accent-soft);color:var(--accent)}
+.platform-layout .primary-brand.tenant-branded {
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:4px 5px 13px;
+}
+.tenant-brand-panel {
+  background:#fff;min-height:70px;border-radius:11px;padding:10px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 7px 19px rgba(0,0,0,.16);
+}
+.tenant-brand-panel img {display:block;max-width:100%;max-height:56px;object-fit:contain}
+.tenant-brand-caption {font-size:10px;font-weight:700;text-align:center;letter-spacing:.045em;color:#dbe7f0}
+.platform-layout .tenant-mini.tenant-logo-active {padding:8px 11px}
+.platform-layout .tenant-mini.tenant-logo-active .tenant-mini-logo {display:none}
+.platform-layout .tenant-mini.tenant-logo-active strong {max-width:175px}
+.platform-layout .primary-brand.tenant-branded + .tenant-mini { margin-top:0; }
+/* Evita usar verde fixo como cor de selecao em paginas de cliente. */
+.platform-layout .primary-nav-link.active {box-shadow:inset 3px 0 0 var(--accent)}
+.platform-layout .workflow-step.on {background:var(--accent-soft);color:var(--accent)}
