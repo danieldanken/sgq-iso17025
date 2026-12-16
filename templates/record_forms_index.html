@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Registros por formulário{% endblock %}
+{% block content %}
+<div class="sgqr">
+ <h1 class="sgqr-heading">Gerar e consultar registros</h1>
+ <p class="sgqr-lead">Escolha o formulário controlado. O SGQIA mantém o vínculo com a revisão utilizada e numera os registros automaticamente.</p>
+ {% if forms %}<div class="sgq74-table-wrap" tabindex="0" role="region" aria-label="Formulários vigentes"><table class="sgq74-table"><thead><tr><th>Código</th><th>Formulário</th><th>Revisão</th><th>Área</th><th>Ações</th></tr></thead><tbody>{% for doc,rev in forms %}<tr><td><strong>{{doc.code}}</strong></td><td>{{doc.title}}</td><td>{{rev.revision}}</td><td>{{doc.area or 'Formulário controlado'}}</td><td><div class="sgq74-row-actions sgq75-form-actions"><a class="btn secondary small" href="/documents/{{doc.id}}/records" aria-label="Consultar registros de {{doc.code}}">Consultar</a>{% if can_create %}<a class="btn primary small" href="/records/from-form/{{doc.id}}" aria-label="Gerar registro de {{doc.code}}"><span aria-hidden="true">+</span> Gerar registro</a>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="sgqr-empty">Não há formulário vigente disponível para seu perfil.</div>{% endif %}</div>{% endblock %}

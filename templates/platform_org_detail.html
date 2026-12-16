@@ -1,0 +1,133 @@
+{% extends 'platform_admin_base.html' %}{% block title %}{{org.name}}{% endblock %}{% block topbar %}{{org.name}}{% endblock %}
+{% block content %}
+<div class="page-head owner-page-head"><div><a class="back-link" href="/platform">← Voltar aos clientes</a><h1>{{org.name}}</h1><p>Administração comercial, implantação, nuvem, Masters e módulos contratados.</p></div><div class="page-actions"><form method="post" action="/platform/organizations/{{org.id}}/toggle"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn secondary">{% if org.active %}Suspender cliente{% else %}Reativar cliente{% endif %}</button></form>{% set active_masters=masters|selectattr('active')|list %}{% if org.active and active_masters %}<form method="post" action="/platform/impersonate/{{active_masters[0].id}}"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn primary">Entrar como Master</button></form>{% endif %}</div></div>
+
+<nav class="p78-client-nav" aria-label="Seções do cliente"><a class="p78-tile" href="#sgq7-ready"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg><span>Situação</span></a><a class="p78-tile" href="#identidade"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><path d="M7 10h.01M10 7h.01M15 7h.01M18 11h.01"/></svg><span>Identidade visual</span></a><a class="p78-tile" href="#implantation"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></svg><span>Implantação</span></a><a class="p78-tile" href="#cloud"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a5 5 0 0 1-.8-9.9A7 7 0 0 1 19 10a4 4 0 0 1-1 8H6Z"/></svg><span>Armazenamento</span></a><a class="p78-tile" href="#masters"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Masters</span></a><a class="p78-tile" href="#modules"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Módulos</span></a><a class="p78-tile" href="#sgq7-tenant-users"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Usuários</span></a></nav>
+<section id="sgq7-ready" class="panel pilot-checklist"><div class="panel-head"><div><h2>Checklist de implantação</h2><p>Visão rápida para saber se o ambiente já está pronto para o piloto.</p></div><span class="module-status {% if checklist.master and checklist.module and checklist.cloud and checklist.data %}enabled{% else %}planned{% endif %}">{% if checklist.master and checklist.module and checklist.cloud and checklist.data %}pronto para piloto{% else %}em preparação{% endif %}</span></div>
+<div class="checklist-grid">
+  <div class="check-item {% if checklist.master %}done{% endif %}"><span>{% if checklist.master %}✓{% else %}1{% endif %}</span><div><strong>Master ativo</strong><small>Responsável do cliente definido</small></div></div>
+  <div class="check-item {% if checklist.module %}done{% endif %}"><span>{% if checklist.module %}✓{% else %}2{% endif %}</span><div><strong>Módulo documental</strong><small>Licença liberada para o cliente</small></div></div>
+  <div class="check-item {% if checklist.cloud %}done{% endif %}"><span>{% if checklist.cloud %}✓{% else %}3{% endif %}</span><div><strong>Nuvem planejada</strong><small>Repositório oficial definido</small></div></div>
+  <div class="check-item {% if checklist.data %}done{% endif %}"><span>{% if checklist.data %}✓{% else %}4{% endif %}</span><div><strong>Dados carregados</strong><small>{{document_count}} documento(s) cadastrado(s)</small></div></div>
+</div></section>
+
+<div class="grid-2 owner-org-grid top-gap"><section class="panel"><div class="panel-head"><div><h2>Dados comerciais</h2><p>Configurações do cliente.</p></div><span class="module-status {% if org.active %}enabled{% else %}planned{% endif %}">{% if org.active %}cliente ativo{% else %}cliente suspenso{% endif %}</span></div><form method="post" action="/platform/organizations/{{org.id}}/update" class="form-grid two"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><label class="span2">Nome da organização<input name="name" value="{{org.name}}" required></label><label class="span2">Observações comerciais<textarea name="commercial_note" placeholder="Contrato, escopo comercial, observações...">{{org.commercial_note or ''}}</textarea></label><div class="span2 actions"><button class="btn primary">Salvar dados</button></div></form></section>
+<section class="panel"><div class="panel-head"><div><h2>Resumo do ambiente</h2><p>Dados úteis antes de acessar o cliente.</p></div></div><div class="detail-list"><div><span>Identificador</span><strong>{{org.slug}}</strong></div><div><span>Usuários cadastrados</span><strong>{{users|length}}</strong></div><div><span>Masters ativos</span><strong>{{masters|selectattr('active')|list|length}}</strong></div><div><span>Documentos cadastrados</span><strong>{{document_count}}</strong></div><div><span>Criado em</span><strong>{{org.created_at.strftime('%d/%m/%Y')}}</strong></div></div><div class="security-note compact"><strong>Senha:</strong> nenhuma senha atual é recuperável. Redefina quando necessário ou use acesso assistido.</div></section></div>
+
+
+<section class="panel top-gap" id="identidade">
+  <div class="panel-head"><div><h2>Identidade visual do laboratório</h2>
+    <p>Defina a logomarca e a paleta de cores que seus usuários verão após o login. O login e o painel Super Master utilizam a identidade SGQIA.</p>
+  </div><span class="count-chip">Personalização por cliente</span></div>
+  <div class="grid-2" style="align-items:start;gap:24px">
+    <div>
+      <h3 style="margin:0 0 10px">1. Logomarca</h3>
+      {% if org.logo_path %}<div style="padding:12px;border:1px solid #dce5ee;border-radius:12px;background:#fff;margin-bottom:12px">
+        <img src="/platform/organizations/{{org.id}}/branding/logo" alt="Logomarca de {{org.name}}" style="width:100%;max-height:100px;object-fit:contain">
+      </div>{% endif %}
+      <form action="/platform/organizations/{{org.id}}/branding/upload" method="post" enctype="multipart/form-data" class="form-grid">
+        <input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+        <label>Enviar logo (PNG, JPG ou WebP, até 5 MB)
+          <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required>
+          <small>O sistema converte o arquivo para PNG e sugere cores conforme a imagem.</small>
+        </label>
+        <div class="actions"><button class="btn secondary">Salvar logomarca e analisar cores</button></div>
+      </form>
+      {% if branding_suggestions %}
+      <h3 style="margin:18px 0 10px">2. Sugestões extraídas da logo</h3>
+      <div id="brand-palette-choices" style="display:grid;gap:9px">
+        {% for palette in branding_suggestions %}
+        <button class="btn secondary brand-palette-option" type="button" data-primary="{{palette.primary}}" data-secondary="{{palette.secondary}}"
+         style="display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;align-items:center">
+          <span>{{palette.name}}</span>
+          <span style="display:inline-flex;gap:3px;flex-shrink:0">
+            <span style="height:24px;width:30px;border-radius:5px;background:{{palette.primary}}"></span>
+            <span style="height:24px;width:30px;border-radius:5px;background:{{palette.secondary}};border:1px solid #ddd"></span>
+            <span style="height:24px;width:30px;border-radius:5px;background:{{palette.detail}}"></span>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Envie a logomarca para ver até três propostas de paleta. Você também pode definir as cores manualmente.</p>
+      {% endif %}
+    </div>
+    <div id="brand-editor">
+      <h3 style="margin:0 0 10px">3. Escolher cores e visualizar</h3>
+      <form action="/platform/organizations/{{org.id}}/branding/colors" method="post" class="form-grid two" id="brand-colors-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+        <label>Cor principal<input type="color" name="primary_color" value="{{org.primary_color}}" id="brand-primary" required></label>
+        <label>Cor de apoio<input type="color" name="secondary_color" value="{{org.secondary_color}}" id="brand-secondary" required></label>
+        <div class="span2" style="border:1px solid #dde5ed;border-radius:13px;overflow:hidden;background:white">
+          <div id="brand-preview-nav" style="padding:14px;color:white;display:flex;gap:10px;align-items:center;min-height:58px">
+            <strong>{{org.name}}</strong><small style="margin-left:auto;opacity:.8">Meu SGQ</small>
+          </div>
+          <div id="brand-preview-content" style="padding:16px;display:grid;gap:10px">
+            <strong>Painel do laboratório</strong>
+            <span id="brand-preview-chip" style="display:inline-flex;width:max-content;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700">Controle documental</span>
+            <span id="brand-preview-button" style="display:inline-flex;width:max-content;padding:8px 12px;border-radius:8px;color:white;font-size:12px;font-weight:700">Abrir registros</span>
+          </div>
+        </div>
+        <small class="span2">A prévia ajusta a cor do texto ao contraste da paleta. O ambiente utiliza a regra de contraste do SGQIA.</small>
+        <div class="span2 actions"><button class="btn primary">Aplicar identidade ao laboratório</button></div>
+      </form>
+      <form action="/platform/organizations/{{org.id}}/branding/reset" method="post" style="margin-top:10px">
+        <input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+        <button class="btn secondary small" type="submit">Restaurar cores padrão SGQIA</button>
+        <small>Não remove a logomarca.</small>
+      </form>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  const main=document.getElementById('brand-primary');
+  const soft=document.getElementById('brand-secondary');
+  const bar=document.getElementById('brand-preview-nav');
+  const chip=document.getElementById('brand-preview-chip');
+  const cta=document.getElementById('brand-preview-button');
+  if(!main||!soft||!bar||!chip||!cta) return;
+  function ink(hex){const a=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*a[0]+.7152*a[1]+.0722*a[2]>.179?'#000000':'#ffffff'} function refresh(){bar.style.background=main.value;bar.style.color=ink(main.value);cta.style.background=main.value;cta.style.color=ink(main.value);chip.style.background=soft.value;chip.style.color=ink(soft.value);}
+  main.addEventListener('input',refresh);soft.addEventListener('input',refresh);
+  document.querySelectorAll('.brand-palette-option').forEach(function(el){el.addEventListener('click',function(){
+    main.value=el.getAttribute('data-primary');soft.value=el.getAttribute('data-secondary');refresh();
+    document.getElementById('brand-editor').scrollIntoView({behavior:'smooth',block:'center'});
+  })});
+  refresh();
+})();
+</script>
+
+<section class="panel top-gap" id="implantation"><div class="panel-head"><div><h2>Implantação e suporte</h2><p>Marcos e acompanhamento.</p></div><span class="count-chip">SGQIA</span></div>
+<form method="post" action="/platform/organizations/{{org.id}}/portfolio" class="form-grid three"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+<label>Status da implantação<select name="implementation_status"><option value="onboarding" {% if org.implementation_status=='onboarding' %}selected{% endif %}>Preparação</option><option value="pilot" {% if org.implementation_status=='pilot' %}selected{% endif %}>Piloto</option><option value="homologation" {% if org.implementation_status=='homologation' %}selected{% endif %}>Homologação</option><option value="production" {% if org.implementation_status=='production' %}selected{% endif %}>Produção</option><option value="paused" {% if org.implementation_status=='paused' %}selected{% endif %}>Pausada</option></select></label>
+<label>Status comercial<select name="commercial_status"><option value="pilot" {% if org.commercial_status=='pilot' %}selected{% endif %}>Piloto</option><option value="trial" {% if org.commercial_status=='trial' %}selected{% endif %}>Demonstração</option><option value="active" {% if org.commercial_status=='active' %}selected{% endif %}>Contrato ativo</option><option value="paused" {% if org.commercial_status=='paused' %}selected{% endif %}>Pausado</option><option value="ended" {% if org.commercial_status=='ended' %}selected{% endif %}>Encerrado</option></select></label>
+<label>Versão implantada<input name="deployed_version" value="{{org.deployed_version or ''}}" placeholder="Versão informada na implantação"></label>
+<label>Início do contrato/piloto<input type="date" name="contract_start" value="{{org.contract_start.isoformat() if org.contract_start else ''}}"></label>
+<label>Suporte/contrato até<input type="date" name="support_until" value="{{org.support_until.isoformat() if org.support_until else ''}}"></label>
+<label class="span3">Notas técnicas e de implantação<textarea name="technical_note" placeholder="Pendências de implantação, decisões tomadas, próximos passos...">{{org.technical_note or ''}}</textarea></label>
+<div class="span3 actions"><button class="btn primary">Salvar acompanhamento</button></div></form></section>
+
+<section class="panel top-gap" id="cloud"><div class="panel-head"><div><h2>Armazenamento e nuvem</h2><p>Conexão e repositório do cliente.</p></div><span class="module-status {% if org.cloud_status=='connected' %}enabled{% else %}planned{% endif %}">{{ {'not_configured':'não configurada','planned':'planejada','testing':'em teste','connected':'conectada','error':'com erro'}.get(org.cloud_status,org.cloud_status) }}</span></div>
+<div class="cloud-recommendation"><div class="cloud-icon">☁</div><div><strong>Recomendação para produção</strong><p>Aplicativo e banco sob administração do SGQIA; documentos oficiais em repositório pertencente ao cliente. Para Google Workspace, prefira um Drive compartilhado do cliente.</p></div></div>
+<form method="post" action="/platform/organizations/{{org.id}}/cloud" class="form-grid three"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+<label>Provedor<select name="cloud_provider"><option value="local" {% if org.cloud_provider=='local' %}selected{% endif %}>Somente local</option><option value="google_drive" {% if org.cloud_provider=='google_drive' %}selected{% endif %}>Google Drive</option><option value="onedrive" {% if org.cloud_provider=='onedrive' %}selected{% endif %}>Microsoft OneDrive/SharePoint</option><option value="other" {% if org.cloud_provider=='other' %}selected{% endif %}>Outro</option></select></label>
+<label>Titularidade<select name="cloud_ownership"><option value="client" {% if org.cloud_ownership=='client' %}selected{% endif %}>Do cliente (recomendado)</option><option value="danken" {% if org.cloud_ownership=='danken' %}selected{% endif %}>Operador da plataforma</option><option value="mixed" {% if org.cloud_ownership=='mixed' %}selected{% endif %}>Mista</option></select></label>
+<label>Status<select name="cloud_status"><option value="not_configured" {% if org.cloud_status=='not_configured' %}selected{% endif %}>Não configurada</option><option value="planned" {% if org.cloud_status=='planned' %}selected{% endif %}>Planejada</option><option value="testing" {% if org.cloud_status=='testing' %}selected{% endif %}>Em teste</option><option value="connected" {% if org.cloud_status=='connected' %}selected{% endif %}>Conectada</option><option value="error" {% if org.cloud_status=='error' %}selected{% endif %}>Com erro</option></select></label>
+<label class="span3">Conta / ambiente responsável<input name="cloud_account" value="{{org.cloud_account or ''}}" placeholder="Ex.: sgq@cliente.com.br ou Workspace do cliente"></label>
+<label class="span3">ID do Drive compartilhado / repositório<input name="cloud_drive_id" value="{{org.cloud_drive_id or ''}}" placeholder="Será preenchido quando fizermos a conexão"></label>
+<label class="span3">ID da pasta raiz do SGQ<input name="cloud_root_folder_id" value="{{org.cloud_root_folder_id or ''}}" placeholder="Será preenchido quando definirmos a pasta oficial"></label>
+<label class="span3">Observações da nuvem<textarea name="cloud_note" placeholder="Ex.: criar Drive compartilhado 'ASSEAVI - SGQ'; conexão OAuth pendente...">{{org.cloud_note or ''}}</textarea></label>
+<div class="span3 actions"><button class="btn primary">Salvar configuração da nuvem</button></div></form>
+<div class="cloud-actions top-gap">{% if org.cloud_provider=='google_drive' or google_connected %}<a class="btn primary" href="/platform/organizations/{{org.id}}/google">Abrir integração Google Workspace</a>{% else %}<a class="btn secondary" href="/platform/organizations/{{org.id}}/google">Configurar Google Workspace</a>{% endif %}<a class="btn secondary" href="/platform/integrations">Integrações da plataforma</a></div>
+<div class="security-note compact top-gap"><strong>Segurança:</strong> a conexão Google usa OAuth. A senha do cliente não é armazenada; a autorização pode ser revogada e todas as ações administrativas ficam rastreáveis.</div></section>
+
+<section class="panel top-gap" id="masters"><div class="panel-head"><div><h2>Usuários Master do cliente</h2><p>Você pode alterar e-mail, nome, status e redefinir a senha. A senha atual nunca é exibida.</p></div><button class="btn small primary" type="button" onclick="document.getElementById('new-master').showModal()">+ Novo Master</button></div>
+<div class="master-grid">{% for m in masters %}<article class="master-card"><div class="master-card-head"><div class="avatar">{{m.name[:1]|upper}}</div><div><strong>{{m.name}}</strong><small>{{m.email}}</small></div><span class="badge {% if m.active %}success{% else %}neutral{% endif %}">{% if m.active %}ativo{% else %}inativo{% endif %}</span></div><div class="master-meta"><span>Último acesso<strong>{{m.last_login_at.strftime('%d/%m/%Y %H:%M') if m.last_login_at else 'Nunca'}}</strong></span><span>Senha alterada<strong>{{m.password_changed_at.strftime('%d/%m/%Y') if m.password_changed_at else '—'}}</strong></span><span>Criado em<strong>{{m.created_at.strftime('%d/%m/%Y')}}</strong></span></div><details class="section-details"><summary class="sgq-row-action sgq-action-edit">Editar acesso</summary><form method="post" action="/platform/users/{{m.id}}/credentials" class="form-grid two compact-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><label>Nome<input name="name" value="{{m.name}}" required></label><label>E-mail<input type="email" name="email" value="{{m.email}}" required></label><label class="span2">Nova senha <span class="optional">opcional</span><input type="password" name="new_password" minlength="10" placeholder="Deixe em branco para manter"></label><label class="check span2"><input type="checkbox" name="active" value="true" {% if m.active %}checked{% endif %}> Master ativo</label><div class="span2 actions"><button class="btn small secondary">Salvar alterações</button></div></form></details>{% if org.active and m.active %}<form method="post" action="/platform/impersonate/{{m.id}}"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn primary full small">Entrar como este Master</button></form>{% endif %}</article>{% else %}<p class="empty">Nenhum Master cadastrado.</p>{% endfor %}</div>
+</section>
+
+<section class="panel top-gap" id="modules"><div class="panel-head"><div><h2>Módulos comercializados</h2><p>Somente o Super Master define os módulos contratados.</p></div></div>{% if request.query_params.get('modules_saved') %}<p role="status">Módulos salvos.</p>{% endif %}<form method="post" action="/platform/organizations/{{org.id}}/modules"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><div class="p78-module-list">{% for m in module_catalog %}{% set row=org_modules.get(m.key) %}<div class="module-setting {% if not m.implemented %}module-locked{% endif %}"><div><strong>{{m.name}}</strong><p>{{m.description}}</p></div><div>{% if m.implemented %}<select aria-label="{{m.name}}" name="module_{{m.key}}"><option value="true" {% if row and row.enabled %}selected{% endif %}>Habilitado</option><option value="false" {% if not row or not row.enabled %}selected{% endif %}>Não contratado</option></select>{% else %}<span class="module-status planned">Em desenvolvimento</span>{% endif %}</div></div>{% endfor %}</div><div class="actions top-gap"><button class="btn primary">Salvar todos os módulos</button></div></form></section>
+
+<section class="panel top-gap" id="sgq7-tenant-users"><div class="panel-head"><div><h2>Usuários do ambiente</h2><p>Visão de administração global. A gestão operacional continua sendo feita pelo Master do cliente.</p></div><span class="count-chip">{{users|length}} usuário(s)</span></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Último acesso</th></tr></thead><tbody>{% for u in users %}<tr><td><strong>{{u.name}}</strong></td><td>{{u.email}}</td><td>{{u.role}}</td><td>{% if u.active %}<span class="badge success">Ativo</span>{% else %}<span class="badge neutral">Inativo</span>{% endif %}</td><td>{{u.last_login_at.strftime('%d/%m/%Y %H:%M') if u.last_login_at else 'Nunca'}}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<dialog id="new-master" class="app-dialog"><form method="post" action="/platform/organizations/{{org.id}}/masters"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><div class="dialog-head"><div><h2>Novo usuário Master</h2></div><button type="button" class="dialog-close" onclick="this.closest('dialog').close()">×</button></div><div class="form-grid two"><label>Nome<input name="name" required></label><label>E-mail<input type="email" name="email" required></label><label class="span2">Senha inicial<input type="password" name="password" minlength="10" required><small>Será armazenada apenas como hash.</small></label></div><div class="actions dialog-actions"><button type="button" class="btn secondary" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn primary">Criar Master</button></div></form></dialog>
+{% endblock %}

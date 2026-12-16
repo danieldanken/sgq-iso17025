@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% block title %}Conferir arquivo da entrada{% endblock %}
+{% block content %}
+<div class="sgq3-review-page">
+<div class="lean-header"><div><a class="back-link" href="/module/documents/migration/batch">← Voltar ao acervo</a><h1>Conferir antes de incorporar</h1><p>Confira o arquivo antes de vinculá-lo a um documento.</p></div></div>
+<nav class="sgq3-process-map sgq3-process-flat" aria-label="Conferência do arquivo">
+<span><b>1</b> Identificar</span><span><b>2</b> Conferir</span><span><b>3</b> Vincular ou adiar</span>
+</nav>
+<section class="panel top-gap sgq3-review-work">
+<div class="panel-head"><div><h2>{{file.name}}</h2><p>{{file.relative_path}}</p></div>{% if review %}<span class="status-badge {{'published' if review.decision=='linked' else 'warning'}}">{{'Incorporado' if review.decision=='linked' else 'Adiado'}}</span>{% else %}<span class="status-badge warning">Não revisado</span>{% endif %}</div>
+<div class="detail-list"><div><span>Formato</span><strong>{{file.mimeType}}</strong></div><div><span>Última alteração no Drive</span><strong>{{file.modifiedTime or 'Não informado'}}</strong></div><div><span>Área de origem</span><strong>{{stage_name}}</strong></div></div>
+{% if review and review.decision=='linked' %}
+<div class="security-note top-gap">Arquivo já incorporado, com cópia oficial independente. O original permanece na área de entrada. Para corrigir um vínculo, use o detalhe documental e o histórico.</div>
+<a class="btn secondary" href="/documents/{{review.document_id}}">Abrir cadastro vinculado</a>
+{% else %}
+{% if matches %}<div class="top-gap"><h3>Cadastros sugeridos</h3><div class="batch-suggestions">{% for score, d in matches %}<div><b>{{d.code}}</b> — {{d.title}} <span class="muted">(similaridade {{score}}%)</span></div>{% endfor %}</div></div>{% endif %}
+<div class="batch-split top-gap">
+<form method="post" action="/module/documents/migration/batch/file/{{file.id}}/incorporate" class="batch-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+<h3>Incorporar como arquivo oficial</h3>
+<p>Confira código, revisão e aprovação antes de vincular.</p>
+<label>Documento cadastrado<select name="doc_id" required>
+<option value="">Selecione o código correto…</option>{% for d in docs %}<option value="{{d.id}}" {% if suggested and suggested.id==d.id %}selected{% endif %}>{{d.code}} — {{d.title[:100]}}{% if d.current_revision_id %} · rev. cadastrada{% endif %}</option>{% endfor %}
+</select></label>
+<label class="check"><input type="checkbox" name="confirm_version" value="yes" required> Eu conferi código, revisão/edição, aprovação e adequação do arquivo para uso.</label>
+<label class="check"><input type="checkbox" name="replace_existing" value="yes"> Se existir arquivo oficial vinculado, autorizo a substituição do vínculo (o anterior permanece no Drive).</label>
+<div class="security-note compact">O sistema fará uma <strong>cópia</strong> para a pasta oficial. O original não será movido nem apagado. Revisões explicitamente divergentes no nome do arquivo serão bloqueadas.</div>
+<button type="submit" class="btn primary">Confirmar e copiar para pasta oficial</button>
+</form>
+<form method="post" action="/module/documents/migration/batch/file/{{file.id}}/defer" class="batch-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+<h3>Classificar sem incorporar</h3><p>Guarde uma indicação para a triagem. É apenas uma hipótese até a conferência humana; não há publicação, movimentação nem exclusão.</p>
+<label>Motivo<select name="reason"><option value="verify">Precisa de conferência</option><option value="obsolete">Possível revisão histórica / obsoleta</option><option value="record">Possível registro preenchido</option><option value="duplicate">Possível duplicata</option></select></label>
+{% if review and review.note %}<p>Classificação anterior: <strong>{{review.note}}</strong></p>{% endif %}
+<button type="submit" class="btn secondary">Salvar classificação (sem publicar)</button>
+</form>
+</div>
+{% endif %}
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Consultar {{doc.code}}{% endblock %}
+{% block content %}
+<div class="lean-header"><div><h1>{{doc.code}} — {{doc.title}}</h1><p>Revisão/edição {{display_revision}} · Consulta protegida pelo SGQIA</p></div><a class="btn secondary" href="{{'/documents/' ~ doc.id}}">← Voltar</a></div>
+<section class="panel pdf-only-viewer" id="pdfviewer" data-document-id="{{doc.id}}" data-page-count="{{page_count}}">
+  <div class="pdf-viewer-toolbar"><div class="pdf-page-nav"><button class="btn small secondary" type="button" id="pdfprev" disabled aria-label="Página anterior">‹ Anterior</button><span id="pdfcounter" aria-live="polite">Página 1 de {{page_count}}</span><button class="btn small secondary" type="button" id="pdfnext" {% if page_count < 2 %}disabled{% endif %}>Próxima ›</button></div><form id="pdfsearch" class="pdf-search-form"><label class="sr-only" for="pdfquery">Pesquisar no documento</label><input id="pdfquery" type="search" placeholder="Pesquisar texto" maxlength="80" minlength="2"><button class="btn small secondary">Buscar</button></form></div>
+  <div id="pdfresults" class="pdf-search-results" aria-live="polite"></div>
+  <div class="pdf-image-wrap"><img id="pdfpage" alt="Página 1 de {{page_count}} do documento {{doc.code}}" src="/documents/{{doc.id}}/view/page/1" loading="eager" decoding="async"></div>
+  <div class="pdf-viewer-footer"><span>Este visualizador não oferece download nem impressão. Consulta válida somente no SGQIA.</span><span>Revisão {{display_revision}} · {{user.name}}</span></div>
+</section>
+<script src="/static/pdf-viewer-1.0.js?v=1"></script>
+{% endblock %}

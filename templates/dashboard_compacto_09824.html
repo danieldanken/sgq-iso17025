@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Meu SGQ · Minha área de trabalho{% endblock %}
+{% block content %}
+<div class="sgq24 sgqx-dashboard" id="sgq24-root">
+  <header class="sgqx-hero">
+    <div class="sgqx-hero-main">
+      <span class="sgqx-overline">MINHA ÁREA DE TRABALHO</span>
+      <h1>Olá, {{ user.name.split(' ')[0] }}.</h1>
+      <p>Encontre o que exige sua atenção e acesse os módulos do laboratório em um só lugar.</p>
+    </div>
+    <div class="sgqx-hero-counter" aria-label="Resumo de ações atribuídas">
+      <strong>{{summary.my_tasks}}</strong>
+      <span>{{'ação atribuída a você' if summary.my_tasks == 1 else 'ações atribuídas a você'}}</span>
+    </div>
+  </header>
+
+  {% set show_team = user.role in ('master','manager') or team_tasks %}
+  <div class="sgqx-pulse" aria-label="Resumo do ambiente">
+    <div class="sgqx-pulse-item"><span class="sgqx-pulse-icon sgqx-icon-check" aria-hidden="true">✓</span><div><strong>{{summary.my_tasks}}</strong><span>Minhas ações</span></div></div>
+    {% if show_team %}<div class="sgqx-pulse-item"><span class="sgqx-pulse-icon" aria-hidden="true">◷</span><div><strong>{{summary.team_tasks}}</strong><span>Acompanhamentos</span></div></div>{% endif %}
+    <div class="sgqx-pulse-item"><span class="sgqx-pulse-icon" aria-hidden="true">ⓘ</span><div><strong>{{summary.notices}}</strong><span>Avisos para consulta</span></div></div>
+    <div class="sgqx-pulse-item"><span class="sgqx-pulse-icon" aria-hidden="true">▦</span><div><strong>{{modules|length}}</strong><span>Módulos disponíveis</span></div></div>
+  </div>
+
+  <div class="sgqx-work-grid">
+    <section class="sgqx-surface sgqx-main-work" id="minhas-acoes" aria-labelledby="sgqx-my-title">
+      <div class="sgqx-section-head"><div><span class="sgqx-section-kicker">01 · PRIORIDADE</span><h2 id="sgqx-my-title">O que preciso fazer</h2><p>Tarefas designadas a você, organizadas para execução.</p></div><span class="sgqx-count">{{summary.my_tasks}} no total</span></div>
+      {% if my_tasks %}
+      <div class="sgqx-task-list">
+        {% for t in featured_tasks %}
+        <a class="sgqx-task-row {% if t.urgent %}sgqx-task-urgent{% endif %}" href="{{t.href}}">
+          <span class="sgqx-task-main"><span class="sgqx-task-category">{{t.module}}{% if t.urgent %}<span class="sgqx-task-flag">Prioritária</span>{% endif %}</span><strong>{{t.title}}</strong><small>{{t.detail}}</small></span>
+          <span class="sgqx-task-arrow" aria-label="Abrir tarefa">→</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% if remaining_tasks %}
+      <details class="sgqx-expand"><summary>Ver mais {{remaining_tasks|length}} tarefa(s) <span aria-hidden="true">⌄</span></summary>
+      <div class="sgqx-task-list">{% for t in remaining_tasks %}
+        <a class="sgqx-task-row {% if t.urgent %}sgqx-task-urgent{% endif %}" href="{{t.href}}"><span class="sgqx-task-main"><span class="sgqx-task-category">{{t.module}}</span><strong>{{t.title}}</strong><small>{{t.detail}}</small></span><span class="sgqx-task-arrow" aria-hidden="true">→</span></a>
+      {% endfor %}</div></details>{% endif %}
+      {% else %}
+      <div class="sgqx-empty"><span class="sgqx-empty-icon" aria-hidden="true">✓</span><div><strong>Nenhuma ação atribuída agora.</strong><p>Quando surgir uma tarefa para você, ela aparecerá neste quadro.</p></div></div>
+      {% endif %}
+    </section>
+
+    <div class="sgqx-side-stack">
+      {% if show_team %}
+      <section class="sgqx-surface" id="equipe" aria-labelledby="sgqx-team-title">
+        <div class="sgqx-section-head"><div><span class="sgqx-section-kicker">02 · ACOMPANHAMENTO</span><h2 id="sgqx-team-title">{{'Minha equipe' if user.role in ('master','manager') else 'Acompanhamentos'}}</h2><p>Itens que você pode monitorar ou encaminhar.</p></div><span class="sgqx-count">{{summary.team_tasks}}</span></div>
+        {% if team_tasks %}<div class="sgqx-compact-list">
+          {% for t in team_tasks[:2] %}<a href="{{t.href}}" class="sgqx-compact-row"><span><small>{{t.module}}</small><strong>{{t.title}}</strong><span>{{t.detail}}</span></span><b aria-hidden="true">→</b></a>{% endfor %}
+        </div>
+        {% if team_tasks|length > 2 %}<details class="sgqx-expand"><summary>Outros {{team_tasks|length - 2}} acompanhamentos <span aria-hidden="true">⌄</span></summary><div class="sgqx-compact-list">{% for t in team_tasks[2:] %}<a href="{{t.href}}" class="sgqx-compact-row"><span><small>{{t.module}}</small><strong>{{t.title}}</strong><span>{{t.detail}}</span></span><b aria-hidden="true">→</b></a>{% endfor %}</div></details>{% endif %}
+        {% else %}<p class="sgqx-quiet">Nenhuma pendência de acompanhamento.</p>{% endif %}
+      </section>
+      {% endif %}
+      {% if notices %}
+      <section class="sgqx-surface sgqx-notices"><details class="sgqx-expand sgqx-notices-details"><summary><span><span class="sgqx-section-kicker">INFORMAÇÕES</span><strong>Avisos e comunicados</strong><small>{{summary.notices}} para consulta</small></span><span aria-hidden="true">⌄</span></summary><div class="sgqx-compact-list">{% for t in notices %}<a class="sgqx-compact-row" href="{{t.href}}"><span><small>{{t.module}}</small><strong>{{t.title}}</strong><span>{{t.detail}}</span></span><b aria-hidden="true">→</b></a>{% endfor %}</div></details></section>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="sgqx-surface sgqx-modules" aria-labelledby="sgqx-modules-title">
+    <div class="sgqx-section-head"><div><span class="sgqx-section-kicker">ACESSO RÁPIDO</span><h2 id="sgqx-modules-title">Módulos do meu SGQ</h2><p>Entre diretamente no assunto que deseja consultar ou administrar.</p></div></div>
+    <div class="sgqx-module-grid">
+      {% for m in modules %}
+      <a href="/module/{{m.key}}" class="sgqx-module">
+        <span class="sgqx-module-icon" aria-hidden="true">{% if m.key == 'documents' %}▤{% elif m.key == 'records' %}▥{% elif m.key == 'personnel' %}♙{% elif m.key == 'equipment' %}⚙{% else %}▦{% endif %}</span>
+        <span class="sgqx-module-text"><strong>{{m.name}}</strong><small>{{m.description}}</small></span>
+        <span class="sgqx-module-arrow" aria-hidden="true">→</span>
+      </a>
+      {% else %}<p class="sgqx-quiet">Nenhum módulo habilitado para sua conta. Consulte o responsável pelo laboratório.</p>{% endfor %}
+    </div>
+  </section>
+  <p class="sgqx-footer">As informações exibidas respeitam suas permissões. Aprovações e decisões permanecem registradas nos módulos correspondentes.</p>
+</div>
+{% endblock %}

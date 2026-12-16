@@ -1,0 +1,70 @@
+{% extends 'base.html' %}{% block title %}Painel{% endblock %}
+{% block content %}
+{% if dashboard_mode == 'user' %}
+<div class="hero">
+  <div><div class="eyebrow">Seu ambiente</div><h1>Olá, {{ user.name.split(' ')[0] }}.</h1><p>Aqui aparecem somente os documentos e ações que dizem respeito ao seu usuário.</p></div>
+  <span class="hero-badge">Acesso individual</span>
+</div>
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label"><span>Documentos atribuídos</span><span class="kpi-dot"></span></div><strong>{{kpis.assigned_docs}}</strong><span class="hint">Documentos vigentes acessíveis a você</span></div>
+  <div class="kpi danger"><div class="kpi-label"><span>Ciências pendentes</span><span class="kpi-dot"></span></div><strong>{{kpis.pending_ack}}</strong><span class="hint">Revisões que ainda aguardam sua confirmação</span></div>
+  <div class="kpi warning"><div class="kpi-label"><span>Treinamentos pendentes</span><span class="kpi-dot"></span></div><strong>{{kpis.pending_training}}</strong><span class="hint">Treinamentos associados aos seus documentos</span></div>
+  <div class="kpi info"><div class="kpi-label"><span>Acesso rápido</span><span class="kpi-dot"></span></div><strong>→</strong><span class="hint">Abra sua lista documental completa</span></div>
+</div>
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><div><h2>Ações que precisam de você</h2><p>Somente suas próprias pendências são exibidas.</p></div><a class="panel-link" href="/my-documents">Ver documentos</a></div>
+    <div class="priority-list">
+      {% for a in pending_acks %}<div class="priority-item"><div class="priority-main"><strong>Confirmar ciência · {{a.revision.document.code}}</strong><small>Revisão {{a.revision.revision}} · {{a.revision.document.title}}</small></div><span class="badge danger">Ciência</span></div>{% endfor %}
+      {% for t in pending_trainings %}<div class="priority-item"><div class="priority-main"><strong>Treinamento · {{t.revision.document.code}}</strong><small>Revisão {{t.revision.revision}} · {{t.revision.document.title}}</small></div><span class="badge warning">Treinamento</span></div>{% endfor %}
+      {% if not pending_acks and not pending_trainings %}<p class="empty">Você não possui ações pendentes no momento.</p>{% endif %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Documentos atualizados recentemente</h2><p>Somente documentos aos quais você possui acesso.</p></div></div>
+    <div class="priority-list">
+      {% for d,r in recent_docs %}<a class="priority-item" href="/documents/{{d.id}}"><div class="priority-main"><strong>{{d.code}} · {{d.title}}</strong><small>Revisão {{r.revision}}{% if r.effective_date %} · vigência {{r.effective_date.strftime('%d/%m/%Y')}}{% endif %}</small></div><span class="badge published">Vigente</span></a>{% else %}<p class="empty">Nenhum documento vigente atribuído.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+
+{% elif dashboard_mode == 'auditor' %}
+<div class="page-head"><div><div class="eyebrow">Consulta</div><h1>Visão de auditoria</h1><p>Acesso em leitura aos documentos, situação de revisão e histórico do sistema.</p></div><div class="page-actions"><a class="btn secondary" href="/export/documents.csv">Exportar lista mestra</a><a class="btn primary" href="/audit">Abrir histórico</a></div></div>
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label"><span>Documentos vigentes</span><span class="kpi-dot"></span></div><strong>{{kpis.active_docs}}</strong></div>
+  <div class="kpi warning"><div class="kpi-label"><span>Análises em até 30 dias</span><span class="kpi-dot"></span></div><strong>{{kpis.review_due+kpis.ext_due}}</strong><span class="hint">Internos e externos</span></div>
+  <div class="kpi info"><div class="kpi-label"><span>Cópias físicas em uso</span><span class="kpi-dot"></span></div><strong>{{kpis.open_copies}}</strong></div>
+</div>
+<div class="panel"><div class="panel-head"><div><h2>Atalhos de consulta</h2><p>Recursos úteis para análise do sistema documental.</p></div></div><div class="quick-grid"><a class="quick-action" href="/documents"><strong>Lista mestra</strong><small>Documentos internos, revisões e situação vigente.</small></a><a class="quick-action" href="/documents/{{d.id}}#document-actions"><strong>Documentos externos</strong><small>Fontes, edições e verificações periódicas.</small></a><a class="quick-action" href="/audit"><strong>Trilha de auditoria</strong><small>Histórico cronológico das ações relevantes.</small></a></div></div>
+
+{% else %}
+<div class="page-head"><div><div class="eyebrow">Gestão documental</div><h1>Painel de controle</h1><p>Visão gerencial do sistema: documentos, revisões, distribuição, ciência, treinamento e prazos.</p></div><div class="page-actions"><a class="btn secondary" href="/export/documents.csv">Exportar lista mestra</a><a class="btn primary" href="/documents/new">+ Novo documento</a></div></div>
+<div class="kpi-grid six">
+  <div class="kpi"><div class="kpi-label"><span>Documentos vigentes</span><span class="kpi-dot"></span></div><strong>{{kpis.active_docs}}</strong><span class="hint">Fonte oficial controlada</span></div>
+  <div class="kpi warning"><div class="kpi-label"><span>Análises em até 30 dias</span><span class="kpi-dot"></span></div><strong>{{kpis.review_due+kpis.ext_due}}</strong><span class="hint">Internos e externos</span></div>
+  <div class="kpi danger"><div class="kpi-label"><span>Ciências pendentes</span><span class="kpi-dot"></span></div><strong>{{kpis.pending_ack}}</strong><span class="hint">Todos os usuários</span></div>
+  <div class="kpi danger"><div class="kpi-label"><span>Treinamentos pendentes</span><span class="kpi-dot"></span></div><strong>{{kpis.pending_training}}</strong><span class="hint">Revisões com treinamento</span></div>
+  <div class="kpi info"><div class="kpi-label"><span>Fluxos em andamento</span><span class="kpi-dot"></span></div><strong>{{kpis.draft_revisions}}</strong><span class="hint">Rascunhos + em aprovação</span></div>
+</div>
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><div><h2>Prioridades dos próximos 30 dias</h2><p>Itens que merecem ação da gestão.</p></div><a class="panel-link" href="/pending">Pendências</a></div>
+    <div class="priority-list">
+      {% for d in priorities.review_docs %}<a class="priority-item" href="/documents/{{d.id}}"><div class="priority-main"><strong>{{d.code}} · análise crítica</strong><small>{{d.title}}</small></div><span class="priority-meta">{{d.analysis_due.strftime('%d/%m/%Y')}}</span></a>{% endfor %}
+      {% for d in priorities.external_docs %}<a class="priority-item" href="/documents/{{d.id}}#document-actions"><div class="priority-main"><strong>{{d.code}} · análise de adequação e atualidade</strong><small>{{d.title}}</small></div><span class="priority-meta">{{d.analysis_due.strftime('%d/%m/%Y')}}</span></a>{% endfor %}
+      {% if not priorities.review_docs and not priorities.external_docs %}<p class="empty">Nenhum prazo crítico nos próximos 30 dias.</p>{% endif %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Ações rápidas</h2><p>Rotinas mais usadas pelo Master e pela gestão.</p></div></div>
+    <div class="quick-grid">
+      <a class="quick-action" href="/documents/new"><strong>Novo documento</strong><small>Cadastrar documento e iniciar fluxo de revisão.</small></a>
+      <a class="quick-action" href="/documents/new?type=Externo"><strong>Novo documento externo</strong><small>Já abre o cadastro no tipo Externo.</small></a>
+      {% if user.role == 'master' %}<a class="quick-action" href="/users"><strong>Usuários e grupos</strong><small>Gerenciar distribuição por função.</small></a>{% else %}<a class="quick-action" href="/pending"><strong>Pendências da equipe</strong><small>Acompanhar ciência e treinamento.</small></a>{% endif %}
+    </div>
+  </section>
+</div>
+<div class="panel top-gap"><div class="panel-head"><div><h2>Atividade recente da gestão</h2><p>Visível somente a perfis de gestão e auditoria — nunca ao usuário comum.</p></div><a class="panel-link" href="/audit">Histórico completo</a></div>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Detalhes</th></tr></thead><tbody>{% for l in recent_logs %}<tr><td>{{l.created_at.strftime('%d/%m/%Y %H:%M')}}</td><td>{{l.user.name if l.user else 'Sistema'}}</td><td>{{l.action}}</td><td>{{l.details or '—'}}</td></tr>{% else %}<tr><td colspan="4" class="empty">Sem movimentações registradas.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

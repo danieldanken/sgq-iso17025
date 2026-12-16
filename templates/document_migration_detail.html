@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% block title %}Migração · {{doc.code}}{% endblock %}
+{% block content %}
+<div class="sgq3-migration-page">
+<div class="page-head"><div><a class="back-link" href="/module/documents/migration{% if batch_id %}?batch_id={{batch_id}}{% endif %}">← Voltar à migração</a><h1>{{doc.code}} — {{doc.title}}</h1><p>Confirme a correspondência entre cadastro e arquivo.</p></div></div>
+
+<div class="sgq3-compact-lead">Selecione o arquivo correto. Sugestões automáticas exigem conferência manual.</div>
+<div class="migration-context-grid sgq3-migration-summary">
+  <section class="panel">
+    <div class="panel-head"><div><h2>Cadastro no SGQ</h2><p>Informações usadas para procurar correspondências.</p></div></div>
+    <div class="detail-list">
+      <div><span>Tipo</span><strong>{{doc.doc_type}}</strong></div>
+      <div><span>Revisão / edição</span><strong>{% if revision %}{{revision.revision}}{% elif doc.external %}{{doc.external.edition or '—'}}{% else %}—{% endif %}</strong></div>
+      <div><span>Pasta de destino</span><strong>{{target_key}}</strong></div>
+      <div><span>Arquivos pesquisados no Drive</span><strong>{{drive_total}}</strong></div>
+    </div>
+  </section>
+  <section class="panel {% if link %}migration-linked-panel{% endif %}">
+    <div class="panel-head"><div><h2>Arquivo oficial atual</h2><p>Somente um vínculo fica ativo para a revisão vigente.</p></div>{% if link %}<span class="module-status enabled">vinculado</span>{% else %}<span class="module-status planned">pendente</span>{% endif %}</div>
+    {% if link %}<div class="official-file-card"><div class="official-file-icon">PDF</div><div><strong>{{link.file_name}}</strong><small>Google Drive · {{link.source=='upload' and 'enviado pelo sistema' or 'arquivo existente'}} · vinculado em {{link.linked_at.strftime('%d/%m/%Y %H:%M')}}</small>{% if link.md5_checksum %}<small>Integridade registrada: {{link.md5_checksum[:16]}}…</small>{% endif %}</div></div>
+    <div class="actions top-gap"><a class="btn primary" href="/documents/{{doc.id}}/official-file" target="_blank">Consultar/baixar pelo SGQIA</a><form method="post" action="/module/documents/migration/document/{{doc.id}}/unlink"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><input type="hidden" name="batch_id" value="{{batch_id or ''}}"><button class="sgq-row-action sgq-action-cancel">Remover vínculo</button></form></div>
+    {% else %}<p class="empty left-empty">Ainda não existe arquivo oficial vinculado a este documento.</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel top-gap sgq3-migration-list">
+  <div class="panel-head"><div><h2>1. Candidatos encontrados no Drive</h2><p>O ranking usa código, título, revisão/edição e pasta esperada. Mesmo uma correspondência forte exige sua confirmação.</p></div></div>
+  <div class="candidate-list">
+    {% for c in candidates %}
+    <div class="candidate-row {% if c.score>=90 %}candidate-strong{% endif %}">
+      <div class="candidate-score"><strong>{{c.score}}%</strong><span class="status-badge {{c.css}}">{{c.label}}</span></div>
+      <div class="candidate-file"><strong>{{c.file.name}}</strong><small>{% if c.reasons %}{{c.reasons|join(' · ')}}{% else %}sem evidência forte de correspondência{% endif %}</small><small>{{c.file.mimeType}}</small></div>
+      <form method="post" action="/module/documents/migration/document/{{doc.id}}/link"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><input type="hidden" name="file_id" value="{{c.file.id}}"><input type="hidden" name="batch_id" value="{{batch_id or ''}}"><button class="btn small {{'primary' if c.score>=90 else 'secondary'}}">Vincular este arquivo</button></form>
+    </div>
+    {% else %}<p class="empty">Nenhum arquivo foi encontrado no Drive compartilhado. Use o envio manual abaixo.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="panel top-gap sgq3-migration-upload">
+  <div class="panel-head"><div><h2>2. Enviar o arquivo correto</h2><p>Se o arquivo ainda não estiver no Drive, envie-o aqui. O sistema grava diretamente na pasta esperada e cria o vínculo automaticamente.</p></div></div>
+  <form method="post" action="/module/documents/migration/document/{{doc.id}}/upload" enctype="multipart/form-data" class="migration-upload-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+    <input type="hidden" name="batch_id" value="{{batch_id or ''}}">
+    <label>Arquivo oficial<input type="file" name="file" required></label>
+    <div class="security-note compact"><strong>Destino:</strong> {{target_key}}. O arquivo original no seu computador não é alterado. O sistema não substitui nem apaga arquivos já existentes no Drive.</div>
+    <button class="btn primary">Enviar ao Drive e vincular</button>
+  </form>
+</section>
+</div>
+{% endblock %}

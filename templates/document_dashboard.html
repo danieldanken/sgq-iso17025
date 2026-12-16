@@ -1,0 +1,79 @@
+{% extends 'base.html' %}{% block title %}Controle documental{% endblock %}
+{% block content %}
+<main class="sgq2 sgq2-doc-home" aria-label="Painel do controle documental">
+{% if dashboard_mode == 'user' %}
+<header class="sgq2-pagehead"><div><span class="sgq2-kicker">CONTROLE DOCUMENTAL</span><h1>Meus documentos</h1><p>Consulte e resolva suas pendências.</p></div><a class="btn secondary" href="/documents">Abrir biblioteca →</a></header>
+<nav class="sgq2-stat-grid sgq2-stat-grid-3" aria-label="Minha situação documental">
+  <a class="sgq2-stat {% if kpis.pending_ack %}sgq2-needs{% endif %}" href="/my-documents?filter=ack"><strong>{{kpis.pending_ack}}</strong><span>Ciências</span><small>{% if kpis.pending_ack %}Aguardam você{% else %}Em dia{% endif %}</small></a>
+  <a class="sgq2-stat" href="/my-documents?filter=training"><strong>{{kpis.pending_training}}</strong><span>Treinamentos</span><small>Acompanhar</small></a>
+  <a class="sgq2-stat" href="/documents"><strong>{{kpis.assigned_docs}}</strong><span>Documentos</span><small>Disponíveis</small></a>
+</nav>
+<section class="sgq2-surface"><header class="sgq2-surface-head"><div><span class="sgq2-kicker">MINHAS AÇÕES</span><h2>Pendências</h2></div><a class="sgq2-headlink" href="/my-documents?filter=pending">Ver todas →</a></header>
+{% if pending_acks or pending_trainings %}
+<div class="sgq2-row-list">
+{% for a in pending_acks %}<a class="sgq2-row" href="/my-documents?filter=ack#document-{{a.revision.document.id}}"><div><strong>{{a.revision.document.code}} · {{a.revision.document.title}}</strong><small>Rev. {{a.revision.revision}}</small></div><span class="sgq2-tag sgq2-tag-warn">Confirmar ciência</span><span class="sgq2-arrow" aria-hidden="true">→</span></a>{% endfor %}
+{% for t in pending_trainings %}<a class="sgq2-row" href="/my-documents?filter=training#document-{{t.revision.document.id}}"><div><strong>{{t.revision.document.code}} · {{t.revision.document.title}}</strong><small>Rev. {{t.revision.revision}}</small></div><span class="sgq2-tag">Treinamento</span><span class="sgq2-arrow" aria-hidden="true">→</span></a>{% endfor %}
+</div>{% else %}<div class="sgq2-empty">Nenhuma pendência documental atribuída a você.</div>{% endif %}
+</section>
+{% elif dashboard_mode == 'auditor' %}
+<header class="sgq2-pagehead"><div><span class="sgq2-kicker">CONSULTA</span><h1>Controle documental</h1><p>Documentos e rastreabilidade disponíveis.</p></div></header>
+<nav class="sgq2-action-grid sgq2-action-grid-2" aria-label="Consulta documental"><a href="/documents" class="sgq2-action"><span class="sgq2-action-icon">▤</span><strong>Biblioteca</strong><small>Documentos disponíveis</small><b>Consultar →</b></a><a href="/module/documents/advanced" class="sgq2-action"><span class="sgq2-action-icon">▦</span><strong>Relatórios e histórico</strong><small>Rastreabilidade</small><b>Abrir →</b></a></nav>
+{% else %}
+{# SGQIA_DOC_LANDING_COMPACT_09867 #}
+<style>
+/* Apenas a home administrativa de Controle Documental; perfis de consulta mantidos. */
+.sgqdc-home{max-width:1160px;margin:0 auto;color:#193d30}
+.sgqdc-home .sgqdc-head{display:flex;align-items:flex-end;justify-content:space-between;margin:0 0 17px;gap:12px}
+.sgqdc-home .sgqdc-kicker{display:block;color:#347c59;font-size:11px;font-weight:800;letter-spacing:.075em;text-transform:uppercase;margin:0 0 6px}
+.sgqdc-home h1{margin:0!important;font-size:clamp(25px,2.4vw,32px);font-weight:800;line-height:1.16;color:#18382c}
+.sgqdc-home .sgqdc-sub{font-size:13px;color:#648076;margin:7px 0 0}
+.sgqdc-home .sgqdc-actions{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.sgqdc-home .sgqdc-action{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;min-width:0;min-height:60px;text-decoration:none!important;background:white;border:1px solid #dbe8df;border-radius:11px;color:#214e3b!important;box-shadow:0 1px 7px rgba(26,63,41,.03);transition:background .15s,border-color .15s}
+.sgqdc-home .sgqdc-action:hover{background:#f1faf5;border-color:#9ccbb0}
+.sgqdc-home .sgqdc-action:focus-visible,.sgqdc-home .sgqdc-kpi:focus-visible{outline:3px solid #3b8b64;outline-offset:2px}
+.sgqdc-home .sgqdc-action--lead{background:#eaf5ed;border-color:#bfe1cd;color:#126a41!important}
+.sgqdc-home .sgqdc-action--subtle{background:#fbfcfb;color:#566d60!important}
+.sgqdc-home .sgqdc-icon{font-weight:800;font-size:17px;line-height:1;color:#2d805e;flex:none;width:22px;text-align:center}
+.sgqdc-home .sgqdc-label{font-size:12px;line-height:1.25;font-weight:750;overflow-wrap:anywhere;text-align:left}
+.sgqdc-home .sgqdc-kpis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:11px 15px;background:#fff;border:1px solid #dce8df;border-radius:11px;margin:0 0 18px}
+.sgqdc-home .sgqdc-kpi{display:inline-flex;gap:7px;align-items:baseline;text-decoration:none!important;color:#577165!important;white-space:nowrap}
+.sgqdc-home .sgqdc-kpi strong{font-size:20px;font-weight:800;color:#1e4b36;font-variant-numeric:tabular-nums}
+.sgqdc-home .sgqdc-kpi span{font-size:12px}
+.sgqdc-home .sgqdc-queues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sgqdc-home .sgqdc-queue{border:1px solid #e0eae3;border-radius:13px;background:#fff;min-width:0;overflow:hidden}
+.sgqdc-home .sgqdc-queue header{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #e7eee9;gap:12px}
+.sgqdc-home .sgqdc-queue h2{margin:0;font-size:14px;font-weight:800;color:#1f4535}
+.sgqdc-home .sgqdc-queue header a{font-size:12px;font-weight:750;color:#27734d;text-decoration:none;white-space:nowrap}
+.sgqdc-home .sgqdc-task{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:11px 15px;border-bottom:1px solid #f0f4f0;text-decoration:none!important;color:#284d3d!important}
+.sgqdc-home .sgqdc-task:last-child{border:0}
+.sgqdc-home .sgqdc-task:hover{background:#f7faf8}
+.sgqdc-home .sgqdc-task>span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sgqdc-home .sgqdc-task strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgqdc-home .sgqdc-task small{font-size:11px;color:#728779;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgqdc-home .sgqdc-task em{font-style:normal;font-size:11px;color:#667f70;white-space:nowrap}
+.sgqdc-home .sgqdc-empty{padding:14px 15px;font-size:12px;color:#728477;margin:0}
+@media(max-width:1160px){.sgqdc-home .sgqdc-actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:740px){.sgqdc-home .sgqdc-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.sgqdc-home .sgqdc-queues{grid-template-columns:1fr}.sgqdc-home .sgqdc-action{min-height:51px}.sgqdc-home .sgqdc-kpis{gap:7px 14px}}
+@media(max-width:360px){.sgqdc-home .sgqdc-actions{grid-template-columns:1fr}.sgqdc-home .sgqdc-action{justify-content:flex-start}}
+</style>
+<section class="sgqdc-home" aria-label="Ações e acompanhamento do Controle Documental">
+<header class="sgqdc-head"><div><h1>Painel gerencial</h1><p class="sgqdc-sub">Indicadores, prazos e revisões que precisam de atenção.</p></div><a class="btn primary" href="/documents/new">+ Novo documento</a></header>
+
+{% from 'management_charts_09914.html' import bars,donut %}
+<div class="sgq914-metrics"><a href="/documents"><strong>{{kpis.active_docs}}</strong><span>Documentos ativos</span></a><a href="/module/documents/copies"><strong>{{kpis.open_copies}}</strong><span>Cópias abertas</span></a><a href="/documents/revisions"><strong>{{kpis.draft_revisions}}</strong><span>Revisões em andamento</span></a><a href="/pending"><strong>{{kpis.pending_ack+kpis.pending_training}}</strong><span>Ciências e treinamentos pendentes</span></a></div>
+<div class="sgq914-grid">{{donut('Revisões abertas','Distribuição por etapa; acesse Revisões para escolher a fila de trabalho.',[('Em elaboração',revision_counts.get('draft',0),'blue','/documents/revisions'),('Em aprovação',revision_counts.get('pending',0),'warn','/documents/revisions')],'revisões')}}{{bars('Ações documentais','Contagens de naturezas distintas, incluindo prazos vencidos.',[('Ciências pendentes',kpis.pending_ack,'brand','/pending'),('Treinamentos pendentes',kpis.pending_training,'blue','/pending'),('Análises em até 30 dias',kpis.review_due+kpis.ext_due,'warn','/documents?workflow=review')])}}</div>
+<div class="sgqdc-queues">
+  <section class="sgqdc-queue" aria-labelledby="sgqdc-reviews-head"><header><h2 id="sgqdc-reviews-head">Análises periódicas</h2><a href="/documents?workflow=review">Ver todas →</a></header>
+  {% for d in priorities.review_docs %}<a class="sgqdc-task" href="/documents/{{ d.id }}"><span><strong>{{ d.code }} · {{ d.title }}</strong><small>Análise de adequação</small></span><em>{{ d.analysis_due.strftime('%d/%m/%Y') if d.analysis_due else 'A definir' }} →</em></a>{% endfor %}
+  {% for d in priorities.external_docs %}<a class="sgqdc-task" href="/documents/{{ d.id }}#document-actions"><span><strong>{{ d.code }} · {{ d.title }}</strong><small>Adequação e atualidade</small></span><em>{{ d.analysis_due.strftime('%d/%m/%Y') if d.external and d.analysis_due else 'A definir' }} →</em></a>{% endfor %}
+  {% if not priorities.review_docs and not priorities.external_docs %}<p class="sgqdc-empty">Nenhuma análise próxima do prazo.</p>{% endif %}
+  </section>
+  <section class="sgqdc-queue" aria-labelledby="sgqdc-progress-head"><header><h2 id="sgqdc-progress-head">Revisões ativas</h2><a href="/documents/revisions">Ver todas →</a></header>
+  {% for r in priority_revisions %}<a class="sgqdc-task" href="/documents/{{ r.document_id }}"><span><strong>{{ r.document.code }} · Rev. {{ r.revision }}</strong><small>{{ r.document.title }}</small></span><em>{{ ('Sua aprovação' if r.assigned_approver_id == user.id else ('Sem aprovador' if not r.assigned_approver_id else 'Em aprovação')) if r.status == 'pending' else 'Rascunho' }} →</em></a>{% else %}<p class="sgqdc-empty">Nenhuma revisão em andamento.</p>{% endfor %}
+  </section>
+</div>
+</section>
+
+{% endif %}
+</main>
+{% endblock %}

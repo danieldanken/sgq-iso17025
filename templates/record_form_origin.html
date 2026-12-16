@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Origem do registro {{record.code}}{% endblock %}
+{% block content %}
+<div class="sgqr">
+ <a href="/records/{{record.id}}" class="sgqr-back">← Registro {{record.code}}</a>
+ <h1 class="sgqr-heading">{{record.code}}</h1>
+ <section class="panel" style="padding:20px">
+  <h2>Formulário que originou o registro</h2>
+  <dl class="sgq74-origin-grid">
+   <dt>Código do formulário</dt><dd>{{link.document_code_at_creation}}</dd>
+   <dt>Revisão utilizada</dt><dd>{{link.revision_at_creation}}</dd>
+   <dt>Pessoa vinculada</dt><dd>{{link.person_name}} ({{'interna' if link.person_type=='interno' else 'externa'}})</dd>
+   <dt>Data do evento</dt><dd>{{record.event_date.strftime('%d/%m/%Y')}}</dd>
+   <dt>Código do registro</dt><dd><strong>{{record.code}}</strong></dd>
+  </dl>
+  {% if doc %}<a class="btn secondary" href="/documents/{{doc.id}}">Consultar formulário de origem</a>{% endif %}
+ </section>
+</div>
+{% endblock %}

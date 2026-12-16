@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Formação e qualificações · {{p.name}}{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+<div class="sgq911-page">
+<a class="sgq911-back" href="/personnel/{{p.id}}">← Voltar à ficha de {{p.name}}</a>
+<header class="sgq911-head"><div><h1>Formação e qualificações</h1><p>{{p.name}} · {{p.function}}{% if not p.active %} · Arquivado{% endif %}</p></div>{% if can_manage and mode!='new' %}<a class="btn primary" href="?action=new">+ Registrar qualificação</a>{% endif %}</header>
+{% if mode=='new' and can_manage %}
+<section class="sgq911-panel"><h2>Nova qualificação</h2><p>Registre uma evidência individual. Para correções ou renovação, registre uma nova evidência e retire a anterior com justificativa, quando pertinente.</p>
+<form method="post" action="/personnel/{{p.id}}/qualifications"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><div class="sgq911-fields">
+<label>Categoria<select name="category" required>{% for key,label in categories.items() %}<option value="{{key}}">{{label}}</option>{% endfor %}</select></label>
+<label>Título<input name="title" required maxlength="220" placeholder="Ex.: Curso de metrologia"></label>
+<label>Instituição / emitente<input name="issuer" maxlength="220"></label>
+<label>Data de emissão ou conclusão<input type="date" name="issued_on"></label>
+<label>Validade (quando aplicável)<input type="date" name="expires_on"></label>
+<label>Código de registro existente (opcional)<input name="record_code" maxlength="100" placeholder="Código exato da Gestão de Registros"></label>
+<label class="sgq911-full">Referência da evidência<textarea name="reference" rows="3" maxlength="2000" placeholder="Identificação do documento, local de guarda ou descrição. Obrigatória se não houver registro vinculado."></textarea></label>
+</div><p>O vínculo não concede acesso aos arquivos. As permissões da Gestão de Registros permanecem independentes. Validade em branco não comprova que a evidência seja válida indefinidamente.</p><div class="sgq911-actions"><a class="btn secondary" href="/personnel/{{p.id}}/qualifications">Cancelar</a><button class="btn primary" type="submit">Salvar qualificação</button></div></form></section>
+{% else %}
+<div class="sgq911-summary">{% for key,label in [('valid','Dentro da validade'),('soon','A vencer em 30 dias'),('expired','Vencidas'),('neutral','Sem validade cadastrada'),('retired','Retiradas')] %}<div><strong>{{counts[key]}}</strong><span>{{label}}</span></div>{% endfor %}</div>
+<section class="sgq911-panel"><h2>Evidências registradas</h2><p>As situações abaixo referem-se à validade cadastrada da evidência, não à competência ou autorização técnica. A retirada preserva o histórico.</p>
+{% if rows %}<div class="sgq911-scroll" tabindex="0" aria-label="Tabela de qualificações"><table><thead><tr><th>Evidência</th><th>Categoria</th><th>Emissão</th><th>Validade</th><th>Situação</th><th>Registro e ações</th></tr></thead><tbody>{% for q in rows %}<tr><td><strong>{{q.title}}</strong>{% if q.issuer %}<small>{{q.issuer}}</small>{% endif %}{% if q.reference %}<small class="sgq911-reference">{{q.reference}}</small>{% endif %}<small>Registrada por {{people_names.get(q.created_by_id,'Conta histórica')}} em {{q.created_at.strftime('%d/%m/%Y')}}</small></td><td>{{categories.get(q.category,q.category)}}</td><td>{{q.issued_on.strftime('%d/%m/%Y') if q.issued_on else '—'}}</td><td>{{q.expires_on.strftime('%d/%m/%Y') if q.expires_on else '—'}}</td><td><span class="sgq911-state sgq911-{{statuses[q.id][1]}}">{{statuses[q.id][0]}}</span></td><td>{% if records.get(q.evidence_record_id) %}<a class="btn secondary small" href="/records/{{records[q.evidence_record_id].id}}">{{records[q.evidence_record_id].code}} ↗</a>{% elif q.evidence_record_id %}<small>Registro sem acesso neste perfil</small>{% endif %}{% if q.withdrawn_at %}<small>Retirada em {{q.withdrawn_at.strftime('%d/%m/%Y')}} por {{people_names.get(q.withdrawn_by_id,'Conta histórica')}}: {{q.withdrawal_reason}}</small>{% elif can_manage %}<details class="sgq-action-disclosure">{{asum("Retirar evidência","cancel")}}<form method="post" action="/personnel/{{p.id}}/qualifications/{{q.id}}/withdraw"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Motivo<input name="reason" required minlength="8" maxlength="1000"></label><button class="btn secondary small" type="submit">Confirmar retirada</button></form></details>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="sgq911-empty">Nenhuma qualificação registrada para este colaborador.</p>{% endif %}</section>
+{% endif %}
+</div>
+{% endblock %}

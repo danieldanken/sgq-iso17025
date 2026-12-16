@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Pessoal e competências{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+{# SGQIA 0.9.8.68 — renderização exclusiva por página; sem mover DOM legado #}
+{% set qp = request.query_params %}
+{% set page = qp.get('sgqpage') or ('fichas' if show_archived else ('cadastrar' if qp.get('view') == 'new' else ('avaliacoes' if qp.get('sgqfilter') == 'evaluation' else ('autorizacoes' if qp.get('sgqfilter') == 'authorization' else ('equipe' if qp.get('sgqfilter') else 'fichas'))))) %}
+{% if page == 'home' %}{% set page = 'fichas' %}{% endif %}
+{% set titles = {'equipe':'Acompanhar equipe','fichas':('Colaboradores arquivados' if show_archived else 'Colaboradores'),'cadastrar':'Cadastrar colaborador','avaliacoes':'Avaliações de competência','autorizacoes':'Autorizações técnicas','configuracoes':'Configurações'} %}
+{% set descriptions = {'equipe':'Panorama das competências, prioridades e situação de cada colaborador.','fichas':'Localize uma pessoa e consulte sua ficha individual.','cadastrar':'Identifique a pessoa. As atividades serão atribuídas na ficha.','avaliacoes':'Consulte as atividades a avaliar ou reavaliar. Registre a decisão na ficha.','autorizacoes':'Consulte as decisões pendentes. A autoridade designada formaliza a decisão na ficha.','configuracoes':'Organize os modelos e as responsabilidades do módulo.'} %}
+<div class="sgq68v-personnel sgq41-overview sgq42-overview">
+{% if not qp.get('sgqpage') and not qp.get('view') and not qp.get('sgqfilter') %}<script>(function(){var map={'#sgq-team':'equipe','#sgq41-roster':'fichas','#sgq-add-person':'cadastrar'};var target=map[location.hash];if(target){var u=new URL(location.href);u.searchParams.set('sgqpage',target);u.hash='';location.replace(u.href);}})();</script>{% endif %}
+<header class="sgq68v-heading"><div><span class="sgq68v-kicker">PESSOAL E COMPETÊNCIAS</span><h1>{{titles.get(page,'Página não encontrada')}}</h1><p>{{descriptions.get(page,'Selecione uma opção na visão geral.')}}</p></div>{% if page == 'fichas' and can_manage and not show_archived %}<a class="btn primary" href="/personnel?sgqpage=cadastrar">+ Cadastrar colaborador</a>{% endif %}</header>
+{% if (page in ('cadastrar','configuracoes') and (not can_manage or show_archived)) or (show_archived and page != 'fichas') or (qp.get('view') == 'archived' and not can_manage) %}<p role="status" class="sgq68v-note">A opção não está disponível para esta consulta.</p>
+{% elif page in ('equipe','avaliacoes','autorizacoes') %}
+{% if page=='avaliacoes' and function_tasks %}<section class="panel sgq38-function-queue"><h2>Minhas avaliações por função <span class="count-chip">{{function_tasks|length}}</span></h2>{% for r in function_tasks %}<div class="lean-task"><div><strong>{{r.name}}</strong><small>{{r.code}} — {{r.activity}}</small></div><a class="btn primary small" href="/personnel/{{r.person_id}}?atividade={{r.activity_id}}&amp;foco=1&amp;acao=avaliar#sgq44-activities">Avaliar</a></div>{% endfor %}</section>{% endif %}
+{% if page == 'equipe' and can_manage %}
+{% from 'management_charts_09914.html' import donut,bars %}
+{% set n=progress_totals %}{% set active=n.authorized+n.authorization+n.preparation+n.development+n.evaluation %}
+<div class="sgq914-metrics"><div><strong>{{n.persons}}</strong><span>Colaboradores ativos</span></div><div><strong>{{active}}</strong><span>Atribuições em atividades ativas</span></div><a href="/personnel?sgqpage=equipe&amp;sgqfilter=authorized#sgq-team"><strong>{{n.authorized}}</strong><span>Autorizações vigentes</span></a><a href="/personnel?sgqpage=equipe&amp;sgqfilter=attention#sgq-team"><strong>{{active-n.authorized}}</strong><span>Atribuições a acompanhar</span></a></div>
+<div class="sgq914-grid">{{donut('Situação das competências','Cada atribuição ativa aparece em uma única etapa.',[('Autorização vigente',n.authorized,'good','/personnel?sgqpage=equipe&sgqfilter=authorized#sgq-team'),('Preparação a verificar',n.preparation,'neutral','/personnel?sgqpage=equipe&sgqfilter=preparation#sgq-team'),('Desenvolvimento necessário',n.development,'bad','/personnel?sgqpage=equipe&sgqfilter=development#sgq-team'),('Avaliar / reavaliar',n.evaluation,'blue','/personnel?sgqpage=avaliacoes#sgq-team'),('Analisar autorização',n.authorization,'warn','/personnel?sgqpage=autorizacoes#sgq-team')],'atribuições')}}
+{{bars('Prioridades da gestão','Contagens de naturezas diferentes; não somar como índice de competência.',team_dashboard)}}
+</div><p class="sgq914-subnote">{{n.inactive}} atribuição(ões) em atividades inativas, fora do gráfico de competências. A situação registrada não substitui a avaliação técnica.</p>
+{% elif page == 'avaliacoes' %}<div class="sgq914-links"><a class="btn secondary" href="/personnel-monitoring?tab=requirements">Requisitos e evidências</a><a class="btn secondary" href="/competency-cycle/followup">Acompanhamentos</a></div>{% endif %}
+<section class="panel sgq41-team-panel sgq42-team-panel" id="sgq-team">
+ <div class="panel-head"><div><h2>Atividades por colaborador</h2><p class="sgq43-role-hint">{{progress_totals.actionable}} ação(ões) disponíveis ao seu perfil.</p></div><span class="count-chip" id="sgq42-count" aria-live="polite">{{progress_people|length}} colaborador(es)</span></div>
+ <div class="sgq41-toolbar sgq42-toolbar">
+  <label>Pesquisar <input id="sgq42-search" type="search" placeholder="Nome, função ou atividade" autocomplete="off"></label>
+  <label>Situação <select id="sgq42-filter"><option value="all" {% if page == "equipe" %}selected{% endif %}>Todos os colaboradores</option><option value="attention">Com atividades a acompanhar</option><option value="actionable">Ações que posso executar</option><option value="authorized">Com autorização vigente</option><option value="preparation">Preparação a verificar</option><option value="development">Desenvolvimento necessário</option><option value="evaluation" {% if page == "avaliacoes" %}selected{% endif %}>Avaliar / reavaliar</option><option value="authorization" {% if page == "autorizacoes" %}selected{% endif %}>Aguardando autorização</option><option value="inactive">Atividade inativa</option><option value="unplanned">Sem atividades planejadas</option></select></label>
+  <label>Ordenar por <select id="sgq43-sort"><option value="followup">Mais atividades a acompanhar</option><option value="actionable">Mais ações disponíveis</option><option value="name">Nome (A–Z)</option></select></label>
+  <button type="button" class="btn secondary small sgq43-clear" id="sgq43-clear">Limpar filtros</button>
+ </div>
+ {% if progress_people %}
+ <div class="sgq42-controls"><span>Atividades por pessoa</span><div class="sgq42-control-actions"><button type="button" class="btn secondary small" id="sgq42-expand-all">Expandir resultados</button><button type="button" class="btn secondary small" id="sgq42-collapse-all">Recolher todos</button></div></div>
+ <div class="sgq42-person-list" id="sgq42-person-list">
+ {% for person in progress_people %}
+ <details class="sgq42-person" data-sgq42-person data-sgq42-person-text="{{(person.name ~ ' ' ~ role_names.get(person.person_id,person.function) ~ ' ' ~ person.area)|lower}}" data-sgq42-total="{{person.total}}" data-sgq42-authorized="{{person.authorized}}" data-sgq42-follow-up="{{person.follow_up}}" data-sgq42-inactive="{{person.inactive}}" data-sgq43-actions="{{person.actionable}}" data-sgq43-name="{{person.name|lower}}">
+  <summary class="sgq42-person-summary">
+   <span class="sgq42-arrow" aria-hidden="true"></span>
+   <span class="sgq42-person-identity"><strong>{{person.name}}</strong><small>{{role_names.get(person.person_id,person.function)}}{% if person.area %} · {{person.area}}{% endif %}</small></span>
+   <span class="sgq42-person-numbers"><span><b>{{person.total}}</b> atividade(s)</span><span><b>{{person.authorized}}</b> autorização(ões) vigente(s)</span>{% if person.actionable %}<span class="sgq43-person-actions"><b>{{person.actionable}}</b> ação(ões) disponíveis</span>{% endif %}</span>
+   <span class="sgq42-person-state sgq42-state-{{person.summary_status}}" data-sgq42-summary-state>{% if person.summary_status=='attention' %}{{person.follow_up}} para acompanhar{% elif person.summary_status=='unplanned' %}Sem atividades{% elif person.summary_status=='inactive' %}Atividades inativas{% else %}Sem pendências identificadas{% endif %}</span>
+   <span class="sgq42-open-text" aria-hidden="true">Atividades</span>
+  </summary>
+  <div class="sgq42-person-content">
+   <div class="sgq42-person-content-head"><span>Etapa de cada atividade <small>({{person.total}} atribuída(s) nesta consulta)</small></span><a class="sgq42-detail-link" href="/personnel/{{person.person_id}}">Abrir ficha completa →</a></div>
+   {% if person.rows %}
+   <div class="sgq42-activity-list">
+   {% for r in person.rows %}
+    <div class="sgq42-activity" data-sgq42-activity data-sgq42-stage="{{r.stage}}" data-sgq43-actionable="{{'yes' if r.can_act else 'no'}}" data-sgq42-activity-text="{{(r.code ~ ' ' ~ r.activity)|lower}}">
+     <div class="sgq42-activity-title"><strong>{{r.code}} · {{r.activity}}</strong><div class="sgq41-step-dots" aria-label="Capacitação registrada: {{'sim' if r.trained else 'não localizada'}}; competência demonstrada: {{'sim' if r.evaluated else 'não confirmada'}}; autorização vigente: {{'sim' if r.authorized else 'não'}}"><span class="{{'done' if r.trained else 'idle'}}"></span><span class="{{'done' if r.evaluated else 'idle'}}"></span><span class="{{'done' if r.authorized else 'idle'}}"></span></div></div>
+     <span class="sgq41-status sgq41-{{r.stage}}">{{r.status}}</span>
+     <div class="sgq43-activity-end">{% if r.can_act %}<small class="sgq43-action-available">Ação disponível ao seu perfil</small>{% endif %}<a class="sgq41-action" href="/personnel/{{r.person_id}}?atividade={{r.activity_id}}&amp;foco=1#sgq44-activities">{{r.next}} →</a></div>
+    </div>
+   {% endfor %}
+   </div>
+   {% else %}<p class="sgq42-no-activities">Não há atividades planejadas visíveis nesta ficha. {% if can_manage %}Abra a ficha para atribuir atividades, se aplicável.{% else %}Consulte a gestão caso precise de novas atribuições.{% endif %}</p>{% endif %}
+   <p class="sgq42-no-filtered-activity" data-sgq42-no-activity hidden>Nenhuma atividade desta pessoa corresponde ao filtro selecionado.</p>
+  </div>
+ </details>
+ {% endfor %}
+ </div>
+ {% else %}<div class="sgq41-empty">Nenhum colaborador acessível para sua conta. {% if can_manage %}Cadastre um colaborador para começar.{% else %}Solicite à gestão que confira o vínculo de seu login e suas atribuições.{% endif %}</div>{% endif %}
+ <p class="sgq41-empty" id="sgq42-no-results" hidden>Nenhum colaborador ou atividade corresponde à pesquisa. Tente outro termo ou filtro.</p>
+ <details class="sgq2-help sgq2-note-compact"><summary>Sobre os indicadores</summary><p>Os resumos consideram as atividades acessíveis. Capacitação, competência e autorização são controles diferentes.</p></details>
+</section>
+{% if page == 'equipe' and qp.get('sgqfilter') in ('attention','actionable','authorized','preparation','development','evaluation','authorization','inactive','unplanned') %}<script>document.getElementById('sgq42-filter').value={{qp.get('sgqfilter')|tojson}};</script>{% endif %}
+{% elif page == 'configuracoes' %}
+<section class="sgq69-settings"><a href="/personnel-functions"><strong>Funções e responsabilidades</strong><span>Defina requisitos gerais e atividades por função.</span><b aria-hidden="true">›</b></a><a href="/personnel-authorities"><strong>Autoridades designadas</strong><span>Defina quem pode autorizar cada atividade.</span><b aria-hidden="true">›</b></a><a href="/personnel?view=archived&amp;sgqpage=fichas"><strong>Colaboradores arquivados</strong><span>Consulte o histórico de pessoas arquivadas.</span><b aria-hidden="true">›</b></a></section>
+{% elif page == 'fichas' %}
+{% if can_manage and not show_archived %}<div class="sgq914-links"><a class="btn secondary" href="/personnel-monitoring?tab=validity">Validades das qualificações</a></div>{% endif %}
+<section id="sgq41-roster" class="sgq69-roster" aria-label="Lista de colaboradores">
+{% if can_manage %}<nav class="sgq69-tabs" aria-label="Situação dos colaboradores"><a href="/personnel?sgqpage=fichas" {% if not show_archived %}aria-current="page"{% endif %}>Ativos</a><a href="/personnel?view=archived&amp;sgqpage=fichas" {% if show_archived %}aria-current="page"{% endif %}>Arquivados</a></nav>{% endif %}
+<div class="sgq69-table-tools"><label>Pesquisar <input id="sgqp-team-search" type="search" placeholder="Nome, função ou área" autocomplete="off"></label><span class="count-chip" id="sgq69-count" aria-live="polite">{{people|length}} pessoa(s)</span></div>
+<div class="sgq69-table-scroll"><table class="sgq69-table"><thead><tr><th>Colaborador</th><th>Função</th><th>Área</th><th>Atividades</th><th>Situação</th><th>Ação</th></tr></thead><tbody>
+{% for p in people %}<tr data-sgq69-row data-search="{{(p.name ~ ' ' ~ role_names.get(p.id,p.function) ~ ' ' ~ (p.area or ''))|lower}}"><td><strong>{{p.name}}</strong></td><td>{{role_names.get(p.id,p.function)}}</td><td>{{p.area or '—'}}</td><td>{{link_counts.get(p.id,0)}}</td><td><span class="badge {{'success' if p.active else 'warning'}}">{{'Ativo' if p.active else 'Arquivado'}}</span></td><td><div class="sgq-row-actions">{{alink('/personnel/'~p.id,'Abrir','open')}}{% if can_manage %}{% if p.active %}{{alink('/personnel/'~p.id~'#cadastro','Editar','edit')}}{% endif %}{{alink('/personnel/'~p.id~'#situacao-pessoa','Arquivar' if p.active else 'Reativar','archive' if p.active else 'add')}}</div>{% else %}</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div><p id="sgq69-empty" {% if people %}hidden{% endif %}>Nenhum colaborador encontrado nesta consulta.</p>
+</section><script>(function(){const input=document.getElementById('sgqp-team-search'),rows=[...document.querySelectorAll('[data-sgq69-row]')],count=document.getElementById('sgq69-count'),empty=document.getElementById('sgq69-empty');if(!input)return;const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();function filter(){let n=0;for(const row of rows){row.hidden=!norm(row.dataset.search).includes(norm(input.value.trim()));if(!row.hidden)n++}count.textContent=n+' pessoa(s)';empty.hidden=n!==0}input.addEventListener('input',filter);filter()})();</script>
+{% elif page == 'cadastrar' %}
+<div id="sgq-add-person" class="sgq41-person-form">
+<form method="post" action="/personnel" class="form-grid two"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+<label>Nome completo<input name="name" maxlength="200" required></label><label>Cargo / descrição anterior (se necessário)<input name="function" maxlength="160"></label><div class="span2"><strong>Funções exercidas</strong><div class="sgqf-choice-grid sgq36-choices">{% for f in role_options %}<label class="sgq36-choice"><input type="checkbox" name="function_ids" value="{{f.id}}">{{f.name}}</label>{% else %}<small>Nenhuma função cadastrada. <a href="/personnel-functions?action=criar">Cadastrar função</a>.</small>{% endfor %}</div><small>O planejamento das atividades é acrescentado automaticamente, sem autorização técnica.</small></div>
+<label>Área (opcional)<input name="area" maxlength="120"></label><label>Vínculo<select name="relation"><option value="employee">Colaborador</option><option value="outsourced">Profissional externo</option><option value="other">Outro</option></select></label>
+<label>Conta SGQIA (opcional)<select name="linked_user_id"><option value="">Sem login vinculado</option>{% for u in users %}<option value="{{u.id}}">{{u.name}} — {{u.role}}</option>{% endfor %}</select></label>
+<label>Observações<input name="notes" maxlength="2000"></label><div class="span2 actions"><button class="btn primary" type="submit">Cadastrar colaborador</button></div></form></div>
+{% else %}<p class="sgq68v-note">Endereço não reconhecido.</p>{% endif %}
+</div>
+{% endblock %}

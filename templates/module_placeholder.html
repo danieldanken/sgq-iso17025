@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}{{module.name}}{% endblock %}
+{% block content %}
+<div class="module-placeholder">
+  <div class="page-head"><div><div class="eyebrow">Módulo</div><h1>{{module.name}}</h1><p>{{module.description}}</p></div></div>
+  <section class="panel">
+    <span class="badge info">Arquitetura preparada</span>
+    <h2 style="margin-top:14px">Este módulo entra na próxima etapa de desenvolvimento.</h2>
+    <p class="muted">A plataforma já está preparada para controlar se o cliente possui o módulo contratado e qual nível de acesso cada usuário terá. As rotinas específicas serão adicionadas sem alterar a arquitetura geral.</p>
+    <div class="roadmap-steps"><div class="roadmap-step"><strong>1. Requisitos</strong><small>Definir fluxo e registros do módulo conforme a ISO/IEC 17025 e o processo do cliente.</small></div><div class="roadmap-step"><strong>2. Operação</strong><small>Construir telas, formulários, aprovações, alertas e relatórios.</small></div><div class="roadmap-step"><strong>3. Validação</strong><small>Homologar com a ASSEAVI antes de replicar para outros clientes.</small></div></div>
+  </section>
+</div>
+{% endblock %}

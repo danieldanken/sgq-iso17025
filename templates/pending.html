@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Pendências{% endblock %}
+{% block content %}
+<div class="page-head sgq8-page-head"><div><h1>Ciências e treinamentos</h1><p>Acompanhe as pendências de ciência documental e treinamento atribuídas à equipe.</p></div></div>
+{% from 'management_charts_09914.html' import donut %}<div class="sgq914-grid sgq914-single">{{donut('Distribuição das pendências','Exigências documentais em aberto por tipo.',[('Ciências',acks|length,'brand',None),('Treinamentos',trainings|length,'blue',None)],'exigências')}}</div>
+<div class="grid-2 sgq8-pending-columns">
+<section class="panel sgq8-pending-panel"><div class="panel-head"><div><h2>Ciências pendentes</h2></div><span class="count-chip">{{acks|length}}</span></div>{% for a in acks %}<div class="pending-row sgq8-pending-row"><div><strong>{{a.user.name}}</strong><small>{{a.revision.document.code}} · Rev. {{a.revision.revision}} · atribuída {{a.assigned_at.strftime('%d/%m/%Y')}}</small></div><span class="badge danger">Pendente</span></div>{% else %}<p class="empty">Nenhuma ciência pendente.</p>{% endfor %}</section>
+<section class="panel sgq8-pending-panel"><div class="panel-head"><div><h2>Treinamentos pendentes</h2></div><span class="count-chip">{{trainings|length}}</span></div>{% for t in trainings %}<div class="pending-row sgq8-pending-row"><div><strong>{{t.user.name}}</strong><small>{{t.revision.document.code}} · Rev. {{t.revision.revision}}</small></div>{% if can_manage_trainings %}<a class="btn small primary" href="/trainings/new?requirement_id={{t.id}}">Registrar na central →</a>{% else %}<span class="badge">Registro pela gestão de Pessoal e Competências</span>{% endif %}</div>{% else %}<p class="empty">Nenhum treinamento pendente.</p>{% endfor %}</section>
+</div>
+{% endblock %}

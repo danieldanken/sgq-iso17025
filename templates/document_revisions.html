@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Acompanhar revisões{% endblock %}
+{% block content %}
+<div class="sgqrev sgq3-revisions" aria-label="Acompanhamento de revisões documentais">
+  <header class="sgqrev-header">
+    <div><span class="sgqrev-eyebrow">CONTROLE DOCUMENTAL · REVISÕES</span><h1>Acompanhar revisões</h1>
+      <p>Minhas ações e andamento das revisões.</p></div>
+    <a class="btn secondary" href="/documents">Consultar documentos →</a>
+  </header>
+  <nav class="sgqrev-tabs sgq3-revision-tabs" aria-label="Etapas de acompanhamento">
+    {% for key, title, subtitle in [('mine','Minhas ações','Aprovar ou elaborar'),('others','Com outros','Em aprovação'),('draft','Rascunhos','Em elaboração'),('history','Histórico','Concluídas ou retiradas')] %}
+    <a href="/documents/revisions?tab={{key}}{% if q %}&amp;q={{q|urlencode}}{% endif %}" class="sgqrev-tab {% if tab == key %}is-current{% endif %}" {% if tab == key %}aria-current="page"{% endif %}>
+      <span class="sgqrev-tab-name">{{title}}</span><strong>{{counts[key]}}</strong><small>{{subtitle}}</small>
+    </a>
+    {% endfor %}
+  </nav>
+  {% from 'management_charts_09914.html' import bars %}<div class="sgq914-grid">{{bars('Distribuição das revisões abertas','Grupos da consulta existente, sem incluir o histórico.',[('Minhas ações',counts.mine,'brand','/documents/revisions?tab=mine'),('Com outras pessoas',counts.others,'warn','/documents/revisions?tab=others'),('Rascunhos',counts.draft,'blue','/documents/revisions?tab=draft')])}}{{bars('Histórico de revisões','Quantidade da categoria de histórico; não é taxa de conclusão.',[('Concluídas ou retiradas',counts.history,'neutral','/documents/revisions?tab=history')])}}</div>
+  <section class="sgqx2-filter-surface sgq3-revision-filter" aria-label="Pesquisar revisões">
+  <form class="sgqrev-search" action="/documents/revisions" method="get" role="search">
+    <input type="hidden" name="tab" value="{{tab}}">
+    <label for="revision-search">Pesquisar nesta categoria
+      <input id="revision-search" type="search" name="q" value="{{q}}" maxlength="100" placeholder="Código, documento ou revisão">
+    </label>
+    <button class="btn primary" type="submit">Pesquisar →</button>
+    {% if q %}<a class="btn secondary" href="/documents/revisions?tab={{tab}}">Limpar busca</a>{% endif %}
+  </form>
+  </section>
+  <div class="sgqrev-list-head">
+    <div><h2>{{ {'mine':'Aguardando minha ação','others':'Aguardando outras pessoas','draft':'Em elaboração','history':'Histórico de revisões'}[tab] }}</h2>
+      </div>
+    <span>{{total}} resultado(s){% if q %} para esta busca{% endif %}</span>
+  </div>
+  <div class="sgqrev-list">
+    {% for r in revisions %}
+    {% set assigned_to_me = (r.status == 'pending' and r.assigned_approver_id == user.id) %}
+    {% set no_approver = (r.status == 'pending' and not r.assigned_approver_id) %}
+    {% set own_draft = (r.status == 'draft' and r.created_by_id == user.id) %}
+    <article class="sgqrev-item">
+      <div class="sgqrev-item-main">
+        <div class="sgqrev-item-top">
+          <span class="sgqrev-code">{{r.document.code}}</span>
+          <span class="sgqrev-version">Rev. {{r.revision}}</span>
+          {% if r.status == 'draft' %}<span class="sgqrev-status is-draft">Em elaboração</span>
+          {% elif r.status == 'pending' %}<span class="sgqrev-status is-pending">Aguardando aprovação</span>
+          {% elif r.status == 'published' %}<span class="sgqrev-status is-approved">Publicada</span>
+          {% elif r.status == 'obsolete' %}<span class="sgqrev-status is-muted">Obsoleta</span>
+          {% else %}<span class="sgqrev-status is-muted">Retirada sem publicação</span>{% endif %}
+          {% if r.document.status == 'cancelled' %}<span class="sgqrev-status is-muted">Documento cancelado</span>{% endif %}
+        </div>
+        <h3>{{r.document.title}}</h3>
+        <p class="sgqrev-meta">Elaborador: {{r.created_by.name if r.created_by else 'Não identificado'}}
+          {% if r.status == 'pending' %} · Aprovador: {{r.assigned_approver.name if r.assigned_approver else 'Não designado'}}
+          {% elif r.approved_by %} · Aprovado por: {{r.approved_by.name}}{% endif %}
+        </p>
+        <p class="sgqrev-meta">Iniciada em {{r.created_at.strftime('%d/%m/%Y') if r.created_at else 'data não informada'}}{% if r.approval_date %} · Aprovada em {{r.approval_date.strftime('%d/%m/%Y')}}{% endif %}{% if r.change_summary %} · {{r.change_summary}}{% endif %}</p>
+        {% if no_approver %}<p class="sgqrev-attention">Sem aprovador designado — regularize a atribuição antes de publicar.</p>{% endif %}
+      </div>
+      <a class="btn secondary sgqrev-open" href="/documents/{{r.document_id}}{% if r.status in ['pending','draft'] %}#document-actions{% else %}#doc-history{% endif %}">
+        {% if assigned_to_me %}Analisar e aprovar
+        {% elif no_approver and tab == 'mine' %}Designar aprovador
+        {% elif own_draft %}Continuar elaboração
+        {% elif r.status == 'draft' %}Consultar rascunho
+        {% elif r.status == 'pending' %}Acompanhar aprovação
+        {% else %}Consultar histórico{% endif %} →
+      </a>
+    </article>
+    {% else %}
+    <div class="sgqrev-empty"><strong>Nenhuma revisão nesta categoria.</strong><p>{% if q %}Não há resultados para a busca. Tente outro termo ou limpe o filtro.{% elif tab == 'mine' %}Não existem revisões aguardando uma ação sua.{% else %}Não existem revisões com essa situação no momento.{% endif %}</p></div>
+    {% endfor %}
+  </div>
+  {% if last_page > 1 %}
+  <nav class="sgqrev-pagination" aria-label="Páginas de revisões">
+    <span>Página {{page}} de {{last_page}}</span>
+    {% if page > 1 %}<a class="btn secondary" href="/documents/revisions?tab={{tab}}&amp;page={{page-1}}{% if q %}&amp;q={{q|urlencode}}{% endif %}">← Anterior</a>{% endif %}
+    {% if page < last_page %}<a class="btn secondary" href="/documents/revisions?tab={{tab}}&amp;page={{page+1}}{% if q %}&amp;q={{q|urlencode}}{% endif %}">Próxima →</a>{% endif %}
+  </nav>
+  {% endif %}
+  <p class="sgqrev-notice">Aprovações e publicações permanecem registradas na ficha documental.</p>
+</div>
+{% endblock %}

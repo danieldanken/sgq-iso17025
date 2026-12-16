@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block title %}Consultar evidência — {{record.code}}{% endblock %}
+{% block content %}
+<div class="lean-header"><div><div class="eyebrow">CONSULTA PROTEGIDA • Evidência do laboratório</div>
+<h1>{{attachment.original_name}}</h1><p>Registro {{record.code}} · {{record.title}}</p></div>
+<a class="btn secondary" href="/dashboard">← Voltar</a></div>
+<section class="panel pdf-only-viewer" id="secureviewer" data-page-base="{{page_base}}" data-page-count="{{page_count}}" data-is-pdf="{{'1' if pdf else '0'}}">
+  <div class="pdf-viewer-toolbar"><div class="pdf-page-nav">
+    <button class="btn small secondary" type="button" id="secprev" disabled>‹ Anterior</button>
+    <span id="seccounter" aria-live="polite">Página 1 de {{page_count}}</span>
+    <button class="btn small secondary" type="button" id="secnext" {% if page_count < 2 %}disabled{% endif %}>Próxima ›</button>
+  </div>
+  {% if pdf %}<form id="secsearch" class="pdf-search-form"><label class="sr-only" for="secquery">Pesquisar no PDF</label>
+    <input id="secquery" type="search" placeholder="Pesquisar texto" maxlength="80" minlength="2">
+    <button class="btn small secondary">Buscar</button></form>{% endif %}</div>
+  <div id="secresults" class="pdf-search-results" aria-live="polite"></div>
+  <div class="pdf-image-wrap"><img id="secpage" src="{{page_base}}/page/1" alt="Página 1 da evidência" loading="eager" decoding="async"></div>
+  <div class="pdf-viewer-footer">
+    <span>Consulta individual no SGQIA. Original preservado no laboratório; captura de tela não pode ser tecnicamente impedida.</span>
+    <span>{{user.name}}{% if show_download %} · <a href="/evidence/{{record.id}}/{{attachment.id}}/download">Baixar original (gestão)</a>{% endif %}</span>
+  </div>
+</section>
+<script src="/static/evidence-secure-viewer-1.0.js?v=1"></script>
+{% endblock %}

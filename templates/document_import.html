@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% block title %}Importação assistida{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Importação assistida</h1><p>Carregue o FQ01-00 legado, revise os dados e só depois aplique a migração no ambiente do cliente.</p></div></div>
+
+<div class="grid-2 import-intro-grid">
+  <section class="panel">
+    <div class="panel-head"><div><h2>1. Carregar FQ01-00</h2><p>O arquivo original não é alterado. O sistema cria uma prévia para conferência.</p></div><span class="count-chip">piloto</span></div>
+    <form method="post" action="/module/documents/import/upload" enctype="multipart/form-data" class="form-grid"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+      <label>Planilha FQ01-00 (.xlsx ou .xlsm)<input type="file" name="file" accept=".xlsx,.xlsm" required></label>
+      <div class="security-note compact"><strong>O que será lido:</strong> documentos internos, formulários, documentos externos, revisão, análise crítica, observações, localização histórica e matriz de acesso.</div>
+      <div class="actions"><button class="btn primary">Gerar prévia da importação</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><div><h2>Como funciona</h2><p>A importação foi desenhada para preservar rastreabilidade.</p></div></div>
+    <ol class="step-list">
+      <li><span>1</span><div><strong>Leitura</strong><small>O sistema lê a planilha histórica e não corrige códigos ou títulos silenciosamente.</small></div></li>
+      <li><span>2</span><div><strong>Prévia</strong><small>Duplicidades, campos ausentes e cópias físicas a confirmar aparecem como alertas.</small></div></li>
+      <li><span>3</span><div><strong>Seleção</strong><small>Você escolhe exatamente quais itens serão importados.</small></div></li>
+      <li><span>4</span><div><strong>Aplicação</strong><small>Os documentos entram no sistema com histórico de importação e sem gerar ciência retroativa.</small></div></li>
+    </ol>
+  </section>
+</div>
+
+<section class="panel top-gap"><div class="panel-head"><div><h2>Histórico de lotes</h2><p>Pré-visualizações e importações realizadas neste ambiente.</p></div><span class="count-chip">{{batches|length}}</span></div>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Arquivo</th><th>Status</th><th>Responsável</th><th></th></tr></thead><tbody>
+{% for b in batches %}<tr><td>{{b.created_at.strftime('%d/%m/%Y %H:%M')}}</td><td><strong>{{b.source_name}}</strong></td><td><span class="status-badge {{'published' if b.status=='applied' else 'draft' if b.status in ['preview','partial'] else 'obsolete'}}">{{ {'preview':'Prévia','partial':'Parcial','applied':'Aplicada','cancelled':'Cancelada'}.get(b.status,b.status) }}</span></td><td>{{b.uploaded_by.name}}</td><td><a class="btn small secondary" href="/module/documents/import/{{b.id}}">Abrir</a></td></tr>
+{% else %}<tr><td colspan="5" class="empty">Nenhum lote carregado ainda.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

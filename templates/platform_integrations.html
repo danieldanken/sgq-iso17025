@@ -1,0 +1,23 @@
+{% extends 'platform_admin_base.html' %}
+{% block title %}Integrações{% endblock %}
+{% block topbar %}Integrações{% endblock %}
+{% block content %}
+<div class="page-head owner-page-head"><div><h1>Integrações da plataforma</h1><p>Credenciais da plataforma e autorizações dos clientes.</p></div></div>
+
+<section class="panel" id="sgq7-global-google"><div class="panel-head"><div><h2>Google Workspace / Drive</h2><p>Integração usada para manter os documentos oficiais em Drives compartilhados pertencentes aos clientes.</p></div><span class="module-status {% if google_config.configured and google_config.kind=='web' %}enabled{% else %}planned{% endif %}">{% if google_config.configured %}configurado{% else %}não configurado{% endif %}</span></div>
+<div class="cloud-recommendation"><div class="cloud-icon">G</div><div><strong>URI de redirecionamento que deve ser cadastrado no Google Cloud</strong><p><code class="code-block-inline">{{redirect_uri}}</code></p></div></div>
+{% if google_config.configured %}
+<div class="detail-list compact-list"><div><span>Tipo de cliente OAuth</span><strong>{{google_config.kind}}</strong></div><div><span>Client ID</span><strong>{{google_config.client_id}}</strong></div><div><span>Projeto</span><strong>{{google_config.project_id or 'não informado no JSON'}}</strong></div></div>
+<div class="security-note compact top-gap"><strong>Importante:</strong> o arquivo contém segredo OAuth e fica somente no diretório local/servidor da plataforma; ele não é exibido novamente na interface.</div>
+<form method="post" action="/platform/integrations/google/remove" class="top-gap"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="sgq-row-action sgq-action-cancel">Remover credencial OAuth</button></form>
+{% else %}
+<form method="post" action="/platform/integrations/google/client-secret" enctype="multipart/form-data" class="form-grid top-gap"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><label>Arquivo JSON do cliente OAuth<input type="file" name="file" accept=".json" required><small>Crie no Google Cloud um cliente OAuth do tipo <strong>Aplicativo da Web</strong>.</small></label><div class="actions"><button class="btn primary">Salvar credencial Google</button></div></form>
+{% endif %}
+</section>
+
+<section class="panel top-gap" id="sgq7-global-auth"><div class="panel-head"><div><h2>Modelo de autorização por cliente</h2><p>O segredo do aplicativo é do SGQIA; o acesso aos arquivos continua pertencendo ao cliente.</p></div></div>
+<div class="architecture-flow"><div><strong>SGQIA</strong><small>Cliente OAuth</small></div><span>→</span><div><strong>Cliente</strong><small>autoriza seu Workspace</small></div><span>→</span><div><strong>Drive compartilhado</strong><small>arquivos oficiais</small></div></div>
+</section>
+
+<section class="panel top-gap" id="sgq7-global-backup"><div class="panel-head"><div><h2>Backup técnico do piloto</h2><p>Disponível somente ao Super Master enquanto o ambiente usa SQLite.</p></div></div><div class="danger-note"><strong>Arquivo sensível:</strong> o backup integral contém o banco multiempresa e pode conter o segredo OAuth da plataforma. Guarde-o em local restrito. O arquivo <code>.env</code> deve ser preservado separadamente.</div><div class="top-gap"><a class="btn secondary" href="/platform/backup">Baixar backup técnico integral</a></div></section>
+{% endblock %}

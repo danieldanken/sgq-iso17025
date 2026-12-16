@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% block title %}Triagem do acervo{% endblock %}
+{% block content %}
+<div class="lean-header"><div><a class="back-link" href="/module/documents/advanced">← Ferramentas avançadas</a><h1>Triagem do acervo em lote</h1><p>Ferramenta para o consultor e a gestão durante a implantação de um SGQ existente. Não é necessária para a revisão normal de documentos depois que o cliente começa a operar.</p></div></div>
+<div class="batch-steps">
+<div><b>1 · Copiar ao Drive</b><small>Documentos e subpastas originais</small></div>
+<div><b>2 · Revisar sugestões</b><small>Código, revisão, tipo e duplicatas</small></div>
+<div><b>3 · Incorporar</b><small>Cópia oficial sem mexer na origem</small></div>
+</div>
+{% if not drive_ready %}<section class="panel top-gap"><div class="danger-note"><strong>Google Drive não conectado.</strong> Entre no painel do cliente e configure a integração antes da triagem.</div></section>
+{% elif not migration_parent %}<section class="panel top-gap"><div class="danger-note">É necessário executar <strong>Criar / Verificar estrutura</strong> no Google Workspace para mapear a pasta MIGRACAO.</div></section>
+{% else %}
+<section class="panel top-gap">
+<div class="panel-head"><div><h2>Área de entrada</h2><p>Localização no Drive do cliente: <strong>99_SISTEMA / MIGRACAO / {{stage_name}}</strong></p></div>{% if stage_id %}<span class="status-badge published">Preparada</span>{% else %}<span class="status-badge warning">Pendente</span>{% endif %}</div>
+{% if not stage_id %}
+<p>Crie a pasta de entrada. Depois, pelo Google Drive, copie para ela a pasta original da empresa preservando suas subpastas.</p>
+<form method="post" action="/module/documents/migration/batch/prepare"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn primary">Criar área de entrada</button></form>
+{% else %}
+<p class="lean-footnote">No Google Drive do cliente, abra <strong>{{stage_name}}</strong> e copie a pasta recebida, preservando subpastas. Não mova os arquivos para Documentos Vigentes por conta própria. Os arquivos desta área não são exibidos aos usuários comuns pelo SGQIA. Restrinja também o acesso direto à pasta no próprio Google Workspace.</p>
+<div class="security-note compact">Nenhum arquivo dessa área se torna vigente automaticamente. A confirmação exige documento cadastrado, conferência da revisão e ação expressa da gestão.</div>
+{% endif %}
+</section>
+{% if stage_id %}
+<section class="panel top-gap">
+<div class="panel-head"><div><h2>Inventário da área de entrada</h2><p>Inclui arquivos de subpastas. São apresentados até 30 por página.</p></div><div class="batch-totals"><span><b>{{total}}</b> arquivos</span><span><b>{{unreviewed}}</b> por revisar</span></div></div>
+{% if error %}<div class="danger-note"><strong>Consulta ao Drive não concluída:</strong> {{error}}. Nenhum dado foi alterado.</div>{% else %}
+<form method="get" class="batch-filters">
+<label>Buscar arquivo<input type="search" name="q" value="{{q}}" placeholder="Ex.: PQ01, FQ03, Rev.05"></label>
+<label>Situação<select name="state"><option value="all" {% if state=='all' %}selected{% endif %}>Todos</option><option value="pending" {% if state=='pending' %}selected{% endif %}>A revisar</option><option value="linked" {% if state=='linked' %}selected{% endif %}>Incorporados</option><option value="deferred" {% if state=='deferred' %}selected{% endif %}>Adiados</option></select></label>
+<button class="btn secondary">Filtrar / atualizar</button>
+</form>
+<div class="batch-table"><table><thead><tr><th>Arquivo / subpasta</th><th>Cadastro sugerido</th><th>Situação</th><th></th></tr></thead><tbody>
+{% for f in items %}<tr>
+<td><strong>{{f.name}}</strong><small>{{f.relative_path}}</small></td>
+<td>{% if f.suggestion %}<strong>{{f.suggestion.code}}</strong><small>{{f.suggestion.title}} · {{f.score}}% estimado</small>{% else %}<span class="muted">Sem correspondência confiável</span>{% endif %}</td>
+<td>{% if f.review and f.review.decision=='linked' %}<span class="status-badge published">Incorporado</span>{% elif f.review and f.review.decision=='deferred' %}<span class="status-badge warning">Classificado</span><small>{{f.review.note or 'A conferir'}}</small>{% else %}<span class="status-badge warning">Revisar</span>{% endif %}</td>
+<td><a class="btn small secondary" href="/module/documents/migration/batch/file/{{f.id}}">Conferir</a></td>
+</tr>{% else %}<tr><td colspan="4" class="muted">Nenhum arquivo nesta seleção. Envie arquivos ao Drive e atualize a lista.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if pages > 1 %}<div class="batch-pages">Página {{page}} de {{pages}} · {% if page>1 %}<a class="btn small secondary" href="?page={{page-1}}&q={{q|urlencode}}&state={{state}}">← Anterior</a>{% endif %}{% if page<pages %}<a class="btn small secondary" href="?page={{page+1}}&q={{q|urlencode}}&state={{state}}">Próxima →</a>{% endif %}</div>{% endif %}
+{% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

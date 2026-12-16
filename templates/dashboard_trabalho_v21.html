@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Meu SGQ · Minhas tarefas{% endblock %}
+{% block content %}
+<style>
+/* Escopo restrito: nenhuma regra afeta Documentos, Registros ou Pessoal. */
+#sgq-trabalho {--sgq-tinta:var(--text,#243346);--sgq-borda:var(--border,#dce3e9);--sgq-fundo:var(--panel,#fff);--sgq-suave:var(--client-soft,#edf5f0);--sgq-cor:var(--client-primary,#186a47);color:var(--sgq-tinta);max-width:1100px;margin:0 auto;padding-bottom:40px}
+#sgq-trabalho *,#sgq-trabalho *::before,#sgq-trabalho *::after {box-sizing:border-box}
+#sgq-trabalho .sgqw-head{margin:0 0 18px}
+#sgq-trabalho .sgqw-head h1{font-size:clamp(1.5rem,2vw,2rem);line-height:1.2;margin:5px 0 6px}
+#sgq-trabalho .sgqw-sub{margin:0;max-width:780px;color:var(--muted,#697688);font-size:.96rem;line-height:1.5}
+#sgq-trabalho .sgqw-eyebrow{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--sgq-cor)}
+#sgq-trabalho .sgqw-panel{background:var(--sgq-fundo);border:1px solid var(--sgq-borda);border-radius:16px;padding:clamp(16px,2vw,24px);margin-bottom:16px}
+#sgq-trabalho .sgqw-hline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+#sgq-trabalho h2{font-size:1.16rem;line-height:1.3;margin:0}
+#sgq-trabalho h3{font-size:.98rem;line-height:1.35;margin:0}
+#sgq-trabalho .sgqw-muted{font-size:.88rem;color:var(--muted,#697688);line-height:1.45;margin:0 0 12px}
+#sgq-trabalho .sgqw-count{font-size:.79rem;font-weight:750;border-radius:100px;background:var(--sgq-suave);color:var(--sgq-cor);padding:5px 11px;white-space:nowrap}
+#sgq-trabalho .sgqw-stack{display:grid;gap:9px}
+#sgq-trabalho a.sgqw-task{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--sgq-fundo);color:var(--sgq-tinta);border:1px solid var(--sgq-borda);border-radius:12px;padding:14px 16px;text-decoration:none;min-height:76px;transition:border-color .15s,background-color .15s,transform .15s}
+#sgq-trabalho a.sgqw-task:hover{border-color:var(--sgq-cor);background:var(--sgq-suave);transform:translateY(-1px)}
+#sgq-trabalho a.sgqw-task:focus-visible,#sgq-trabalho summary:focus-visible,#sgq-trabalho a.sgqw-module:focus-visible{outline:3px solid var(--sgq-cor);outline-offset:3px}
+#sgq-trabalho .sgqw-main{display:block;min-width:0;flex:1}
+#sgq-trabalho .sgqw-module-tag{display:inline-block;font-size:.73rem;font-weight:650;color:var(--muted,#697688);margin-bottom:3px}
+#sgq-trabalho .sgqw-task-title{display:block;font-weight:760;font-size:.98rem;line-height:1.3}
+#sgq-trabalho .sgqw-task-detail{display:block;margin-top:3px;font-size:.85rem;color:var(--muted,#697688);line-height:1.4;overflow-wrap:anywhere}
+#sgq-trabalho .sgqw-action{background:var(--sgq-cor);color:white;font-size:.83rem;font-weight:750;display:inline-block;border-radius:9px;padding:10px 13px;white-space:nowrap;text-align:center}
+#sgq-trabalho .sgqw-urgent{border-left:4px solid var(--sgq-cor)!important}
+#sgq-trabalho details.sgqw-more{margin-top:12px}
+#sgq-trabalho details.sgqw-more>summary{display:inline-flex;align-items:center;gap:10px;list-style:none;cursor:pointer;font-weight:750;font-size:.91rem;color:var(--sgq-cor);padding:11px 14px;border:1px solid var(--sgq-borda);border-radius:10px;background:var(--sgq-fundo);min-height:42px}
+#sgq-trabalho details.sgqw-more>summary::-webkit-details-marker{display:none}
+#sgq-trabalho details.sgqw-more>summary::after{content:'▾';font-size:1rem}
+#sgq-trabalho details.sgqw-more[open]>summary::after{content:'▴'}
+#sgq-trabalho details.sgqw-more[open]>summary{margin-bottom:12px}
+#sgq-trabalho .sgqw-success{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--sgq-borda);border-radius:12px;padding:17px;background:var(--sgq-suave)}
+#sgq-trabalho .sgqw-success-symbol{font-size:1.2rem;line-height:1.3;color:var(--sgq-cor);font-weight:800}
+#sgq-trabalho .sgqw-success strong{display:block;margin-bottom:2px}
+#sgq-trabalho .sgqw-success span{display:block;color:var(--muted,#697688);font-size:.87rem;line-height:1.45}
+#sgq-trabalho .sgqw-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#sgq-trabalho a.sgqw-module{border:1px solid var(--sgq-borda);color:var(--sgq-tinta);border-radius:12px;display:flex;flex-direction:column;gap:7px;padding:16px;min-height:124px;text-decoration:none;background:var(--sgq-fundo)}
+#sgq-trabalho a.sgqw-module:hover{border-color:var(--sgq-cor);background:var(--sgq-suave)}
+#sgq-trabalho .sgqw-module-name{font-weight:800;font-size:1rem}
+#sgq-trabalho .sgqw-module-description{font-size:.83rem;line-height:1.4;color:var(--muted,#697688);flex:1}
+#sgq-trabalho .sgqw-module-open{font-weight:800;color:var(--sgq-cor);font-size:.86rem}
+#sgq-trabalho .sgqw-secondary>summary{display:flex!important;justify-content:space-between;max-width:100%;width:100%;text-align:left}
+#sgq-trabalho .sgqw-footer{font-size:.81rem;color:var(--muted,#697688);line-height:1.5;margin-top:15px}
+@media(max-width:700px){ #sgq-trabalho .sgqw-task{align-items:flex-start;flex-direction:column!important}#sgq-trabalho .sgqw-action{align-self:stretch;width:100%}#sgq-trabalho .sgqw-module-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){ #sgq-trabalho a.sgqw-task{transition:none}}
+</style>
+<div id="sgq-trabalho">
+<header class="sgqw-head">
+  <div class="sgqw-eyebrow">Meu SGQ · Minha área de trabalho</div>
+  <h1>Olá, {{ user.name.split(' ')[0] }}.</h1>
+  <p class="sgqw-sub">Veja o que precisa da sua atenção em {{ org.name }}. Clique na tarefa para abrir o local onde ela será resolvida.</p>
+</header>
+<section class="sgqw-panel" aria-labelledby="sgqw-minhas">
+  <div class="sgqw-hline"><h2 id="sgqw-minhas">O que preciso fazer agora</h2><span class="sgqw-count">{{summary.my_tasks}} ação(ões)</span></div>
+  {% if my_tasks %}
+    <p class="sgqw-muted">Estas atividades estão atribuídas a você. Nenhuma é concluída automaticamente ao abrir.</p>
+    <div class="sgqw-stack">
+      {% for a in my_tasks[:3] %}
+      <a class="sgqw-task{% if a.urgent %} sgqw-urgent{% endif %}" href="{{ a.href }}">
+        <span class="sgqw-main"><span class="sgqw-module-tag">{{a.module}}</span><span class="sgqw-task-title">{{a.title}}</span><span class="sgqw-task-detail">{{a.detail}}</span></span>
+        <span class="sgqw-action">Abrir tarefa →</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% if my_tasks|length > 3 %}
+    <details class="sgqw-more"><summary>Ver mais {{my_tasks|length - 3}} tarefa(s) listada(s)</summary>
+      <div class="sgqw-stack">{% for a in my_tasks[3:] %}
+        <a class="sgqw-task{% if a.urgent %} sgqw-urgent{% endif %}" href="{{a.href}}"><span class="sgqw-main"><span class="sgqw-module-tag">{{a.module}}</span><span class="sgqw-task-title">{{a.title}}</span><span class="sgqw-task-detail">{{a.detail}}</span></span><span class="sgqw-action">Abrir tarefa →</span></a>
+      {% endfor %}</div>
+    </details>
+    {% endif %}
+  {% else %}
+    <div class="sgqw-success"><span class="sgqw-success-symbol">✓</span><div><strong>Nenhuma ação atribuída no momento.</strong><span>Você pode consultar seus módulos abaixo. Novas tarefas aparecerão aqui quando forem identificadas.</span></div></div>
+  {% endif %}
+</section>
+{% if team_tasks %}
+<section class="sgqw-panel" aria-labelledby="sgqw-equipe">
+  <div class="sgqw-hline"><h2 id="sgqw-equipe">Acompanhar minha equipe</h2><span class="sgqw-count">{{summary.team_tasks}} ocorrência(s)</span></div>
+  <p class="sgqw-muted">Pendências que você pode acompanhar ou encaminhar. Nem todas exigem uma ação sua.</p>
+  <div class="sgqw-stack">{% for a in team_tasks[:2] %}
+    <a class="sgqw-task{% if a.urgent %} sgqw-urgent{% endif %}" href="{{a.href}}"><span class="sgqw-main"><span class="sgqw-module-tag">{{a.module}}</span><span class="sgqw-task-title">{{a.title}}</span><span class="sgqw-task-detail">{{a.detail}}</span></span><span class="sgqw-action">Acompanhar →</span></a>
+  {% endfor %}</div>
+  {% if team_tasks|length > 2 %}<details class="sgqw-more"><summary>Ver mais {{team_tasks|length - 2}} acompanhamento(s)</summary><div class="sgqw-stack">{% for a in team_tasks[2:] %}<a class="sgqw-task" href="{{a.href}}"><span class="sgqw-main"><span class="sgqw-module-tag">{{a.module}}</span><span class="sgqw-task-title">{{a.title}}</span><span class="sgqw-task-detail">{{a.detail}}</span></span><span class="sgqw-action">Acompanhar →</span></a>{% endfor %}</div></details>{% endif %}
+</section>
+{% endif %}
+{% if notices %}
+<section class="sgqw-panel" aria-label="Avisos informativos">
+  <details class="sgqw-more sgqw-secondary"><summary>Avisos e informações <span class="sgqw-count">{{summary.notices}}</span></summary>
+    <p class="sgqw-muted">Para consulta. Não representam necessariamente tarefas suas.</p>
+    <div class="sgqw-stack">{% for a in notices %}
+      <a class="sgqw-task" href="{{a.href}}"><span class="sgqw-main"><span class="sgqw-module-tag">{{a.module}}</span><span class="sgqw-task-title">{{a.title}}</span><span class="sgqw-task-detail">{{a.detail}}</span></span><span class="sgqw-action">Consultar →</span></a>
+    {% endfor %}</div>
+  </details>
+</section>
+{% endif %}
+<section class="sgqw-panel" aria-label="Acesso aos módulos">
+  <details class="sgqw-more sgqw-secondary" {% if not my_tasks and not team_tasks %}open{% endif %}>
+    <summary>Consultar ou gerenciar módulos <span class="sgqw-count">{{modules|length}} disponível(is)</span></summary>
+    <p class="sgqw-muted">Cadastros, configurações, consultas e histórico continuam disponíveis nos respectivos módulos.</p>
+    <div class="sgqw-module-grid">
+      {% for m in modules %}
+      <a class="sgqw-module" href="/module/{{m.key}}"><span class="sgqw-module-name">{{m.name}}</span><span class="sgqw-module-description">{{m.description}}</span><span class="sgqw-module-open">Abrir módulo →</span></a>
+      {% else %}
+      <p class="sgqw-muted">Nenhum módulo liberado para sua conta. Solicite acesso à gestão do laboratório.</p>
+      {% endfor %}
+    </div>
+  </details>
+</section>
+<p class="sgqw-footer">As tarefas são exibidas de acordo com suas permissões. As aprovações, avaliações e autorizações continuam sendo realizadas nos módulos específicos, com seus controles e históricos próprios.</p>
+</div>
+{% endblock %}

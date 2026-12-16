@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Configuração inicial{% endblock %}
+{% block public_content %}
+<div class="auth-shell">
+  <section class="auth-showcase">
+    <div class="auth-brand"><div class="product-mark">S</div><div class="product-title">SGQIA<small>Gestão da qualidade</small></div></div>
+    <div class="auth-copy"><h1>Crie o ambiente do laboratório.</h1><p>O mesmo sistema pode ser reutilizado em diferentes clientes. Nome, logotipo, cores, usuários e documentos ficam separados na configuração do ambiente.</p><div class="feature-line"><span class="feature-dot"></span>Cliente com identidade própria</div><div class="feature-line"><span class="feature-dot"></span>Master criado sem senha padrão</div><div class="feature-line"><span class="feature-dot"></span>Grupos iniciais prontos para uso</div></div>
+  </section>
+  <section class="auth-form-wrap"><div class="auth-card wide"><h2>Configuração inicial</h2><p>Cadastre a organização e o primeiro usuário Master.</p><div class="onboarding-note">Você poderá alterar a identidade visual depois em <b>Configurações</b>. Nenhuma senha padrão fica embutida no sistema.</div><form method="post" class="form-grid two" style="margin-top:16px"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><label class="span2">Nome da empresa<input name="organization" required placeholder="Ex.: Laboratório Ambiental Ltda."></label><label>Nome do usuário Master<input name="master_name" required placeholder="Responsável pelo SGQ"></label><label>E-mail<input type="email" name="email" required></label><label class="span2">Senha inicial<input type="password" name="password" minlength="10" required></label><div class="span2 actions"><button class="btn primary">Criar ambiente</button></div></form></div></section>
+</div>
+{% endblock %}

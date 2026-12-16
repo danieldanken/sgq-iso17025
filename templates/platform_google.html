@@ -1,0 +1,79 @@
+{% extends 'platform_admin_base.html' %}{% block title %}Google Workspace · {{org.name}}{% endblock %}{% block topbar %}{{org.name}} · Google Workspace{% endblock %}
+{% block content %}
+<div class="page-head owner-page-head"><div><a class="back-link" href="/platform/organizations/{{org.id}}#cloud">← Voltar ao cliente</a><h1>Google Workspace</h1><p>Conexão do repositório oficial da {{org.name}} com o SGQIA.</p></div></div>
+
+{% if not google_config.configured %}
+<div class="security-note"><strong>Antes de conectar:</strong> configure o cliente OAuth Google em <a href="/platform/integrations">Integrações da plataforma</a>. URI esperada: <code>{{redirect_uri}}</code>.</div>
+{% endif %}
+
+<nav class="sgq7-page-nav" aria-label="Etapas da integração"><a href="#sgq7-google-auth">1. Autorização</a><a href="#sgq7-google-drive">2. Drive</a><a href="#sgq7-google-test">3. Verificação</a></nav><div class="grid-2 top-gap sgq7-integration-grid">
+<section class="panel" id="sgq7-google-auth">
+<div class="panel-head"><div><h2>1. Autorização da conta</h2><p>A senha Google nunca é informada ao SGQIA.</p></div>
+<span class="module-status {% if org.google_oauth_token and not oauth_needs_reconnect %}enabled{% else %}planned{% endif %}">{% if oauth_needs_reconnect %}reconexão necessária{% elif org.google_oauth_token %}autorizado{% else %}pendente{% endif %}</span></div>
+{% if org.google_oauth_token %}
+<div class="detail-list">
+<div><span>Conta autorizadora</span><strong>{{account.emailAddress if account else org.cloud_account or '—'}}</strong></div>
+<div><span>Conectado em</span><strong>{{br_datetime(org.google_connected_at)}}</strong></div>
+<div><span>Último teste</span><strong>{{br_datetime(org.google_last_test_at) if org.google_last_test_at else 'ainda não realizado'}}</strong></div>
+</div>
+{% if oauth_needs_reconnect %}<div class="danger-note top-gap"><strong>Autorização expirada ou revogada.</strong> Reconecte a conta Google do laboratório sem excluir a configuração atual.</div>{% endif %}
+<div class="actions top-gap" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<a class="btn primary {% if not google_config.configured %}disabled-link{% endif %}" {% if google_config.configured %}href="/platform/organizations/{{org.id}}/google/connect"{% endif %}>Reconectar conta Google</a>
+<details class="technical-details"><summary>Desconexão avançada</summary><p>Desconectar também remove a seleção do Drive e os IDs de suas pastas no SGQIA.</p>
+<form method="post" action="/platform/organizations/{{org.id}}/google/disconnect"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn secondary" onclick="return confirm('Atenção: esta operação remove a autorização e o mapeamento do Drive no SGQIA. Deseja realmente continuar?')">Desconectar conta Google</button></form></details>
+</div>
+{% else %}
+<p class="empty left-empty">Autorize preferencialmente a conta administrativa do Google Workspace do laboratório.</p>
+<a class="btn primary {% if not google_config.configured %}disabled-link{% endif %}" {% if google_config.configured %}href="/platform/organizations/{{org.id}}/google/connect"{% endif %}>Conectar Google Workspace</a>
+{% endif %}
+</section>
+
+<section class="panel" id="sgq7-google-drive"><div class="panel-head"><div><h2>2. Drive compartilhado</h2><p>Selecione o repositório que pertence à organização.</p></div><span class="module-status {% if org.cloud_drive_id %}enabled{% else %}planned{% endif %}">{% if org.cloud_drive_id %}selecionado{% else %}pendente{% endif %}</span></div>
+{% if org.google_oauth_token %}
+{% if drives %}<form method="post" action="/platform/organizations/{{org.id}}/google/select-drive" class="form-grid"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><label>Drive compartilhado<select name="drive_id" required><option value="">Selecione...</option>{% for d in drives %}<option value="{{d.id}}" {% if org.cloud_drive_id==d.id %}selected{% endif %}>{{d.name}}</option>{% endfor %}</select></label><div class="actions"><button class="btn primary">Salvar Drive</button></div></form>{% else %}<p class="empty left-empty">Nenhum Drive compartilhado foi retornado para a conta autorizada.</p>{% endif %}
+{% else %}<p class="empty left-empty">Conecte a conta Google primeiro.</p>{% endif %}
+</section>
+</div>
+
+{% if google_error or org.google_last_error %}<div class="danger-note top-gap"><strong>Erro da integração:</strong> {{google_error or org.google_last_error}}</div>{% endif %}
+
+<section class="panel top-gap" aria-label="Integridade das cópias de registros">
+  <div class="panel-head"><div><h2>Cópias dos registros no Google Drive</h2><p>Conferência separada das pendências de prazos de guarda.</p></div>
+  <span class="module-status {% if records_unsynced_count == 0 %}enabled{% else %}planned{% endif %}">{{ records_unsynced_count }} pendente(s)</span></div>
+  <div class="detail-list">
+    <div><span>Anexos cadastrados</span><strong>{{ records_attachments_total }}</strong></div>
+    <div><span>Com cópia verificada no Drive</span><strong>{{ records_attachments_total - records_unsynced_count }}</strong></div>
+    <div><span>Aguardando cópia verificada</span><strong>{{ records_unsynced_count }}</strong></div>
+  </div>
+  {% if records_unsynced_count %}
+  <div class="security-note top-gap">Para reenviar, entre no ambiente do laboratório como Master e abra <b>Gestão de registros → Administrar</b>. O sistema mantém a evidência local até a confirmação da cópia.</div>
+  {% else %}
+  <p class="top-gap">Nenhum anexo de registro está aguardando cópia verificada no Drive.</p>
+  {% endif %}
+  <details class="technical-details top-gap"><summary>Configuração do retorno Google OAuth</summary>
+    <p>URI cadastrada no servidor: <code>{{ redirect_uri }}</code></p>
+    {% if callback_is_local %}
+    <p><b>Aviso:</b> esta URI aponta para o próprio computador (127.0.0.1). Para autorizações a partir de outro dispositivo, cadastre o callback HTTPS público no Google Cloud e em <code>GOOGLE_OAUTH_REDIRECT_URI</code> no arquivo .env do servidor. Não abra o endpoint /callback manualmente.</p>
+    {% else %}<p>Endereço público configurado. Inicie sempre a reconexão pela página de integração do SGQIA.</p>{% endif %}
+  </details>
+</section>
+
+<section class="panel top-gap" id="sgq7-google-test"><div class="panel-head"><div><h2>3. Homologação do repositório</h2><p>Primeiro testamos leitura; depois o sistema cria/verifica a estrutura de pastas do piloto.</p></div><span class="module-status {% if org.cloud_status=='connected' %}enabled{% else %}planned{% endif %}">{{ {'planned':'planejado','testing':'em teste','connected':'homologado','error':'erro','not_configured':'não configurado'}.get(org.cloud_status,org.cloud_status) }}</span></div>
+<div class="action-cards-two"><div class="action-card"><strong>Teste de leitura</strong><p>Confirma que a conta autorizada consegue acessar o Drive compartilhado selecionado.</p><form method="post" action="/platform/organizations/{{org.id}}/google/test"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn secondary" {% if not org.cloud_drive_id %}disabled{% endif %}>Testar conexão</button></form></div><div class="action-card"><strong>Criar estrutura do SGQ</strong><p>Cria somente as pastas ausentes. Nenhum documento existente é movido ou apagado.</p><form method="post" action="/platform/organizations/{{org.id}}/google/create-structure"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn primary" {% if not org.cloud_drive_id %}disabled{% endif %}>Criar / verificar estrutura</button></form></div></div>
+{% if structure %}<div class="structure-list top-gap"><h3>Estrutura do SGQ</h3>{% for name, fid in structure.items() %}<div><span><span class="structure-ok">✓</span> {{name}}</span><strong>Conectada</strong></div>{% endfor %}</div><details class="technical-details top-gap"><summary>Detalhes técnicos das pastas</summary><div class="technical-id-list">{% for name, fid in structure.items() %}<div><span>{{name}}</span><code>{{fid}}</code></div>{% endfor %}</div></details>{% endif %}
+{% if structure.get('03_REGISTROS') %}
+<div class="top-gap"><h3>03_REGISTROS — categorias existentes no Drive</h3>
+<p>Estas subpastas são criadas conforme os registros são sincronizados e verificadas por consulta ao Drive; a lista padrão de homologação não as incluía.</p>
+{% if records_category_folders %}
+<div class="structure-list top-gap">
+{% for folder in records_category_folders %}<div><span><span class="structure-ok">✓</span> 03_REGISTROS/{{folder.name}}</span><strong>Encontrada no Drive</strong></div>{% endfor %}
+</div>
+{% elif records_folder_warning %}
+<div class="security-note top-gap">Não foi possível consultar as categorias agora. O mapeamento principal e as cópias verificadas permanecem inalterados.</div>
+{% else %}<p>Nenhuma subpasta de categoria localizada até o momento.</p>{% endif %}
+</div>
+{% endif %}
+</section>
+
+<div class="security-note top-gap"><strong>Repositório homologado:</strong> depois de importar alguns cadastros do FQ01-00, entre no ambiente do cliente como Master e use <b>Controle documental → Migração Drive</b> para localizar ou enviar os arquivos oficiais. Nenhum arquivo é vinculado automaticamente.</div>
+{% endblock %}

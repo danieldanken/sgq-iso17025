@@ -1,0 +1,36 @@
+{% extends 'platform_admin_base.html' %}{% block title %}Carteira de clientes{% endblock %}
+{% block content %}
+<div class="page-head owner-page-head"><div><h1>Carteira de clientes</h1><p>Ambientes, implantação e pontos de atenção.</p></div><button class="btn primary" type="button" onclick="document.getElementById('new-client').showModal()">+ Novo cliente</button></div>
+
+<div class="owner-kpis owner-kpis-5">
+  <div><small>Clientes cadastrados</small><strong>{{stats.clients}}</strong></div>
+  <div><small>Clientes ativos</small><strong>{{stats.active}}</strong></div>
+  <div><small>Em implantação/piloto</small><strong>{{stats.pilots}}</strong></div>
+  <div><small>Nuvem conectada</small><strong>{{stats.cloud}}</strong></div>
+  <div class="{% if stats.attention %}kpi-attention{% endif %}"><small>Precisam de atenção</small><strong>{{stats.attention}}</strong></div>
+</div>
+
+{% from 'management_charts_09914.html' import bars,donut %}<div class="sgq914-grid">{{donut('Situação dos clientes','Organizações ativas e suspensas.',[('Ativos',stats.active,'good',None),('Suspensos',stats.clients-stats.active,'neutral',None)],'clientes')}}{{bars('Acompanhamento da carteira','Indicadores independentes, que podem se sobrepor.',[('Em implantação / piloto',stats.pilots,'blue',None),('Nuvem conectada',stats.cloud,'good',None),('Precisam de atenção',stats.attention,'warn',None)])}}</div>
+<details class="sgq7-technical-note"><summary>Onde ficam os arquivos dos clientes?</summary><div class="security-note"><strong>Arquitetura da plataforma:</strong> o SGQIA administra o aplicativo e os metadados do SGQ; o repositório oficial de documentos pode ser configurado separadamente para cada cliente. Para o piloto, a recomendação é manter os arquivos oficiais em nuvem pertencente ao próprio cliente.</div>
+
+</details>
+<section class="panel owner-client-list sgq7-client-portfolio"><div class="panel-head"><div><h2>Ambientes</h2><p>Implantação e acesso por organização.</p></div><span class="count-chip">{{organizations|length}} ambiente(s)</span></div>
+<div class="p78-filter"><label for="p78-search">Pesquisar clientes</label><input id="p78-search" type="search" placeholder="Nome, implantação ou situação" autocomplete="off"><span id="p78-results" role="status"></span></div><div class="wk-owner-table-wrap"><table class="wk-owner-table"><thead><tr><th>Cliente</th><th>Implantação</th><th>Nuvem</th><th>Última atividade</th><th>Atenção</th><th>Ações</th></tr></thead><tbody>
+{% for row in organizations %}<tr data-client-row>
+<td><div class="owner-client-ident"><div class="client-orb" style="--orb:{{row.org.primary_color}}">{{row.org.name[:2]|upper}}</div><div><a href="/platform/organizations/{{row.org.id}}"><strong>{{row.org.name}}</strong></a><small>{{row.user_count}} usuário(s) · {{row.enabled_modules|length}} módulo(s)</small></div></div></td>
+<td><strong>{{ {'onboarding':'Preparação','pilot':'Piloto','homologation':'Homologação','production':'Produção','paused':'Pausada'}.get(row.org.implementation_status,row.org.implementation_status) }}</strong><small>v. {{row.org.deployed_version or 'não informada'}}</small></td>
+<td><strong>{{ {'not_configured':'Não configurada','planned':'Planejada','testing':'Em teste','connected':'Conectada','error':'Com erro'}.get(row.org.cloud_status,row.org.cloud_status) }}</strong><small>{{ {'google_drive':'Google Drive','onedrive':'OneDrive','local':'Local','other':'Outro'}.get(row.org.cloud_provider,row.org.cloud_provider) }}</small></td>
+<td><strong>{{row.last_login.strftime('%d/%m/%Y') if row.last_login else 'Sem acesso'}}</strong><small>{% if row.org.support_until %}Suporte até {{row.org.support_until.strftime('%d/%m/%Y')}}{% else %}Suporte sem data{% endif %}</small></td>
+<td>{% if row.flags %}{% for f in row.flags %}<span class="attention-chip">{{f}}</span>{% endfor %}{% else %}<span class="ready-chip">Sem alerta</span>{% endif %}</td>
+<td><div class="row-actions"><a class="sgq-row-action sgq-action-edit" href="/platform/organizations/{{row.org.id}}">Gerenciar</a>{% set first_active = row.masters|selectattr('active')|list %}{% if row.org.active and first_active %}<form method="post" action="/platform/impersonate/{{first_active[0].id}}"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn small primary">Entrar como Master</button></form>{% endif %}</div></td>
+</tr>{% else %}<tr><td colspan="6" class="empty">Nenhum cliente cadastrado. Crie o primeiro ambiente para iniciar o piloto.</td></tr>{% endfor %}
+<tr id="p78-no-results" hidden><td colspan="6" class="empty">Nenhum cliente corresponde à pesquisa.</td></tr></tbody></table></div>
+<script>(function(){const input=document.getElementById('p78-search'),rows=[...document.querySelectorAll('[data-client-row]')],empty=document.getElementById('p78-no-results'),status=document.getElementById('p78-results');function clean(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}function search(){const q=clean(input.value.trim());let n=0;rows.forEach(r=>{r.hidden=!clean(r.textContent).includes(q);if(!r.hidden)n++});empty.hidden=!!n||!rows.length;status.textContent=n+' de '+rows.length+' clientes'}input.addEventListener('input',search);search()})();</script>
+</section>
+
+<section class="panel top-gap"><div class="panel-head"><div><h2>Atividade recente da plataforma</h2><p>Últimas ações administrativas.</p></div><a class="panel-link" href="/platform/audit">Histórico completo</a></div>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Ação</th><th>Cliente</th><th>Detalhes</th></tr></thead><tbody>{% for l in recent_logs %}<tr><td>{{l.created_at.strftime('%d/%m/%Y %H:%M')}}</td><td><strong>{{l.action}}</strong></td><td>{{l.organization.name if l.organization else 'Plataforma'}}</td><td>{{l.details or '—'}}</td></tr>{% else %}<tr><td colspan="4" class="empty">Nenhuma atividade registrada.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+<dialog id="new-client" class="app-dialog"><form method="post" action="/platform/organizations"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><div class="dialog-head"><div><h2>Cadastrar cliente</h2></div><button type="button" class="dialog-close" onclick="this.closest('dialog').close()">×</button></div><div class="form-grid two"><label class="span2">Empresa / laboratório<input name="organization" required></label><label>Cor principal<input type="color" name="primary_color" value="#1f6b4f"></label><label>Cor de apoio<input type="color" name="secondary_color" value="#eef6f1"></label><div class="span2 form-divider"><strong>Primeiro usuário Master do cliente</strong><small>Você poderá criar outros Masters depois.</small></div><label>Nome do Master<input name="master_name" required></label><label>E-mail do Master<input type="email" name="master_email" required></label><label class="span2">Senha inicial<input type="password" name="master_password" minlength="10" required><small>Você define a senha inicial, mas ela não será exibida posteriormente.</small></label></div><div class="actions dialog-actions"><button type="button" class="btn secondary" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn primary">Criar cliente</button></div></form></dialog>
+{% endblock %}

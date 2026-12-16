@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}{{p.name}} — Pessoas{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+<div data-sgqp-profile class="sgq5-detail sgq5-person-detail">
+
+<header class="sgqp-person-head sgq5-profile-head"><div class="sgq70-person-identity"><span class="sgq-module-eyebrow">FICHA DE COMPETÊNCIA · ISO/IEC 17025, 6.2</span><h1>{{p.name}}</h1><p>{% if role_ids %}{% for m,f in role_history if m.active_key==1 %}{{f.name}}{% if not loop.last %}; {% endif %}{% endfor %}{% else %}{{p.function}}{% endif %}{% if p.area %} · {{p.area}}{% endif %} <span class="sgqp-person-status {{'sgqp-is-active' if p.active else 'sgqp-is-archived'}}">{{'Ativo' if p.active else 'Arquivado'}}</span></p></div><div class="sgqp-person-metrics"><div><strong>{{assigned|length}}</strong><small>Atividades</small></div><div><strong>{{trainings|length + central_trainings|length}}</strong><small>Capacitações</small></div><div><strong>{{evaluations|length}}</strong><small>Avaliações</small></div></div></header>
+{% if focused %}
+{% include 'personnel_activity_focus_09938.html' %}
+{% else %}
+<section class="panel sgq37-central" id="sgq37-central">
+<header><h2>Competências</h2><span class="sgq37-pill good">{{activity_progress|selectattr('authorized')|list|length}} autorizada(s)</span><span class="sgq37-pill wait">{{activity_progress|rejectattr('authorized')|list|length}} a acompanhar</span></header>
+{% if request.query_params.get('competency_saved')=='1' %}<p class="sgq37-pill good" role="status">✓ Registros salvos</p>{% endif %}
+{% if p.active and assigned and (can_record_training or can_evaluate or auth_is_authority.values()|select|list) %}
+<details id="sgq37-register" {% if request.query_params.get('atividade') %}open{% endif %}><summary class="btn primary">＋ Registrar competência</summary>
+<form method="post" action="/personnel/{{p.id}}/competency-session" id="sgq37-form" class="sgq37-form">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+<fieldset><legend>1. Atividades</legend><div class="sgq37-select-list">{% for a in assigned if a.active %}<label class="sgq37-select-row"><input type="checkbox" name="activity_ids" value="{{a.id}}" {% if request.query_params.get('atividade')==a.id|string %}checked{% endif %}><span>{{a.title}}</span><small class="sgq37-pill {{'good' if auth_states.get(a.id)=='valid' else 'wait'}}">{{'Autorizado' if auth_states.get(a.id)=='valid' else 'A acompanhar'}}</small></label>{% endfor %}</div></fieldset>
+<fieldset><legend>2. O que deseja registrar?</legend><div class="sgq37-actions">
+{% if can_record_training %}<label><input type="checkbox" name="training" value="true" data-panel="training"> Treinamento</label>{% endif %}
+{% if can_evaluate %}<label><input type="checkbox" name="evaluation" value="true" data-panel="evaluation"> Avaliação / reconhecimento</label>{% endif %}
+{% if auth_is_authority.values()|select|list and p.linked_user_id!=user.id %}<label><input type="checkbox" name="authorization" value="true" data-panel="authorization"> Autorização</label>{% endif %}</div>
+<label>Data da realização<input type="date" name="event_date" value="{{auth_today.isoformat()}}" max="{{auth_today.isoformat()}}" required></label>
+<div data-fields="training" hidden><label>Instrutor<input name="instructor" maxlength="200"></label><label>Conteúdo e evidência do treinamento<textarea name="training_details" rows="2" maxlength="3000"></textarea></label></div>
+<div data-fields="evaluation" hidden><div class="sgq37-two"><label>Método<select name="method"><option value="pratica">Avaliação prática</option><option value="observacao">Observação</option><option value="documental">Evidências existentes</option><option value="entrevista">Entrevista técnica</option><option value="outro">Outro</option></select></label><label>Resultado<select name="outcome"><option value="">Selecione</option><option value="demonstrated">Satisfatório</option><option value="development_required">Requer desenvolvimento</option></select></label></div><label>Evidências e conclusão<textarea name="findings" rows="3" maxlength="4000" placeholder="Indique registros e o resultado para cada atividade selecionada"></textarea></label></div>
+<div data-fields="authorization" hidden><label>Justificativa da decisão<textarea name="reason" rows="2" maxlength="1500"></textarea></label><div class="sgq37-two"><label>Restrições (opcional)<input name="limits" maxlength="2000"></label><label>Validade (opcional)<input type="date" name="expires_on" min="{{auth_today.isoformat()}}"></label></div><small>Emissão na data atual. Exige avaliação favorável vigente e autoridade designada.</small></div></fieldset>
+<label class="sgq37-select-row"><input type="checkbox" name="confirmed" value="true" required> Confirmo que os registros e a conclusão se aplicam a todas as atividades selecionadas.</label><button class="btn primary" type="submit">Salvar registros</button>
+</form></details>{% endif %}
+
+</section>
+<script defer src="/static/sgqia-competency-09937.js?v=09937"></script>
+<details class="panel top-gap sgq37-tools"><summary>Dados do colaborador e evidências</summary>
+{% if role_history %}<details class="panel top-gap"><summary><strong>Funções exercidas e requisitos gerais</strong> · {% for m,f in role_history if m.active_key==1 %}{{f.name}}{% if not loop.last %}; {% endif %}{% endfor %}</summary>{% for m,f in role_history %}<div class="lean-task"><div><strong>{{f.name}} — {{'Em exercício' if m.active_key==1 else 'Encerrada'}}</strong><small>Desde {{m.started_at.strftime('%d/%m/%Y')}}{% if m.ended_at %} até {{m.ended_at.strftime('%d/%m/%Y')}}{% endif %}</small>{% if m.active_key==1 and role_specs.get(f.id) %}<p style="white-space:pre-wrap">{{role_specs[f.id].requirements}}</p><p style="white-space:pre-wrap">{{role_specs[f.id].responsibilities}}</p>{% endif %}</div></div>{% endfor %}{% if can_manage %}<p>Ao retirar uma função, confira as atividades planejadas que não se aplicam mais. As autorizações não são removidas automaticamente.</p>{% if assigned|rejectattr("id","in",role_plan_ids)|list %}<p><strong>Atividades planejadas fora das funções atuais:</strong> {% for a in assigned if a.id not in role_plan_ids %}{{a.code}}{% if not loop.last %}; {% endif %}{% endfor %}. Podem ser atribuições individuais. Revise quando necessário na seção Atividades vinculadas.</p>{% endif %}{% endif %}</details>{% endif %}
+{% if can_view_qualifications %}<div class="sgq911-profile-link"><div><strong>Formação e qualificações</strong></div><a class="btn secondary small" href="/personnel/{{p.id}}/qualifications">Consultar qualificações →</a></div>{% endif %}
+{% if can_view_qualifications or can_record_training %}<div class="sgq913-entry"><div><strong>Supervisão e monitoramento</strong></div><div class="sgq914-inline-actions"><a class="btn secondary small" href="/personnel-monitoring?person_id={{p.id}}">Abrir acompanhamento</a><a class="btn secondary small" href="/personnel-monitoring?tab=requirements&amp;person_id={{p.id}}">Requisitos e evidências</a></div></div>{% endif %}
+{# SGQIA_FQ_RECORD_V2_09862: registros autorizados da pessoa #}
+{% if form_record_rows %}
+<section class="sgqfr-profile" id="registros-formularios" aria-label="Registros associados à pessoa">
+ <header><h2>Registros de formulários vinculados</h2><span>{{form_record_rows|length}} encontrado(s)</span></header>
+ <p>Somente registros liberados para este perfil. Associar um registro à pessoa não concede acesso automaticamente.</p>
+ <div class="sgqfr-table-wrap"><table><thead><tr><th>Registro</th><th>Formulário</th><th>Data</th><th>Revisão</th><th>Consultar</th></tr></thead><tbody>
+ {% for rec,link in form_record_rows %}<tr><td><strong>{{rec.code}}</strong></td><td>{{link.document_code_at_creation}}</td><td>{{rec.event_date.strftime('%d/%m/%Y')}}</td><td>{{link.revision_at_creation}}</td><td><a href="/records/{{rec.id}}">Abrir registro</a></td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+{% endif %}
+
+</details>
+<section class="sgq44-focus sgq5-primary-work" id="sgq44-activities" aria-label="Acompanhamento por atividade">
+  <div class="sgq44-focus-heading">
+    <div><h2>Situação por atividade</h2></div>
+    <span class="sgq44-counter">{{activity_progress|length}} atividade(s)</span>
+  </div>
+  {% if activity_progress %}
+  <div class="sgq44-toolbar">
+    <label class="sgq44-search-label">Buscar atividade
+      <input type="search" id="sgq44-search" autocomplete="off" placeholder="Nome ou código da atividade" aria-label="Buscar atividade por nome ou código">
+    </label>
+    <span class="sgq44-tally" id="sgq44-count" role="status">{{activity_progress|length}} atividade(s) encontrada(s)</span>
+  </div>
+  <div class="sgq44-activity-list" id="sgq44-list">
+   {% for r in activity_progress %}
+   <details class="sgq44-activity" data-sgq44-activity="{{r.activity_id}}" data-sgq44-search="{{(r.code ~ ' ' ~ r.activity)|lower}}">
+    <summary class="sgq44-activity-summary">
+      <span class="sgq44-expander" aria-hidden="true"></span>
+      <span class="sgq44-name"><strong>{{r.code}} — {{r.activity}}</strong></span>
+      <span class="sgq41-status sgq41-{{r.stage}} sgq44-status">{{r.status}}</span>
+      <span class="sgq44-show" aria-hidden="true">Detalhes</span>
+    </summary>
+    <div class="sgq44-activity-body">
+      <div class="sgq44-steps" aria-label="Etapas de acompanhamento da atividade">
+        <div class="sgq44-step">
+          <span class="sgq44-step-label">1 · Preparação</span>
+          <strong>{{'Capacitação vinculada' if r.trained else 'Capacitação não localizada'}}</strong>
+          
+        </div>
+        <div class="sgq44-step">
+          <span class="sgq44-step-label">2 · Competência</span>
+          <strong>{{'Demonstrada em avaliação atual' if r.evaluated else 'Sem avaliação favorável atual'}}</strong>
+          
+        </div>
+        <div class="sgq44-step">
+          <span class="sgq44-step-label">3 · Autorização</span>
+          <strong>{{'Autorização vigente' if r.authorized else 'Sem autorização vigente'}}</strong>
+          
+        </div>
+      </div>
+      <div class="sgq44-next">
+        <div><strong>{{r.status}}</strong></div>
+        <a class="sgq44-primary {{'sgq44-primary-action' if r.can_act else 'sgq44-primary-consult'}}" href="/personnel/{{p.id}}?atividade={{r.activity_id}}&amp;foco=1#sgq44-activities">{{r.next}} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+   </details>
+   {% endfor %}
+  </div>
+  <p id="sgq44-empty-filter" class="sgq44-empty" hidden>Nenhuma atividade corresponde à pesquisa. Limpe o campo ou tente outro termo.</p>
+  {% else %}
+  <div class="sgq44-empty sgq70-profile-empty"><span>Nenhuma atividade vinculada à ficha.</span>
+    {% if can_manage and p.active %}<a class="btn secondary small" href="#atividades" data-sgq41-open-workarea>+ Adicionar atividade ao planejamento</a>
+    {% else %}Consulte a gestão sobre o planejamento das atividades.{% endif %}
+  </div>
+  {% endif %}
+  
+</section>
+<details class="sgq41-workarea sgq5-secondary-work" id="sgq41-workarea">
+<summary>Ver formulários, evidências e histórico completo <span aria-hidden="true">⌄</span></summary>
+<div class="sgqp-person-instruction"><strong>O que deseja fazer nesta ficha?</strong><span>Escolha uma opção. As demais informações continuam disponíveis sem ocupar toda a tela.</span></div>
+<nav class="sgqp-person-actions" aria-label="Escolha uma atividade nesta ficha">
+<a href="#atividades" class="sgqp-person-action" data-sgqp-target="atividades"><span aria-hidden="true">◎</span><strong>Atividades</strong><small>Planejamento e situação atual</small><em>Consultar →</em></a>
+<a href="#treinamentos" class="sgqp-person-action" data-sgqp-target="treinamentos"><span aria-hidden="true">▤</span><strong>Treinamentos</strong><small>{{'Consultar na central' if can_record_training and p.active else 'Consultar evidências'}}</small><em>Abrir →</em></a>
+<a href="#avaliacoes" class="sgqp-person-action" data-sgqp-target="avaliacoes"><span aria-hidden="true">✓</span><strong>Competências</strong><small>{{'Avaliar ou consultar' if can_evaluate and p.active else 'Consultar avaliações'}}</small><em>Abrir →</em></a>
+<a href="#autorizacoes" class="sgqp-person-action" data-sgqp-target="autorizacoes"><span aria-hidden="true">✧</span><strong>Autorizações</strong><small>Vigência e decisões técnicas</small><em>Abrir →</em></a>
+</nav>
+{% if can_manage %}<div class="sgq-row-actions sgq-profile-actions"><a class="sgq-row-action sgq-action-open" href="#responsaveis" data-sgqp-target="responsaveis">Responsáveis</a>{% if p.active %}<a class="sgq-row-action sgq-action-edit" href="#cadastro" data-sgqp-target="cadastro">Editar cadastro</a>{% endif %}<a class="sgq-row-action sgq-action-archive" href="#situacao-pessoa" data-sgqp-target="situacao-pessoa">{{'Arquivar colaborador' if p.active else 'Reativar colaborador'}}</a></div>{% else %}<details class="sgqp-profile-admin"><summary>Quem acompanha minhas competências? <span aria-hidden="true">⌄</span></summary><div class="sgqp-profile-admin-links"><a href="#responsaveis" data-sgqp-target="responsaveis">Consultar responsáveis →</a></div></details>{% endif %}
+<div class="sgqp-panel-area" aria-live="off">{% if drive_pending %}<div class="panel top-gap" style="border-left:4px solid #d99b36"><strong>Atenção:</strong> registro salvo com segurança no servidor; envio para o Drive está pendente. A gestão pode sincronizar pela Gestão de Registros.</div>{% endif %}
+<section class="panel sgqp-pane" id="atividades" data-sgqp-pane><div class="panel-head"><div><h2>Atividades vinculadas</h2><p>Planejamento de capacitação e avaliação. <strong>Não é declaração de competência nem autorização formal.</strong></p></div></div>
+{% for a in assigned %}<div class="lean-task"><div><strong>{{a.code}} — {{a.title}}</strong><small>{{a.requirements}}</small>{% if current_status.get(a.id)=='review_required' and a.active %}<small><strong>Ação necessária:</strong> requisitos técnicos alterados ou colaborador reativado. Nova avaliação obrigatória; autorização anterior não habilita o trabalho.</small>{% if can_evaluate and p.active %}<a href="#avaliacoes">Registrar nova avaliação ↓</a>{% elif can_manage %}<a href="#responsaveis">Confira se há avaliador designado ↓</a>{% else %}<small>Solicite a avaliação ao responsável técnico designado.</small>{% endif %}{% endif %}</div><span class="badge {{'success' if current_status.get(a.id)=='demonstrated' else 'warning'}}">{{'Atividade arquivada' if not a.active else 'Competência demonstrada' if current_status.get(a.id)=='demonstrated' else 'Requer desenvolvimento' if current_status.get(a.id)=='development_required' else 'Reavaliar requisitos atualizados' if current_status.get(a.id)=='review_required' else 'Avaliação pendente'}}</span>{% if can_manage %}<form method="post" action="/personnel/{{p.id}}/unplan/{{a.id}}" onsubmit="return confirm('Retirar esta atividade do planejamento?')"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><button class="sgq-row-action sgq-action-archive">Retirar</button></form>{% endif %}</div>{% else %}<p class="empty">Sem atividades planejadas.</p>{% endfor %}
+{% if can_manage and p.active and available %}<details class="sgqp-inline-action"><summary>+ Adicionar atividade ao planejamento</summary><form method="post" action="/personnel/{{p.id}}/plan" class="form-grid two" style="margin-top:16px"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Adicionar atividade<select name="activity_id" required>{% for a in available %}<option value="{{a.id}}">{{a.code}} — {{a.title}}</option>{% endfor %}</select></label><div class="actions" style="align-self:end"><button class="btn primary">Vincular atividade</button></div></form></details>{% endif %}
+{% if can_manage and p.active %}<details style="margin-top:14px"><summary><strong>+ Copiar ou aplicar atividades em conjunto</strong></summary>
+<p class="text-muted">Copia apenas o planejamento das atividades. Não transfere treinamento, competência demonstrada, avaliação ou autorização.</p>
+{% if copy_sources %}<form method="post" action="/personnel/{{p.id}}/copy-plan" class="form-grid two" onsubmit="return confirm('Copiar somente atividades planejadas, sem avaliações nem autorizações?')"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Copiar de outro colaborador<select name="source_person_id" required>{% for source in copy_sources %}<option value="{{source.id}}">{{source.name}} — {{source.function}}</option>{% endfor %}</select></label><div class="actions" style="align-self:end"><button class="btn secondary">Copiar atividades</button></div></form>{% endif %}
+{% if function_profiles %}<form method="post" action="/personnel/{{p.id}}/apply-profile" class="form-grid two" onsubmit="return confirm('Vincular as atividades deste modelo sem copiar competências ou autorizações?')"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Vincular função<select name="template_id" required>{% for profile in function_profiles %}<option value="{{profile.id}}" {% if profile.name|lower == p.function|lower %}selected{% endif %}>{{profile.name}}</option>{% endfor %}</select></label><div class="actions" style="align-self:end"><button class="btn secondary">Vincular função</button></div></form>{% endif %}
+<a class="btn secondary small" href="/personnel-functions">Gerenciar funções e responsabilidades →</a>
+</details>{% endif %}
+</section>
+
+<section class="panel sgqp-pane top-gap" id="responsaveis" data-sgqp-pane><div class="panel-head"><div><h2>Responsáveis pela pessoa</h2><p>Designação específica: acompanhar ou também avaliar competência. Ser Master não torna alguém avaliador técnico automaticamente.</p></div></div>
+{% for s in supervisors %}<div class="lean-task"><div><strong>{{supervisor_names.get(s.user_id,'Usuário #' ~ s.user_id)}}</strong><small>{{'Avaliador de competência designado' if s.can_assess else 'Supervisor para acompanhamento e treinamentos'}}</small></div>{% if can_manage %}<form method="post" action="/personnel/{{p.id}}/supervisors"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="staff_user_id" value="{{s.user_id}}"><input type="hidden" name="action" value="revoke"><button class="sgq-row-action sgq-action-cancel">Revogar designação</button></form>{% endif %}</div>{% else %}<p class="empty">Ainda não há supervisor designado.</p>{% endfor %}
+{% if can_manage and p.active %}<form method="post" action="/personnel/{{p.id}}/supervisors" class="form-grid two"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="action" value="assign"><label>Responsável<select name="staff_user_id" required>{% for u in users %}<option value="{{u.id}}">{{u.name}}</option>{% endfor %}</select></label><label>Atribuição<select name="can_assess"><option value="0">Somente acompanhar e registrar treinamentos (não avalia)</option><option value="1">Acompanhar, registrar treinamentos e avaliar competência</option></select></label><div class="span2 actions"><button class="btn primary">Designar responsável</button></div></form>{% endif %}</section>
+<section class="panel sgqp-pane top-gap" id="treinamentos" data-sgqp-pane>
+<div class="panel-head"><div><h2>Treinamentos e capacitações</h2><p>Consulte, em um único local, exigências das revisões documentais e treinamentos registrados na ficha. As duas origens permanecem identificadas.</p></div></div>
+{% if request.query_params.get('vinculo')=='criado' %}<p class="sgq40-feedback" role="status">Associação de evidência registrada. O status documental e a situação de competência permanecem inalterados.</p>{% elif request.query_params.get('vinculo')=='retirado' %}<p class="sgq40-feedback" role="status">Associação retirada. O histórico foi preservado.</p>{% endif %}
+{% if document_trainings_visible %}
+<div class="sgq39-doc-training" aria-label="Treinamentos vinculados a documentos">
+  <div class="sgq39-section-heading"><div><h3>Treinamentos documentais</h3><p>Exigências das revisões vigentes no Controle documental; conclusão registrada pela gestão documental.</p></div><div class="sgq39-counts"><span>{{document_training_pending}} pendente(s)</span><span>{{document_training_done}} concluído(s)</span></div></div>
+  {% for d in document_trainings %}
+  <div class="lean-task sgq39-training-row">
+    <div><strong>{{d.code}} · Rev. {{d.revision}} — {{d.title}}</strong>
+      <small>{% if d.status=='pending' %}Aguardando realização e registro pela gestão{% else %}Concluído{% if d.completed_at %} em {{d.completed_at.strftime('%d/%m/%Y')}}{% endif %}{% endif %}</small>
+      {% if d.status=='done' %}<small>{% if d.evidence %}<strong>Referência no controle documental:</strong> {{d.evidence}}{% else %}Referência de evidência não informada no controle documental.{% endif %}</small>{% endif %}
+      {% set link=active_training_links.get(d.id) %}
+      {% if link %}
+      <div class="sgq40-link-display"><strong>Capacitação associada:</strong> {{link.title}} ({{link.completed_on.strftime('%d/%m/%Y')}}) · registro {{link.record_code}}<small>Associação em {{link.linked_at.strftime('%d/%m/%Y %H:%M')}} · {{link.reason}}</small></div>
+      {% endif %}
+      {% if can_link_document_training and d.status=='done' %}
+        {% if link %}
+        <details class="sgq40-link-form sgq-action-disclosure">{{asum("Retirar associação","cancel")}}
+        <form method="post" action="/personnel/{{p.id}}/document-training-links/{{link.id}}/withdraw">
+          <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+          <label>Motivo da retirada<textarea name="reason" rows="2" minlength="12" maxlength="700" required></textarea></label>
+          <button class="btn secondary small" type="submit">Registrar retirada</button>
+        </form></details>
+        {% elif trainings %}
+        <details class="sgq40-link-form"><summary>Associar capacitação já registrada</summary>
+        <form method="post" action="/personnel/{{p.id}}/document-training-links">
+          <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+          <input type="hidden" name="requirement_id" value="{{d.id}}">
+          <label>Capacitação da mesma pessoa<select name="training_id" required>{% for t in trainings %}<option value="{{t.id}}">{{t.completed_on.strftime('%d/%m/%Y')}} — {{t.title}}</option>{% endfor %}</select></label>
+          <label>Justificativa da correspondência<textarea name="reason" rows="2" minlength="12" maxlength="700" placeholder="Confirme a relação entre conteúdo, revisão, data e evidência do treinamento." required></textarea></label>
+          <small>Não altera a conclusão documental e não concede competência ou autorização.</small>
+          <button class="btn secondary small" type="submit">Vincular registro existente</button>
+        </form></details>
+        {% else %}<small>Os vínculos históricos continuam acessíveis. Novos treinamentos são vinculados diretamente ao registrar na central.</small>{% endif %}
+        {% if historical_training_links.get(d.id) %}
+        <details class="sgq40-history"><summary>Histórico de associações retiradas ({{historical_training_links[d.id]|length}})</summary>
+        {% for old_link in historical_training_links[d.id] %}<small>{{old_link.record_code}} · retirada em {{old_link.withdrawn_at.strftime('%d/%m/%Y %H:%M')}} · {{old_link.withdrawal_reason}}</small>{% endfor %}</details>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="sgq39-training-actions"><span class="badge {{'warning' if d.status=='pending' else 'success'}}">{{'Pendente' if d.status=='pending' else 'Concluído'}}</span><a href="/documents/{{d.document_id}}">Ver documento →</a></div>
+  </div>
+  {% else %}<p class="empty">Nenhum treinamento documental da revisão vigente está atribuído a esta pessoa.</p>{% endfor %}
+</div>
+{% endif %}
+<div class="sgq45-central-history"><h3>Treinamentos da gestão centralizada</h3>
+{% for attendance,event in central_trainings %}<div class="lean-task"><div><strong>{{event.title}}</strong>
+<small>{{event.event_date.strftime('%d/%m/%Y')}} · Instrutor: {{event.instructor}}</small>
+<small>{{event.details}}</small></div><a href="/trainings/{{event.id}}">Consultar evidência →</a></div>
+{% else %}<p class="empty">Nenhum treinamento novo registrado na central para esta pessoa.</p>{% endfor %}</div>
+<div class="sgq39-section-heading sgq39-person-training-heading"><div><h3>Capacitações anteriores (histórico)</h3><p>Treinamentos formais registrados no módulo Pessoal e competências, com registro próprio e comprovante quando anexado.</p></div></div>
+{% for t in trainings %}<div class="lean-task"><div><strong>{{t.title}}</strong><small>{{t.completed_on.strftime('%d/%m/%Y')}} · Instrutor: {{t.instructor}}</small><small>{{t.details}}</small></div><div>{% set a=attachment_by_record.get(t.evidence_record_id) %}{% if a %}{% if a.original_name.rsplit('.',1)[-1]|lower in ['pdf','png','jpg','jpeg'] %}<a href="/evidence/{{a.record_id}}/{{a.id}}/view" target="_blank" rel="noopener noreferrer">Consultar evidência ↗</a>{% else %}<small>Envie PDF para consulta protegida</small>{% endif %}{% endif %}</div></div>{% else %}<p class="empty">Nenhum treinamento registrado.</p>{% endfor %}
+<div class="sgq45-central-entry"><strong>Registro centralizado</strong><p>Para cadastrar qualquer treinamento, inclusive capacitação externa ou revisão documental, utilize a Gestão de Treinamentos. Os registros anteriores permanecem nesta ficha apenas para consulta.</p>{% if can_record_training and p.active %}<a class="btn primary small" href="/trainings/new?person_id={{p.id}}">+ Registrar na Gestão de Treinamentos →</a>{% endif %} <a class="btn secondary small" href="/trainings">Consultar central →</a></div>
+</section>
+<section class="panel sgqp-pane top-gap" id="avaliacoes" data-sgqp-pane><div class="panel-head"><div><h2>Avaliações de competência</h2><p>Avaliar é comprovar capacidade por atividade; não concede autorização técnica para atuar. A autorização formal aparece abaixo nesta ficha, quando concedida por responsável designado.</p></div></div>
+{% for e in evaluations %}<div class="lean-task"><div><strong>{{'Competência demonstrada' if e.outcome=='demonstrated' else 'Requer desenvolvimento'}} · {{e.evaluated_on.strftime('%d/%m/%Y')}}</strong><small>Atividade ID {{e.activity_id}} · Método: {{e.method}} · Avaliador: {{supervisor_names.get(e.evaluator_id,'Usuário #' ~ e.evaluator_id)}}</small><small>{{e.findings}}</small></div>{% set a=attachment_by_record.get(e.evidence_record_id) %}{% if a %}{% if a.original_name.rsplit('.',1)[-1]|lower in ['pdf','png','jpg','jpeg'] %}<a href="/evidence/{{a.record_id}}/{{a.id}}/view" target="_blank" rel="noopener noreferrer">Consultar evidência ↗</a>{% else %}<small>Envie PDF para consulta protegida</small>{% endif %}{% endif %}</div>{% else %}<p class="empty">Nenhuma avaliação registrada. Vínculo planejado não é autorização.</p>{% endfor %}
+{% if can_evaluate and p.active and assigned %}<details style="margin-top:14px"><summary><strong>+ Registrar avaliação</strong></summary><form method="post" enctype="multipart/form-data" action="/personnel/{{p.id}}/evaluations" class="form-grid two" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Atividade avaliada<select name="activity_id" required>{% for a in assigned %}{% if a.active %}<option value="{{a.id}}">{{a.code}} — {{a.title}}</option>{% endif %}{% endfor %}</select></label><label>Data<input name="evaluated_on" type="date" max="{{today.isoformat()}}" required></label><label>Método<select name="method"><option value="observacao">Observação em atividade</option><option value="pratica">Prova prática</option><option value="entrevista">Entrevista técnica</option><option value="documental">Análise de evidências</option><option value="outro">Outro</option></select></label><label>Resultado<select name="outcome"><option value="demonstrated">Competência demonstrada</option><option value="development_required">Necessita desenvolvimento</option></select></label><div class="span2"><label>Evidências observadas e conclusão<textarea name="findings" maxlength="4000" rows="3" required></textarea></label></div><div class="span2"><label>Comprovante (opcional, até 15 MB)<input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,.txt,.csv"></label></div><div class="span2 actions"><button class="btn primary">Salvar avaliação</button></div></form></details>{% elif not can_evaluate and assigned %}<p class="text-muted">A avaliação deve ser registrada por um avaliador designado para esta pessoa.</p>{% endif %}</section>
+
+<section class="panel sgqp-pane top-gap" id="autorizacoes" data-sgqp-pane><div class="panel-head"><div><h2>Autorizações técnicas</h2><p>Avaliação comprova competência; autorização é decisão formal distinta, para atividades específicas.</p></div>{% if auth_can_manage %}<a class="btn secondary small" href="/personnel-authorities">Definir quem autoriza</a>{% endif %}</div>
+{% for a in assigned %}
+<div class="lean-task"><div><strong>{{a.code}} — {{a.title}}</strong><small>Situação da autorização nesta atividade</small>
+{% if a.active and p.active %}
+{% if auth_can_issue.get(a.id) %}<a href="#form-autorizacao">Competência atualizada: conceder nova autorização ↓</a>
+{% elif auth_is_authority.get(a.id) and current_status.get(a.id)=='review_required' %}<small>Aguardando nova avaliação de competência antes de autorizar.</small>
+{% elif auth_is_authority.get(a.id) and current_status.get(a.id)=='development_required' %}<small>Aguardando desenvolvimento e avaliação favorável.</small>
+{% elif auth_is_authority.get(a.id) and not current_status.get(a.id) %}<small>Aguardando avaliação de competência.</small>
+{% elif can_manage and current_status.get(a.id)=='demonstrated' and not auth_is_authority.get(a.id) %}<a href="/personnel-authorities">Designar quem pode autorizar ↗</a>{% endif %}
+{% endif %}</div>
+{% set s=auth_states.get(a.id) %}
+{% if not a.active %}<span class="badge warning">Atividade arquivada</span>{% elif s=='valid' %}<span class="badge success">Autorizado</span>{% elif s=='review_required' %}<span class="badge warning">{{'Nova autorização pendente' if current_status.get(a.id)=='demonstrated' else 'Autorização suspensa: reavaliar'}}</span>{% elif s=='expired' %}<span class="badge warning">Prazo expirado</span>{% else %}<span class="badge warning">Não autorizado</span>{% endif %}</div>
+{% endfor %}
+{% for auth,a,state in auth_history %}<div class="lean-task"><div><strong>{{a.code if a else auth.activity_id}} — {{'Vigente' if state=='valid' else 'Revisar' if state=='review_required' else 'Prazo expirado' if state=='expired' else 'Retirada' if state=='withdrawn' else 'Inativa'}}</strong><small>Emitida em {{auth.issued_on.strftime('%d/%m/%Y')}} por {{auth_user_names.get(auth.issued_by_id, 'Usuário #' ~ auth.issued_by_id)}}{% if auth.expires_on %} · até {{auth.expires_on.strftime('%d/%m/%Y')}}{% endif %}</small><small>Base: avaliação #{{auth.basis_evaluation_id}} · {{auth.decision_reason}}</small>{% if auth.limits %}<small><strong>Limites:</strong> {{auth.limits}}</small>{% endif %}{% if auth.withdrawal_reason %}<small><strong>Retirada:</strong> {{auth.withdrawal_reason}}</small>{% endif %}</div>
+{% if auth_can_withdraw.get(auth.id) %}<details class="sgq-action-disclosure">{{asum("Retirar autorização","cancel")}}<form method="post" action="/personnel/{{p.id}}/authorizations/{{auth.id}}/withdraw"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Motivo<textarea name="reason" minlength="10" maxlength="1500" required></textarea></label><button class="btn secondary small">Confirmar retirada</button></form></details>{% endif %}
+</div>{% endfor %}
+{% if p.active and assigned and auth_can_issue.values()|select|list %}<details id="form-autorizacao" open style="margin-top:14px"><summary><strong>Conceder / renovar autorização técnica</strong></summary><p class="text-muted">Somente responsável designado. Nova avaliação favorável é obrigatória após revisão técnica ou reativação. Ao renovar, a autorização anterior será encerrada automaticamente e ficará no histórico.</p>
+<form method="post" action="/personnel/{{p.id}}/authorizations" class="form-grid two" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Atividade<select name="activity_id" required>{% for a in assigned %}{% if auth_can_issue.get(a.id) %}<option value="{{a.id}}">{{a.code}} — {{a.title}}</option>{% endif %}{% endfor %}</select></label><label>Data de emissão<input type="date" name="issued_on" value="{{auth_today.isoformat()}}" readonly required></label><label>Validade (se aplicável)<input type="date" name="expires_on" min="{{auth_today.isoformat()}}"></label><label>Limites / condições (se aplicáveis)<input type="text" name="limits" maxlength="2000" placeholder="Ex.: acompanhada até etapa específica"></label><div class="span2"><label>Justificativa da autorização<textarea name="reason" rows="2" minlength="10" maxlength="1500" required></textarea></label></div><div class="span2 actions"><button class="btn primary">Conceder autorização</button></div></form></details>{% endif %}
+</section>
+
+{% if can_manage and p.active %}<section class="panel sgqp-pane top-gap" id="cadastro" data-sgqp-pane><div class="panel-head"><div><h2>Atualizar cadastro</h2><p>Edite dados administrativos. O desligamento é uma ação separada, com bloqueio do acesso e preservação do histórico.</p></div></div>
+<form method="post" action="/personnel/{{p.id}}/edit" class="form-grid two"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+<label>Nome<input name="name" value="{{p.name}}" maxlength="200" required></label>
+<label>Cargo / descrição anterior<input name="function" value="{{p.function}}" maxlength="160"></label><input type="hidden" name="functions_present" value="true"><div class="span2"><strong>Funções exercidas</strong><div class="sgqf-choice-grid sgq36-choices">{% for f in function_profiles %}<label class="sgq36-choice"><input type="checkbox" name="function_ids" value="{{f.id}}" {% if f.id in role_ids %}checked{% endif %}>{{f.name}}</label>{% else %}<small>Nenhuma função cadastrada. <a href="/personnel-functions?action=criar">Cadastrar função</a>.</small>{% endfor %}</div><small>O planejamento das atividades é acrescentado automaticamente, sem autorização técnica.</small></div>
+<label>Área<input name="area" value="{{p.area or ''}}" maxlength="120"></label>
+<label>Vínculo<select name="relation"><option value="employee" {% if p.relation=='employee' %}selected{% endif %}>Colaborador</option><option value="outsourced" {% if p.relation=='outsourced' %}selected{% endif %}>Profissional externo</option><option value="other" {% if p.relation=='other' %}selected{% endif %}>Outro</option></select></label>
+<label>Conta SGQIA<select name="linked_user_id"><option value="">Sem login vinculado</option>{% if linked_account and not linked_account.active %}<option value="{{linked_account.id}}" selected>{{linked_account.name}} (conta desativada)</option>{% endif %}{% for u in users %}<option value="{{u.id}}" {% if p.linked_user_id==u.id %}selected{% endif %}>{{u.name}}</option>{% endfor %}</select></label>
+
+<div class="span2"><label>Observações<textarea name="notes" maxlength="2000" rows="2">{{p.notes or ''}}</textarea></label></div>
+<div class="span2 actions"><button class="btn primary">Salvar cadastro</button></div></form></section>{% endif %}
+{% if can_manage %}<section class="panel sgqp-pane top-gap" id="situacao-pessoa" data-sgqp-pane><div class="panel-head"><div><h2>{{'Reativar colaborador' if not p.active else 'Desligamento / arquivamento'}}</h2><p>Histórico, treinamentos e avaliações são preservados. Arquivar bloqueia a conta vinculada, revoga designações e retira autorizações em aberto.</p></div></div>
+{% if p.active %}<details class="sgq-action-disclosure" open>{{asum("Arquivar colaborador","archive")}}<form method="post" action="/personnel/{{p.id}}/archive" onsubmit="return confirm('Confirmar desligamento? A conta SGQIA vinculada será desativada e as autorizações serão retiradas.')"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Motivo<input name="reason" required minlength="8" maxlength="1000" placeholder="Ex.: Encerramento do vínculo em 12/10/2026"></label><button class="btn secondary">Confirmar arquivamento</button></form></details>
+{% else %}<p>Reativar a pessoa não reativa o login, supervisões ou autorizações técnicas. Esses acessos deverão ser concedidos novamente, se aplicável.</p><form method="post" action="/personnel/{{p.id}}/restore"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Motivo da reativação<input name="reason" minlength="8" maxlength="1000" required></label><button class="btn primary">Reativar cadastro</button></form>{% endif %}
+{% for e in status_events %}<div class="lean-task"><div><strong>{{'Arquivado' if e.action=='archived' else 'Reativado'}}</strong><small>{{e.occurred_at.strftime('%d/%m/%Y %H:%M')}} · {{e.reason}}</small></div></div>{% endfor %}
+</section>{% endif %}
+</div>
+</details>
+{% endif %}
+</div>
+{% endblock %}

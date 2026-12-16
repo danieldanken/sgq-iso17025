@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Novo documento{% endblock %}
+{% block content %}
+<div class="lean-header"><div><h1>{{'Novo documento externo' if selected_type=='Externo' else 'Novo documento'}}</h1><p>{% if selected_type=='Externo' %}Identificação e origem da referência.{% else %}Identificação do documento.{% endif %}</p></div><a class="btn secondary" href="{{'/external' if selected_type=='Externo' else '/documents'}}">Cancelar</a></div>
+<section class="panel lean-narrow"><form method="post" class="form-grid two" id="docform"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+  <label>Código<input name="code" required placeholder="{{'ABNT NBR 12019' if selected_type=='Externo' else 'PQ01'}}"></label>
+  <label>Tipo<select name="doc_type" id="doc_type"><option>Procedimento</option><option>Manual</option><option>Formulário</option><option>Instrução</option><option>Planilha</option><option {% if selected_type=='Externo' %}selected{% endif %}>Externo</option><option>Outro</option></select></label>
+  <label class="span2">Título<input name="title" required placeholder="Título do documento"></label>
+  <div id="external_fields" class="span2 form-grid two hidden">
+    <label>Emissor<input name="issuing_body" placeholder="ABNT, Cgcre, órgão ambiental..."></label><label>Edição identificada<input name="edition" maxlength="30" placeholder="Ex.: 2025"></label>
+    <label class="span2">Fonte oficial (URL)<input name="source_url" type="url" placeholder="https://..."></label>
+    <label>Última análise (se já realizada)<input type="date" name="last_verified"></label><label>Próxima análise (opcional)<input type="date" name="next_verification"></label>
+  </div>
+  <details class="span2 section-details lean-inside-details"><summary>Opções adicionais (se necessário)</summary><div class="form-grid top-gap">
+    <label>Área / processo<input name="area" placeholder="Ex.: Laboratório"></label>
+    <label>Periodicidade de análise em meses<input type="number" min="1" max="120" name="review_interval_months" value="12"><small class="muted">Padrão de 12 meses. Usado para calcular o próximo prazo quando nenhuma data específica for informada.</small></label>
+    <label class="check"><input name="requires_ack_default" type="checkbox" value="true"> Sugerir confirmação de ciência quando necessária (opcional)</label>
+  </div></details>
+  <div class="span2 actions"><button class="btn primary">Cadastrar e continuar →</button></div>
+</form></section>
+<script>
+const t=document.getElementById('doc_type'),e=document.getElementById('external_fields');
+function showExternal(){e.classList.toggle('hidden',t.value!=='Externo');}
+t.addEventListener('change',showExternal);showExternal();
+</script>
+{% endblock %}

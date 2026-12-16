@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Registros de {{doc.code}}{% endblock %}
+{% block content %}
+<div class="sgqfr">
+  <nav class="sgqfr-breadcrumb"><a href="/documents/{{doc.id}}">← Controle Documental</a><span>/</span><strong>Registros vinculados</strong></nav>
+  <header class="sgqfr-heading sgqfr-heading-actions">
+    <div><span class="sgqfr-kicker">Formulário controlado · Gestão de Registros</span><h1>Registros do {{doc.code}}</h1><p>{{doc.title}}</p></div>
+    {% if can_create %}<a class="btn primary" href="/records/from-form/{{doc.id}}">+ Gerar registro</a>{% endif %}
+  </header>
+  <div class="sgqfr-summary sgqfr-summary-three">
+    <div><small>Origem</small><strong>{{doc.code}}</strong><span>Formulário controlado</span></div>
+    <div><small>Revisão vigente</small><strong>{{revision.revision if revision else '—'}}</strong><span>Os registros mantêm a revisão utilizada</span></div>
+    <div><small>Registros vinculados</small><strong>{{total}}</strong><span>Contagem do laboratório; exibição sujeita a permissões</span></div>
+  </div>
+  <section class="sgqfr-card">
+    <div class="sgqfr-card-head"><div><h2>Localizar um registro</h2><p>Pesquise por código, nome da pessoa ou assunto.</p></div></div>
+    <form method="get" class="sgqfr-search" role="search"><label>Busca<input name="q" type="search" value="{{q}}" maxlength="100" placeholder="Ex.: REG-FQ00-01-0001 ou nome"></label><button class="btn secondary" type="submit">Pesquisar</button>{% if q %}<a class="btn secondary" href="/documents/{{doc.id}}/records">Limpar</a>{% endif %}</form>
+  </section>
+  <section class="sgqfr-card">
+    <div class="sgqfr-list-head"><h2>Registros vinculados</h2><span>{{rows|length}} exibido(s){% if rows|length == 300 %} · limite de 300{% endif %}</span></div>
+    <div class="sgqfr-table-wrap"><table class="sgqfr-table"><thead><tr><th>Código do registro</th><th>Pessoa vinculada</th><th>Data</th><th>Revisão usada</th><th>Ações</th></tr></thead><tbody>
+      {% for r,link in rows %}<tr><td><strong>{{r.code}}</strong></td><td><span class="sgqfr-person">{{link.person_name}}</span><small>{{'Interno' if link.person_type=='interno' else 'Externo'}}</small></td><td>{{r.event_date.strftime('%d/%m/%Y')}}</td><td><span class="sgqfr-chip">Rev. {{link.revision_at_creation}}</span></td><td class="sgqfr-actions"><a href="/records/{{r.id}}">Abrir registro</a><a href="/records/{{r.id}}/form-origin">Ver origem</a></td></tr>
+      {% else %}<tr><td colspan="5" class="sgqfr-empty">Nenhum registro encontrado com as permissões disponíveis ou com este filtro.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

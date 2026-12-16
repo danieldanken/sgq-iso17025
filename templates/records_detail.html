@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Registro {{record.code}}{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+<div class="sgqrd sgq5-detail sgq5-record-detail sgq6-page sgq6-record-detail" data-sgqrd>
+  <div class="sgqrd-head">
+    <div class="sgqrd-title-area">
+      <span class="sgqrd-eyebrow">Ficha do registro</span>
+      <h1>{{record.title}}</h1>
+      <p><strong>{{record.code}}</strong> <span aria-hidden="true">·</span> {{categories.get(record.category,record.category)}} <span aria-hidden="true">·</span> Evento de {{record.event_date.strftime('%d/%m/%Y')}}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">{% if equipment_origin %}<a class="btn secondary" href="/equipment/{{equipment_origin.equipment_id}}#historico">← Equipamento de origem</a>{% endif %}    <a class="btn secondary sgqrd-back" data-sgq-back href="/records?view=consultar">← Voltar à tela anterior</a></div>
+  </div>
+  <div class="sgqrd-state sgq5-facts" aria-label="Resumo do registro">
+    <div class="sgqrd-state-item"><strong>{{files|length}}</strong><span>Arquivo(s) disponíveis</span></div>
+    <div class="sgqrd-state-item"><strong>{% if record.retention_until %}{{record.retention_until.strftime('%d/%m/%Y')}}{% else %}A definir{% endif %}</strong><span>Prazo de guarda</span></div>
+    {% if can_manage %}<div class="sgqrd-state-item"><strong>{{grants|length}}</strong><span>Destinatário(s) com acesso específico</span></div>{% endif %}
+  </div>
+  {% if record.retention_until and record.retention_until <= today and can_manage and not approved_review %}
+  <div class="sgqrd-alert" role="status">
+    <span><strong>Prazo de guarda atingido.</strong> Revise a retenção; a data não autoriza descarte de arquivos.</span>
+    <a class="btn secondary small" href="#retention" data-sgqrd-jump="retention">Analisar prazo →</a>
+  </div>
+  {% elif pending_review and can_manage %}
+  <div class="sgqrd-alert" role="status"><span><strong>Destinação em análise.</strong> Consulte a decisão pendente.</span><a class="btn secondary small" href="#retention" data-sgqrd-jump="retention">Ver análise →</a></div>
+  {% endif %}
+{% if correction_count %}
+<div class="card" style="border-left:4px solid var(--primary,#26619b);padding:14px 18px">
+<strong>Registro retificado {{correction_count }} vez{{ 'es' if correction_count != 1 else '' }}.</strong>
+Os dados exibidos abaixo são os atuais. O histórico preserva os valores anteriores, o motivo e o responsável.
+<a href="#history">Conferir correções</a>.
+</div>
+{% endif %}
+<details class="sgqrd-info">
+  <summary><span>Dados e origem do registro</span><span class="sgqrd-more-label">Ver informações completas <span aria-hidden="true">⌄</span></span></summary>
+<div class="sgqrd-info-content"><h3>Informações cadastradas</h3><p><strong>Cadastrado por:</strong> {{user_names.get(record.created_by_id, 'Usuário ID ' ~ record.created_by_id)}} · <strong>Em:</strong> <time class="sgq-utc" datetime="{{record.created_at.strftime('%Y-%m-%dT%H:%M:%SZ')}}">{{record.created_at.strftime('%d/%m/%Y %H:%M')}} UTC</time></p><p><strong>Retenção:</strong> {% if record.retention_until %}{{record.retention_until.strftime('%d/%m/%Y')}}{% else %}Não definida — definir conforme política do laboratório{% endif %}</p>
+{% if doc %}<p><strong>Origem:</strong> <a href="/documents/{{doc.id}}">{{doc.code}} — {{doc.title}}</a> · Revisão de origem (ID): {{record.origin_revision_id or 'não associada'}}</p>{% endif %}
+{% if record.notes %}<p><strong>Observações atuais:</strong></p><p style="white-space:pre-wrap">{{record.notes}}</p>{% endif %}</div>
+</details>
+<nav class="sgqrd-actions sgq5-action-tabs" aria-label="Ações do registro">
+  <a class="sgqrd-action" href="#evidence" data-sgqrd-target="evidence"><span class="sgqrd-action-icon" aria-hidden="true">▤</span><span class="sgqrd-action-copy"><strong>Consultar arquivos</strong><small>Visualizar evidências</small></span><span class="sgqrd-action-arrow" aria-hidden="true">→</span></a>
+  <a class="sgqrd-action" href="#retention" data-sgqrd-target="retention"><span class="sgqrd-action-icon" aria-hidden="true">◷</span><span class="sgqrd-action-copy"><strong>Prazo de guarda</strong><small>Consultar e acompanhar</small></span><span class="sgqrd-action-arrow" aria-hidden="true">→</span></a>
+  {% if can_manage %}
+  <a class="sgqrd-action" href="#corrections" data-sgqrd-target="corrections"><span class="sgqrd-action-icon" aria-hidden="true">✎</span><span class="sgqrd-action-copy"><strong>Corrigir ou complementar</strong><small>Registrar alterações</small></span><span class="sgqrd-action-arrow" aria-hidden="true">→</span></a>
+  <a class="sgqrd-action" href="#sharing" data-sgqrd-target="sharing"><span class="sgqrd-action-icon" aria-hidden="true">♙</span><span class="sgqrd-action-copy"><strong>Controlar acessos</strong><small>Usuários e grupos</small></span><span class="sgqrd-action-arrow" aria-hidden="true">→</span></a>
+  {% endif %}
+  <a class="sgqrd-action" href="#history" data-sgqrd-target="history"><span class="sgqrd-action-icon" aria-hidden="true">↺</span><span class="sgqrd-action-copy"><strong>Consultar histórico</strong><small>Ações e versões</small></span><span class="sgqrd-action-arrow" aria-hidden="true">→</span></a>
+</nav>
+<section class="sgqrd-pane" data-sgqrd-pane="evidence">
+<div class="card sgq51-evidence" id="evidence">
+  <div class="sgq51-head"><div><h3>Arquivos e evidências</h3><p class="muted">{{ files|length }} arquivo(s) neste registro. Consulte diretamente pelo visualizador protegido.</p></div></div>
+  {% if files %}
+  <div class="sgq51-file-list">
+    {% for f in files %}
+    <article class="sgq51-file{% if f.id in superseded_ids %} sgq51-superseded{% endif %}">
+      <div class="sgq51-file-icon" aria-hidden="true">▤</div>
+      <div class="sgq51-file-info">
+        <strong>{{ f.original_name }}</strong>
+        <div class="sgq51-file-meta"><span>{{ 'Versão anterior' if f.id in superseded_ids else ('Versão atual' if f.id in successor_ids else file_kinds.get(f.id,'Evidência')) }}</span><span>{{ (f.size_bytes / 1024)|round(1) }} KB</span></div>
+        <div class="sgq51-file-sync {% if f.id in synced_ids %}sgq51-ok{% else %}sgq51-pending{% endif %}">{% if f.id in synced_ids %}✓ Cópia verificada no Google Drive{% else %}Cópia local protegida · Drive pendente{% endif %}</div>
+      </div>
+      <div class="sgq51-file-controls">
+        {% if f.id in previewable %}<a class="btn small primary" href="/evidence/{{record.id}}/{{f.id}}/view" target="_blank" rel="noopener noreferrer">Visualizar ↗</a>
+        {% else %}<span class="muted sgq51-unpreviewable">Visualização não disponível</span>{% endif %}
+        {% if can_manage %}
+        <details class="sgq51-file-more"><summary>Mais opções</summary>
+          <div class="sgq51-file-more-inner"><a href="/records/{{record.id}}/files/{{f.id}}">Baixar original</a>
+            <div class="sgq51-hash">SHA-256: {{ f.sha256 }}</div>
+            {% if f.id not in superseded_ids %}
+            <details class="sgq51-replace"><summary>Substituir versão</summary>
+              <p class="muted">A versão anterior será preservada no histórico.</p>
+              <form method="post" enctype="multipart/form-data" action="/records/{{record.id}}/files/{{f.id}}/replace" onsubmit="return confirm('Registrar nova versão e preservar a anterior?')">
+                <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+                <label>Novo arquivo<input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.xlsx,.docx" required></label>
+                <label>Justificativa<textarea name="justification" minlength="8" maxlength="1200" rows="2" required></textarea></label>
+                <button class="btn secondary small" type="submit">Registrar substituição</button>
+              </form>
+            </details>{% endif %}
+          </div>
+        </details>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="sgq51-empty">Nenhum arquivo anexado a este registro.</p>{% endif %}
+
+  <div class="sgq51-drive-summary" role="status">
+    <div class="sgq51-drive-text">
+      {% if not drive_enabled %}<strong>Google Drive não conectado.</strong><span>Os arquivos continuam preservados localmente. Configure a integração do laboratório.</span>
+      {% elif has_unsynced %}<strong>{{ unsynced_count }} arquivo(s) aguardando sincronização com o Drive.</strong><span>Os arquivos locais estão preservados. Destino previsto: <code>03_REGISTROS</code>.</span>
+      {% else %}<strong>Arquivos sincronizados e verificados.</strong><span>Cópias locais preservadas; destino oficial no Drive: <code>03_REGISTROS</code>.</span>{% endif %}
+    </div>
+    {% if can_manage and drive_enabled and has_unsynced %}
+      <form method="post" action="/records/{{record.id}}/drive/sync"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><button class="btn secondary small" type="submit">Tentar sincronizar (até 2)</button></form>
+    {% endif %}
+  </div>
+  {% if request.query_params.get('drive_error') %}
+  <div class="sgq51-drive-error" role="alert"><strong>A sincronização não foi concluída.</strong><p>{{ drive_error_message }}</p><small>Os originais continuam no servidor. Não duplique o cadastro nem substitua manualmente o arquivo.</small></div>
+  {% endif %}
+  {% if request.query_params.get('drive_copied') and not request.query_params.get('drive_error') %}<p class="sgq51-drive-done" role="status">{{request.query_params.get('drive_copied')}} arquivo(s) sincronizado(s) nesta tentativa.</p>{% endif %}
+  {% if request.query_params.get('replaced') %}<p class="sgq51-drive-done">Nova versão registrada. A anterior está preservada no histórico.</p>{% endif %}
+  <details class="sgq51-explain sgq5-explain"><summary>Como funciona o armazenamento e o histórico?</summary><p>O registro preserva sua evidência original e as versões substituídas. O visualizador oferece consulta protegida; o original está disponível apenas à gestão autorizada. Uma sincronização só é confirmada após verificação da cópia remota.</p></details>
+</div>
+</section>
+<section class="sgqrd-pane" data-sgqrd-pane="retention">
+<div class="card" id="retention"><h3>Prazo de guarda</h3>
+<p><strong>Data registrada:</strong> {% if record.retention_until %}{{record.retention_until.strftime('%d/%m/%Y')}}{% else %}Ainda não definida{% endif %}</p>
+{% if approved_review %}
+<p><strong>Análise concluída.</strong> O registro continua armazenado com suas evidências; a decisão foi documentada no histórico.</p>
+{% elif pending_review %}
+<p><strong>Análise em andamento.</strong> Outra pessoa autorizada precisa registrar a decisão. Até lá, o registro permanece preservado.</p>
+{% elif record.retention_until and record.retention_until <= today %}
+<p><strong>O prazo de guarda foi atingido.</strong> Isso não significa que o registro deva ser apagado. Escolha uma das opções abaixo.</p>
+{% elif record.retention_until %}<p>O prazo ainda não foi atingido. Não há ação obrigatória neste momento.</p>
+{% else %}<p>Defina um prazo segundo a regra de retenção aprovada pelo laboratório.</p>{% endif %}
+{% if can_manage %}
+{% if not pending_review and not approved_review %}
+<div style="margin:15px 0;padding:14px;border:1px solid var(--border, #d6dde4);border-radius:8px">
+  <h4 style="margin-top:0">Opção 1 — Manter e prorrogar</h4>
+  <p class="muted">O Master ou Gestor autorizado registra uma nova data e o motivo. A ação fica no histórico.</p>
+  <form method="post" action="/records/{{record.id}}/retention/extend">
+    <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+    <div class="form-grid"><label>Nova data de guarda <input type="date" name="retention_until" {% if record.retention_until %}min="{{record.retention_until.isoformat()}}"{% endif %} required></label>
+    <label>Motivo para manter <textarea name="justification" minlength="8" maxlength="1500" rows="2" placeholder="Ex.: necessidade contratual de guarda" required></textarea></label></div>
+    <button class="btn primary" type="submit">Salvar novo prazo</button>
+  </form>
+</div>
+{% if record.retention_until and record.retention_until <= today %}
+<details style="padding:14px;border:1px solid var(--border, #d6dde4);border-radius:8px;margin-bottom:15px">
+  <summary style="cursor:pointer"><strong>Opção 2 — Avaliar destinação</strong> (fluxo administrativo)</summary>
+  <p class="muted">Use apenas quando houver intenção de avaliar uma destinação futura. Requer decisão de outro usuário Master/Gestor. A aprovação não apaga arquivos.</p>
+  <form method="post" action="/records/{{record.id}}/disposition/request">
+    <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+    <label>Motivo da análise <textarea name="justification" minlength="12" maxlength="2000" required rows="2"></textarea></label>
+    <button class="btn secondary" type="submit">Enviar para avaliação</button>
+  </form>
+</details>
+{% endif %}
+{% endif %}
+{% if pending_review and user.role in ('master','manager') and pending_review.requested_by_id != user.id %}
+<div style="padding:14px;border:1px solid var(--border, #d6dde4);border-radius:8px">
+<h4>Decidir avaliação pendente</h4>
+<form method="post" action="/records/{{record.id}}/disposition/{{pending_review.id}}/decide">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+<label>Decisão <select name="decision" required><option value="rejected">Devolver para revisão</option><option value="approved">Registrar análise favorável (SEM descarte)</option></select></label>
+<label>Motivo <textarea name="justification" minlength="12" maxlength="2000" rows="2" required></textarea></label>
+<button type="submit" class="btn secondary">Registrar decisão</button></form>
+</div>
+{% endif %}
+{% if reviews %}
+<details style="margin-top:18px"><summary style="cursor:pointer">Histórico de análises de destinação ({{reviews|length}})</summary>
+<table class="table"><thead><tr><th>Data</th><th>Situação</th><th>Solicitante</th><th>Motivo</th><th>Decisão</th></tr></thead><tbody>
+{% for rr in reviews %}<tr><td><time class="sgq-utc" datetime="{{rr.requested_at.strftime('%Y-%m-%dT%H:%M:%SZ')}}">{{rr.requested_at.strftime('%d/%m/%Y %H:%M')}} UTC</time></td><td>{{'Pendente' if rr.status=='pending' else 'Análise aprovada (sem descarte)' if rr.status=='approved' else 'Devolvida'}}</td><td>{{rr.requested_by_id}}</td><td>{{rr.justification}}</td><td>{{rr.decision_reason or '—'}}</td></tr>{% endfor %}
+</tbody></table></details>
+{% endif %}
+{% endif %}
+</div>
+
+</section>
+{% if can_manage %}
+<section class="sgqrd-pane" data-sgqrd-pane="corrections">
+<div class="card" id="corrections">
+<h3>Complementar ou corrigir</h3>
+<details class="sgq6-tip sgq6-tip-inline"><summary>Sobre correções e versões</summary><p>Correções são auditadas; versões substituídas permanecem preservadas.</p></details>
+{% if not equipment_origin %}<details class="sgq-action-disclosure" open>{{asum("Corrigir título ou observações","edit")}}
+<form method="post" action="/records/{{record.id}}/correct" style="margin-top:12px">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+<label>Título corrigido <input type="text" name="title" value="{{record.title}}" maxlength="300" required></label>
+<label>Observações corrigidas <textarea name="notes" maxlength="3000" rows="3">{{record.notes or ''}}</textarea></label>
+<label>Por que houve correção? <textarea name="justification" minlength="8" maxlength="1200" rows="2" required placeholder="Ex.: correção de erro de digitação"></textarea></label>
+<button class="btn secondary" type="submit">Salvar correção com histórico</button>
+</form></details>{% endif %}
+<details><summary style="cursor:pointer"><strong>Adicionar evidência complementar</strong></summary>
+<form method="post" enctype="multipart/form-data" action="/records/{{record.id}}/supplement" style="margin-top:12px">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+<label>Novo arquivo <input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.xlsx,.docx" required></label>
+<p class="muted">PDF, imagem, TXT, CSV, DOCX ou XLSX, até 15 MB. Os anexos anteriores permanecem disponíveis.</p>
+<label>Motivo do complemento <textarea name="justification" minlength="8" maxlength="1200" rows="2" required placeholder="Ex.: planilha complementar recebida após conferência"></textarea></label>
+<button class="btn secondary" type="submit">Adicionar sem substituir</button>
+</form></details>
+</div>
+</section>
+{% endif %}
+{% if can_manage %}
+<section class="sgqrd-pane" data-sgqrd-pane="sharing">
+<div class="card" id="sharing"><h3>Compartilhamento deste registro</h3>
+<details class="sgq6-tip sgq6-tip-inline"><summary>Quem pode consultar?</summary><p>O acesso ao módulo não libera automaticamente todos os registros. Autorize usuários ou grupos conforme as permissões; gestores e auditores seguem as regras administrativas.</p></details>
+{% if grants %}
+<table class="table"><thead><tr><th>Destinatário autorizado</th><th>Revogar</th></tr></thead><tbody>
+{% for a in grants %}<tr><td>{% if a.user_id %}Usuário: {{user_names.get(a.user_id,'Usuário inativo ou excluído (ID ' ~ a.user_id ~ ')')}}{% else %}Grupo: {{group_names.get(a.group_id,'Grupo não encontrado')}}{% endif %}</td><td>
+<form method="post" action="/records/{{record.id}}/access" onsubmit="return confirm('Revogar o acesso deste destinatário ao registro?')">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="recipient_type" value="{{'user' if a.user_id else 'group'}}"><input type="hidden" name="recipient_id" value="{{a.user_id or a.group_id}}"><input type="hidden" name="action" value="revoke"><button class="sgq-row-action sgq-action-cancel" type="submit">Revogar</button></form></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p>Nenhuma autorização individual ou por grupo cadastrada.</p>{% endif %}
+{% if people %}<form method="post" action="/records/{{record.id}}/access" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="recipient_type" value="user"><input type="hidden" name="action" value="grant">
+<label>Autorizar usuário<select name="recipient_id" required>{% for p in people %}<option value="{{p.id}}">{{p.name}} ({{p.email}})</option>{% endfor %}</select></label><button class="btn secondary" type="submit">Conceder acesso</button></form>{% endif %}
+{% if groups %}<form method="post" action="/records/{{record.id}}/access" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="recipient_type" value="group"><input type="hidden" name="action" value="grant">
+<label>Autorizar grupo<select name="recipient_id" required>{% for g in groups %}<option value="{{g.id}}">{{g.name}}</option>{% endfor %}</select></label><button class="btn secondary" type="submit">Conceder ao grupo</button></form>{% endif %}
+<p class="muted">Atenção: autorizar o grupo “Todos” libera este registro para todos os seus membros que possuam acesso de consulta ao módulo. O histórico de concessões e revogações fica registrado, sem apagar o original.</p>
+</div>
+</section>
+{% endif %}
+<section class="sgqrd-pane" data-sgqrd-pane="history">
+<div class="card" id="history">
+<h3>Histórico e rastreabilidade</h3>
+<p class="sgq6-footnote">Mais recentes primeiro · Horário local · Histórico preservado.</p>
+<table class="table"><thead><tr><th>Data e hora local</th><th>O que aconteceu</th><th>Responsável</th><th>Detalhes</th></tr></thead><tbody>
+{% for item in history %}{% set e = item.event %}
+<tr>
+<td style="white-space:nowrap"><time class="sgq-utc" datetime="{{e.created_at.strftime('%Y-%m-%dT%H:%M:%SZ')}}">{{e.created_at.strftime('%d/%m/%Y %H:%M')}} UTC</time></td>
+<td><strong>{{item.label}}</strong></td>
+<td>{{user_names.get(e.user_id, 'Usuário ID ' ~ e.user_id)}}</td>
+<td style="overflow-wrap:anywhere">
+{% if item.before is not none and item.after is not none %}
+<details><summary style="cursor:pointer"><strong>Comparar antes e depois</strong></summary>
+{% if item.reason %}<p><strong>Motivo:</strong> {{item.reason}}</p>{% endif %}
+<table class="table" style="margin-top:8px"><thead><tr><th>Campo</th><th>Antes da correção</th><th>Depois da correção</th></tr></thead><tbody>
+<tr><th>Título</th><td style="white-space:pre-wrap">{{item.before.get('titulo','')}}</td><td style="white-space:pre-wrap">{{item.after.get('titulo','')}}</td></tr>
+<tr><th>Observações</th><td style="white-space:pre-wrap">{{item.before.get('observacoes','') or '(vazio)'}}</td><td style="white-space:pre-wrap">{{item.after.get('observacoes','') or '(vazio)'}}</td></tr>
+</tbody></table></details>
+{% else %}<details><summary style="cursor:pointer">Ver detalhes</summary><div style="white-space:pre-wrap;margin-top:7px">{{item.details}}</div></details>{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="4">Nenhum evento registrado.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+
+</section>
+<div class="sgqrd-bottom"><a class="btn secondary" data-sgq-back href="/records?view=consultar">← Voltar à tela anterior</a></div>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('time.sgq-utc[datetime]').forEach(function(el){
+    var dt = new Date(el.getAttribute('datetime'));
+    if (Number.isNaN(dt.getTime())) return;
+    el.textContent = new Intl.DateTimeFormat('pt-BR', {
+      day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'
+    }).format(dt);
+    el.title = 'Horário UTC original: ' + el.getAttribute('datetime');
+  });
+})();
+</script>
+{% endblock %}

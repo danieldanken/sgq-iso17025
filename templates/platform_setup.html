@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuração SGQIA</title>
+  <link rel="stylesheet" href="/static/app-0.6.css?v=20261007-1">
+<link rel="stylesheet" href="/static/sgqia-platform-09878.css?v=09878">
+</head>
+<body class="owner-setup-body">
+<div class="owner-setup-shell">
+  <section class="owner-setup-copy">
+    <div class="owner-badge">SGQIA</div>
+    <div class="eyebrow">Primeira configuração da plataforma</div>
+    <h1>Crie o seu acesso <span>Super Master</span>.</h1>
+    <p>Esta conta pertence à administração SGQIA e fica acima dos ambientes dos clientes. Com ela você cadastra empresas, define módulos comercializados e entra de forma assistida nos ambientes dos Masters.</p>
+    <div class="owner-feature"><strong>Uma conta global</strong><small>Não pertence a nenhum laboratório ou cliente.</small></div>
+    <div class="owner-feature"><strong>Acesso assistido auditável</strong><small>Você entra como Master sem precisar conhecer a senha atual dele.</small></div>
+    <div class="owner-feature"><strong>Senhas protegidas</strong><small>O sistema guarda hashes, não senhas recuperáveis.</small></div>
+  </section>
+  <section class="owner-setup-form">
+    <div class="auth-card owner-card">
+      <h2>Conta Super Master</h2>
+      <p>Esta etapa aparece uma única vez por instalação.</p>
+      {% if error %}<div class="alert danger">{{error}}</div>{% endif %}
+      <form method="post" action="/platform/setup"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+        <label>Seu nome<input name="name" required autofocus placeholder="Responsável pela plataforma"></label>
+        <label>Seu e-mail<input type="email" name="email" required placeholder="admin@exemplo.com.br"></label>
+        <label>Senha do Super Master<input type="password" name="password" minlength="10" required></label>
+        <small class="form-help">Use ao menos 10 caracteres. Esta senha não poderá ser visualizada depois; apenas redefinida.</small>
+        <button class="btn primary full">Criar conta e acessar a plataforma</button>
+      </form>
+    </div>
+  </section>
+</div>
+</body></html>

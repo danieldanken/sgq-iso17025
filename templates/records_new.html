@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar registro{% endblock %}
+{% block content %}
+<div class="sgqr sgq6-page sgq6-record-create">
+  <a href="/records" class="sgqr-back">← Gestão de registros</a>
+  <h1 class="sgqr-heading">Cadastrar registro</h1>
+  <p class="sgqr-lead">Identifique, anexe e defina a guarda.</p>
+  <details class="sgq6-tip"><summary>Quando cadastrar manualmente?</summary><p>Treinamentos e avaliações do módulo Pessoal já geram registros próprios. Evite duplicações.</p></details>
+  <form method="post" action="/records" enctype="multipart/form-data" id="sgqr-form-new" class="sgqr-form">
+    <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+    <div class="sgqr-steps sgq6-steps" aria-label="Etapas do cadastro"><span data-indicator="1" class="current">1 · Identificação</span><span data-indicator="2">2 · Evidência</span><span data-indicator="3">3 · Guarda</span></div>
+    <section class="sgqr-form-step current" data-step="1" aria-label="Identificação do registro">
+      <div class="sgq6-step-head"><span class="sgq6-step-number">01</span><h2>Identificação</h2></div>
+      <div class="sgqr-fields">
+        <label>Código único *<input name="code" maxlength="100" pattern="[A-Za-z0-9_.\-/]+" required placeholder="Ex.: REG-2026-001"></label>
+        <label>Título *<input name="title" maxlength="300" required placeholder="Ex.: Registro de treinamento externo"></label>
+        <label>Categoria *<select name="category" required>{% for k,v in categories.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+        <label>Data do evento *<input name="event_date" type="date" value="{{today.isoformat()}}" required></label>
+      </div>
+      <div class="sgqr-step-nav"><button type="button" class="btn primary" data-next="2">Continuar para evidência →</button></div>
+    </section>
+    <section class="sgqr-form-step" data-step="2" aria-label="Arquivo de evidência">
+      <div class="sgq6-step-head"><span class="sgq6-step-number">02</span><h2>Arquivo e origem</h2></div>
+      <div class="sgqr-fields">
+        <label class="sgqr-wide">Arquivo (opcional; até 15 MB)<input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.xlsx,.docx"></label>
+        <label class="sgqr-wide">Documento de origem (opcional)<select name="origin_document_id"><option value="">Nenhum</option>{% for d in docs %}<option value="{{d.id}}">{{d.code}} — {{d.title}}</option>{% endfor %}</select></label>
+      </div>
+      <div class="sgqr-step-nav"><button type="button" class="btn secondary" data-prev="1">← Voltar</button><button type="button" class="btn primary" data-next="3">Continuar para guarda →</button></div>
+    </section>
+    <section class="sgqr-form-step" data-step="3" aria-label="Retenção e confirmação">
+      <div class="sgq6-step-head"><span class="sgq6-step-number">03</span><h2>Guarda e confirmação</h2></div>
+      <div class="sgqr-fields">
+        <label>Retenção até (opcional; mínimo automático por política)<input name="retention_until" type="date"></label>
+        <label class="sgqr-wide">Observações (opcional)<textarea name="notes" rows="3" maxlength="3000" placeholder="Informações necessárias para compreender a evidência"></textarea></label>
+      </div>
+      <details class="sgqr-disclosure"><summary>Consultar políticas de guarda cadastradas</summary><div class="sgqr-disclosure-body"><ul>{% for k,p in retention_policies.items() %}<li>{{categories.get(k,k)}}: {{p.months}} meses</li>{% else %}<li>Nenhuma política cadastrada.</li>{% endfor %}</ul></div></details>
+      <p class="sgq6-footnote">As políticas de retenção são respeitadas; o vencimento não exclui arquivos automaticamente.</p>
+      <div class="sgqr-step-nav"><button type="button" class="btn secondary" data-prev="2">← Voltar</button><button type="submit" class="btn primary">Cadastrar registro</button></div>
+    </section>
+  </form>
+</div>
+<script>
+(function(){
+  var form=document.getElementById('sgqr-form-new');
+  if(!form){return;}
+  document.documentElement.classList.add('sgqr-js');
+  function show(step){
+    form.querySelectorAll('.sgqr-form-step').forEach(function(section){
+      section.classList.toggle('current',section.getAttribute('data-step')===String(step));
+    });
+    form.querySelectorAll('[data-indicator]').forEach(function(tag){
+      tag.classList.toggle('current',tag.getAttribute('data-indicator')===String(step));
+    });
+    var heading=form.querySelector('.sgqr-form-step.current h2');
+    if(heading){heading.setAttribute('tabindex','-1');heading.focus();}
+  }
+  form.querySelectorAll('[data-next]').forEach(function(button){
+    button.addEventListener('click',function(){
+      var section=button.closest('.sgqr-form-step');
+      var fields=section.querySelectorAll('input,select,textarea');
+      for(var i=0;i<fields.length;i++){
+        if(!fields[i].checkValidity()){fields[i].reportValidity();return;}
+      }
+      show(button.getAttribute('data-next'));
+    });
+  });
+  form.querySelectorAll('[data-prev]').forEach(function(button){button.addEventListener('click',function(){show(button.getAttribute('data-prev'));});});
+  form.addEventListener('submit',function(e){
+    var fields=form.querySelectorAll('input,select,textarea');
+    for(var i=0;i<fields.length;i++){
+      if(!fields[i].checkValidity()){
+        e.preventDefault();
+        var section=fields[i].closest('.sgqr-form-step');
+        if(section){show(section.getAttribute('data-step'));}
+        fields[i].reportValidity();return;
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

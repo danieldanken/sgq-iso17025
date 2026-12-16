@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Consultar documentos{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+<div class="sgqcat" aria-label="Consulta documental">
+  <div class="sgqcat-head">
+    <div>
+      <h1>{% if workflow == 'working' %}Revisões em andamento{% elif workflow == 'pending' %}Em aprovação{% elif workflow == 'draft' %}Rascunhos{% elif workflow == 'review' %}Análises próximas{% else %}{{'Consultar documentos' if user.role == 'user' else 'Lista mestra de documentos'}}{% endif %}</h1>
+      <p>{% if user.role == 'user' %}Encontre os documentos disponíveis para você.{% else %}Busque por código, título ou tipo.{% endif %}</p>
+    </div>
+    {% if can_manage_documents %}<a class="btn primary" href="/documents/new">+ Novo documento</a>{% endif %}
+  </div>
+  {% if request.query_params.get('discarded') == '1' %}<div class="success-note">Cadastro descartado. A ação permaneceu registrada na auditoria.</div>{% endif %}
+  <section class="sgqx2-filter-surface" aria-label="Pesquisa e filtros dos documentos">
+  <form action="/documents" method="get" class="sgqcat-filters" role="search">
+    <label class="sgqcat-search">Pesquisar documento
+      <input type="search" name="q" value="{{q}}" maxlength="100" placeholder="Código, título ou assunto">
+    </label>
+    <label>Tipo de documento
+      <select name="doc_type">
+        <option value="">Todos os tipos</option>
+        {% for t in document_types %}<option value="{{t}}" {% if doc_type == t %}selected{% endif %}>{{t}}</option>{% endfor %}
+        {% if doc_type and doc_type not in document_types %}<option selected value="{{doc_type}}">{{doc_type}} (sem resultados)</option>{% endif %}
+      </select>
+    </label>
+    {% if user.role == 'user' %}
+    <label>Situação
+      <select name="workflow">
+        <option value="" {% if not workflow %}selected{% endif %}>Todos os documentos</option>
+        <option value="pending" {% if workflow == 'pending' %}selected{% endif %}>Minhas pendências</option>
+        <option value="ack" {% if workflow == 'ack' %}selected{% endif %}>Ciência pendente</option>
+        <option value="training" {% if workflow == 'training' %}selected{% endif %}>Treinamento a acompanhar</option>
+      </select>
+    </label>
+    {% elif can_manage_documents %}
+    <label>Situação
+      <select name="workflow">
+        <option value="" {% if not workflow %}selected{% endif %}>Todas as situações</option>
+        {% if workflow in ['working','pending','draft'] %}<option value="{{workflow}}" selected>Filtro anterior de revisões</option>{% endif %}
+        <option value="review" {% if workflow == 'review' %}selected{% endif %}>Análise próxima</option>
+      </select>
+    </label>
+    {% endif %}
+    <button class="btn primary" type="submit">Aplicar filtros →</button>
+    {% if q or doc_type or workflow %}<a class="btn secondary" href="/documents">Limpar</a>{% endif %}
+  </form>
+  <div class="sgqcat-quick" aria-label="Filtros rápidos">
+    <a href="/documents" class="{% if not doc_type and not workflow %}selected{% endif %}">Todos</a>
+    {% if user.role == 'user' %}
+    <a href="/documents?workflow=pending" class="{% if workflow == 'pending' %}selected{% endif %}">Minhas pendências</a>
+    <a href="/documents?workflow=ack" class="{% if workflow == 'ack' %}selected{% endif %}">Ciências</a>
+    <a href="/documents?workflow=training" class="{% if workflow == 'training' %}selected{% endif %}">Treinamentos</a>
+    {% endif %}
+    {% if can_manage_documents %}<a href="/documents?workflow=review" class="{% if workflow == 'review' %}selected{% endif %}">Análises próximas</a>{% endif %}
+    <a href="/documents?doc_type=Externo" class="{% if doc_type == 'Externo' and not workflow %}selected{% endif %}">Externos</a>
+    {% for typ in document_types if typ != 'Externo' %}{% if loop.index0 < 5 %}<a href="/documents?doc_type={{typ|urlencode}}" class="{% if doc_type == typ and not workflow %}selected{% endif %}">{{typ}}</a>{% endif %}{% endfor %}
+  </div>
+  </section>
+  <div class="sgqcat-results"><h2>Resultados</h2><span>{{documents|length}} resultado(s)</span></div>
+  {% if documents %}
+  <div class="sgq71-table-scroll" role="region" aria-label="Lista de documentos" tabindex="0">
+  <table class="sgq71-doc-table"><thead><tr><th scope="col">Código</th><th scope="col">Documento / tipo</th><th scope="col">Revisão / edição</th><th scope="col">Prazo de análise</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
+    {% for d in documents %}
+    {% set r = d.revisions|selectattr('id','equalto',d.current_revision_id)|first %}
+    <tr>
+      <td><strong>{{d.code}}</strong></td>
+      <td><strong>{{d.title}}</strong><small>{{d.doc_type}}{% if d.area %} · {{d.area}}{% endif %}</small></td>
+      <td>{% if d.external %}{{d.external.edition or 'Não informada'}}{% else %}{{r.revision if r else 'Não publicada'}}{% endif %}</td>
+      <td>{{d.analysis_due.strftime('%d/%m/%Y') if d.analysis_due else '—'}}</td>
+      <td>{% if d.status == 'cancelled' %}<span class="sgqcat-tag sgqcat-tag-warn">Cancelado</span>{% elif r and r.status == 'published' %}<span class="sgq71-status">Publicada</span>{% else %}<span class="sgq71-neutral">Sem revisão publicada</span>{% endif %}
+      {% if d.analysis_due and d.analysis_due <= today %}<span class="sgqcat-tag sgqcat-tag-warn">Análise periódica pendente</span>{% endif %}
+        {% if user.role == 'user' %}
+          <div class="sgq38-status" aria-label="Acompanhamento individual">
+            {% if doc_statuses.get(d.id, {}).get('ack') %}<span class="sgq38-badge sgq38-ack">Ciência pendente</span>{% endif %}
+            {% if doc_statuses.get(d.id, {}).get('training') %}<span class="sgq38-badge sgq38-training">Treinamento a acompanhar</span>{% endif %}
+            {% if not doc_statuses.get(d.id, {}).get('ack') and not doc_statuses.get(d.id, {}).get('training') %}<span class="sgq38-badge sgq38-ok">Disponível</span>{% endif %}
+          </div>
+        {% elif workflow == 'pending' %}
+          {% for rev in d.revisions if rev.status == 'pending' %}<p class="sgqcat-notice">Rev. {{rev.revision}} · {% if rev.assigned_approver %}Aguardando {{rev.assigned_approver.name}}{% else %}Aprovador não designado{% endif %}</p>{% endfor %}
+        {% endif %}
+      </td><td><div class="sgq71-row-actions">
+        <div class="sgq-row-actions">{{alink('/documents/'~d.id,'Abrir','open')}}{% set op=document_row_ops.get(d.id,{}) %}{% if op.get('edit') %}{{alink('/documents/'~d.id~'#document-metadata','Editar','edit')}}{% endif %}{% if op.get('discard') %}{{alink('/documents/'~d.id~'#descartar-documento','Excluir','delete','Descartar cadastro nunca publicado')}}{% endif %}{% if op.get('cancel') %}{{alink('/documents/'~d.id~'#cancelar-documento','Cancelar','cancel')}}{% endif %}</div>
+        {% if user.role == 'user' and (doc_statuses.get(d.id, {}).get('ack') or doc_statuses.get(d.id, {}).get('training')) %}<a class="sgq38-pending-link" href="/my-documents?filter=pending#document-{{d.id}}">Ver minha pendência</a>{% endif %}
+      </div></td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}
+    <div class="sgqcat-empty"><strong>Nenhum documento encontrado.</strong><span>{% if user.role == 'user' and workflow in ('pending','ack','training') %}Não há documentos com essa pendência nos filtros selecionados.{% else %}Experimente outro tipo ou limpe os filtros para consultar os documentos disponíveis.{% endif %}</span><a class="btn secondary" href="/documents">Limpar filtros</a></div>
+  {% endif %}
+</div>
+{% endblock %}

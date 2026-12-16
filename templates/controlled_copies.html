@@ -1,0 +1,60 @@
+{% extends 'base.html' %}{% block title %}Cópias físicas controladas{% endblock %}
+{% block content %}{% from "row_actions_09918.html" import summary as asum %}
+<div class="sgqo sgq3-copies" id="copias-controladas">
+  <header class="sgqo-head"><div><h1>Cópias físicas controladas</h1><p>Emissão, circulação e recolhimento de cópias físicas.</p></div></header>
+  <div class="sgqo-metrics" aria-label="Situação das cópias">
+    <a class="sgqo-metric {% if view=='pendentes' %}active warning{% endif %}" href="/module/documents/copies?view=pendentes"><strong>{{pending_count}}</strong><span>Recolher agora</span></a>
+    <a class="sgqo-metric {% if view=='ativas' %}active{% endif %}" href="/module/documents/copies?view=ativas"><strong>{{current_count}}</strong><span>Cópias vigentes em uso</span></a>
+    <a class="sgqo-metric {% if view=='historico' %}active{% endif %}" href="/module/documents/copies?view=historico"><strong>{{closed_count}}</strong><span>Recolhimentos concluídos</span></a>
+  </div>
+  {% if returned %}<div class="sgqo-success" role="status">Recolhimento registrado. O histórico foi preservado e a pendência correspondente deixou de aparecer.</div>{% endif %}
+  {% if issued %}<div class="sgqo-success" role="status">Cópia registrada. Gere o PDF identificado e realize a entrega física ao destinatário.</div>{% endif %}
+
+  {% if view=='inicio' %}
+    {% from 'management_charts_09914.html' import donut %}<div class="sgq914-grid sgq914-single">{{donut('Situação das cópias físicas','Cópias cadastradas, por situação de circulação.',[('Vigentes em uso',current_count,'good','/module/documents/copies?view=ativas'),('A recolher',pending_count,'bad','/module/documents/copies?view=pendentes'),('Recolhidas',closed_count,'neutral','/module/documents/copies?view=historico')],'cópias')}}</div>
+    <div class="sgq73-copy-toolbar"><div><h2>Consultar e emitir cópias</h2><p>Selecione um indicador acima para consultar a situação das cópias.</p></div><a class="btn primary" href="/module/documents/copies?view=emitir">+ Emitir cópia controlada</a></div>
+    <div class="sgqo-note">A pendência é calculada a partir da revisão vigente e da situação da cópia. Não existe recolhimento automático: confirme a retirada física antes de registrá-la.</div>
+  {% elif view=='emitir' %}
+    <a href="/module/documents/copies" class="sgqo-back">← Visão geral</a>
+    <h2>Registrar nova cópia física</h2>
+    <div class="sgqo-step"> <b>1</b><div><strong>Identificar documento e destinatário</strong><span>Somente PDF oficial vigente pode ser emitido.</span></div></div>
+    {% if documents %}
+    <form method="post" action="/module/documents/copies" class="sgqo-form"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+      <label>Documento vigente <select name="doc_id" required>{% for d in documents %}<option value="{{d.id}}" {% if d.id==selected_doc_id %}selected{% endif %}>{{d.code}} — {{d.title}}</option>{% endfor %}</select></label>
+      <div class="sgqo-form-grid"><label>Responsável / destinatário<input name="recipient" required maxlength="200" placeholder="Quem ficará com a cópia"></label><label>Local de uso<input name="location" maxlength="300" placeholder="Ex.: laboratório / bancada 2"></label></div>
+      <button class="btn primary" type="submit">Registrar cópia e continuar →</button>
+    </form>
+    {% else %}<p class="sgqo-empty">Nenhum documento oficial vigente em PDF está disponível. Publique a revisão antes de emitir uma cópia controlada.</p>{% endif %}
+    <div class="sgqo-step"><b>2</b><div><strong>Imprimir e entregar</strong><span>Depois de registrar, acesse “Cópias em uso” e baixe o PDF identificado. Entregue ao responsável.</span></div></div>
+    <a class="btn secondary" href="/module/documents/copies?view=ativas">Ver cópias registradas e imprimir →</a>
+  {% else %}
+    <a href="/module/documents/copies" class="sgqo-back">← Visão geral</a>
+    <h2>{% if view=='pendentes' %}Recolher cópias obsoletas{% elif view=='ativas' %}Cópias físicas vigentes{% else %}Histórico de cópias{% endif %}</h2>
+    <p class="sgqo-sub">{% if view=='pendentes' %}Estas cópias se tornaram obsoletas por revisão ou cancelamento. A pendência permanece até o recolhimento registrado.{% elif view=='ativas' %}Cópias da revisão ainda vigente. Você pode imprimir o PDF numerado e registrar a devolução.{% else %}Consulte a emissão, o destinatário, a revisão e o destino das cópias registradas.{% endif %}</p>
+    <nav class="sgqo-tabs" aria-label="Filtrar cópias"><a href="/module/documents/copies?view=pendentes" {% if view=='pendentes' %}aria-current="page"{% endif %}>A recolher ({{pending_count}})</a><a href="/module/documents/copies?view=ativas" {% if view=='ativas' %}aria-current="page"{% endif %}>Em uso ({{current_count}})</a><a href="/module/documents/copies?view=historico" {% if view=='historico' %}aria-current="page"{% endif %}>Histórico ({{all_count}})</a></nav>
+    <div class="sgqo-copy-list sgq3-copy-rows">
+    {% for c in copies %}
+      {% set outdated = (c.status=='open' and (c.revision.document.status!='active' or c.revision.document.current_revision_id!=c.revision_id)) %}
+      <article class="sgqo-copy {% if outdated %}sgqo-copy-warning{% endif %}" id="copy-{{c.id}}">
+        <div class="sgqo-copy-head"><div><strong>{{c.revision.document.code}} · Rev. {{c.revision.revision}}</strong><small>Cópia CC-{{c.copy_number}} · Emitida em {{c.issued_at.strftime('%d/%m/%Y') if c.issued_at else '—'}}</small></div>
+          {% if outdated %}<span class="sgqo-status warning">Recolhimento pendente</span>{% elif c.status=='open' %}<span class="sgqo-status active">Em circulação</span>{% else %}<span class="sgqo-status done">Recolhida</span>{% endif %}</div>
+        <div class="sgqo-copy-meta"><span><b>Responsável</b> {{c.recipient}}</span><span><b>Local</b> {{c.location or 'Não informado'}}</span></div>
+        {% if outdated %}<p class="sgqo-copy-reason">{% if c.revision.document.status=='cancelled' %}Documento cancelado.{% else %}Nova revisão publicada.{% endif %} Recolha a cópia antiga e confirme o destino físico.</p>{% endif %}
+        {% if c.status=='open' %}
+          <div class="sgqo-copy-actions">
+            {% if not outdated %}<a class="btn secondary" href="/copies/{{c.id}}/print">Baixar PDF identificado</a>{% endif %}
+            <details class="sgqo-return" {% if outdated %}open{% endif %}>{{asum("Registrar recolhimento","archive")}}
+              <form method="post" action="/copies/{{c.id}}/return" onsubmit="return confirm('A cópia foi fisicamente recolhida e seu destino foi confirmado?')"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+                <label>Destino da cópia<select name="disposition"><option value="Destruída">Destruída</option><option value="Arquivada sob controle">Arquivada sob controle</option><option value="Substituída">Substituída</option></select></label>
+                <button type="submit" class="btn primary">Confirmar recolhimento físico →</button>
+              </form>
+            </details>
+          </div>
+        {% else %}<div class="sgqo-copy-closed">{{c.disposition or 'Destino não informado'}} · {{c.returned_at.strftime('%d/%m/%Y') if c.returned_at else 'Data não informada'}}</div>{% endif %}
+      </article>
+    {% else %}<div class="sgqo-empty">{% if view=='pendentes' %}Nenhuma cópia obsoleta aguardando recolhimento.{% elif view=='ativas' %}Nenhuma cópia vigente em circulação.{% else %}Nenhuma cópia registrada.{% endif %}</div>{% endfor %}
+    </div>
+    {% if view=='pendentes' %}<div class="sgqo-note">Ao publicar uma nova revisão ou cancelar o documento, as cópias anteriores passam a integrar esta lista automaticamente. A impressão antiga não pode ser baixada novamente.</div>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

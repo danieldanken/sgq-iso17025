@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% block title %}SGQIA{% endblock %}
+{% block public_content %}
+<div class="auth-shell sgqia-login">
+  <section class="auth-showcase" aria-label="Apresentação do SGQIA">
+    <a class="sgqia-login-brand" href="https://sgqia.com.br/" title="Site institucional SGQIA">
+      <span class="p78-mark" style="--p78-mark-size:62px"><span class="p78-mark-fallback" aria-hidden="true">S</span><img src="/static/sgqia-login-symbol.png" width="64" height="64" alt="" onerror="this.hidden=true"></span>
+      <span><strong>SGQIA</strong><small>Sistema de Gestão da Qualidade</small></span>
+    </a>
+    <div class="auth-copy">
+      
+      <h1>Gestão da qualidade.<br><em>Em um só lugar.</em></h1>
+      <p>Controle documentos, registros, competências e equipamentos em um ambiente integrado.</p>
+      <div class="sgqia-login-highlights"><span>Controle documental</span><span>Registros e evidências</span><span>Gestão de competências</span><span>Equipamentos</span></div>
+    </div>
+    <a class="sgqia-login-public" href="https://sgqia.com.br/">Conhecer o SGQIA <span aria-hidden="true">↗</span></a>
+  </section>
+  <section class="auth-form-wrap">
+    <div class="auth-card">
+      <div class="sgqia-login-cardmark"><span class="p78-mark" style="--p78-mark-size:36px"><span class="p78-mark-fallback" aria-hidden="true">S</span><img src="/static/sgqia-login-symbol.png" width="42" height="42" alt="" onerror="this.hidden=true"></span><span>Acesso ao SGQIA</span></div>
+      <h2>Entre na sua conta</h2>
+      <p>Informe seu e-mail e sua senha para acessar o ambiente de gestão.</p>
+      {% if error %}<div class="alert danger" role="alert">{{ error }}</div>{% endif %}
+      <form method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+        <label for="sgq-email">E-mail</label><input id="sgq-email" type="email" name="email" required autofocus autocomplete="username" placeholder="seuemail@empresa.com.br">
+        <label for="sgq-password">Senha</label><input id="sgq-password" type="password" name="password" required autocomplete="current-password">
+        <button type="submit" class="btn primary full">Entrar no SGQIA</button>
+      </form>
+      <p class="sgqia-login-assist">Dúvidas sobre seu acesso? Procure o responsável pelo sistema no seu laboratório.</p>
+    </div>
+    <div class="sgqia-login-formfooter"><a href="https://sgqia.com.br/privacidade/">Privacidade</a><span aria-hidden="true">·</span><a href="https://sgqia.com.br/termos/">Termos de Serviço</a></div>
+  </section>
+</div>
+{% endblock %}

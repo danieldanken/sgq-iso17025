@@ -1,0 +1,505 @@
+{% extends 'base.html' %}{% block title %}{{doc.code}}{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+<div class="sgq3-doc-view">
+<div class="lean-header lean-doc-head {% if not doc.external %}sgqux-internal-doc-head{% endif %}">
+  <div><div class="eyebrow">{{doc.doc_type}}{% if doc.area %} · {{doc.area}}{% endif %}</div>
+    {% if doc.external %}
+    <h1 class="sgqux-doc-code">{{doc.code}}</h1>
+    <p class="sgqux-doc-title">{{doc.title}}</p>
+    {% else %}
+    <h1 class="sgqux-doc-code">{{doc.code}}</h1>
+    <p class="sgqux-doc-title">{{doc.title}}</p>
+    {% endif %}
+    <p><span class="badge {{'draft' if not current_rev else ('published' if doc.status=='active' else 'obsolete')}}">{{'Cancelado' if doc.status=='cancelled' else ('Aguardando primeira publicação' if not current_rev else ('Vigente' if doc.status=='active' else 'Inativo'))}}</span>
+    {% if current_rev %} · Revisão {{current_rev.revision}}{% endif %}
+    {% if not can_manage_documents and doc.analysis_due and user.role in ['master','manager','auditor'] %} · Próxima análise: {{doc.analysis_due.strftime('%d/%m/%Y')}}{% endif %}</p>
+  </div>
+  <div class="page-actions"><a class="btn secondary" href="{{'/documents' if user.role == 'user' else ('/documents?doc_type=Externo' if doc.doc_type == 'Externo' else '/documents')}}">← Voltar</a>
+    {% if official_action != 'none' and official_link %}<a class="btn primary" href="/documents/{{doc.id}}/official-file" target="_blank" rel="noopener">{{'Baixar modelo oficial' if official_action == 'model' else 'Consultar vigente'}}</a>
+    {% elif official_action != 'none' and current_rev and current_rev.file_path %}<a class="btn primary" href="/documents/{{doc.id}}/official-file" target="_blank" rel="noopener">{{'Baixar modelo oficial' if official_action == 'model' else 'Consultar vigente'}}</a>{% endif %}
+  </div>
+</div>
+
+{% if cycle_pending and doc.status=='active' %}<div class="panel lean-space"><strong>Competências: {{cycle_pending}} atividade(s) com impacto a analisar.</strong> <a class="btn secondary small" href="/competency-cycle/impacts?document_id={{doc.id}}">Analisar impacto</a></div>{% endif %}
+{% if can_manage_documents and doc.status=='active' %}<div class="sgq-row-actions sgq-profile-actions">{% if metadata_editable %}{{alink('#document-metadata','Editar','edit')}}{% endif %}{% if not discard_blockers %}{{alink('#descartar-documento','Excluir','delete')}}{% endif %}{% if (current_rev and current_rev.status=='published') or doc.external %}{{alink('#cancelar-documento','Cancelar','cancel')}}{% endif %}</div>{% endif %}
+{% if metadata_editable %}
+<details class="sgq4-metadata" id="document-metadata">
+  {{asum("Editar dados do documento","edit")}}
+  <div class="sgq4-metadata-body">
+    <p class="sgq4-note">Altere o cadastro com justificativa. Nova edição oficial exige uma proposta, não retificação.</p>
+    <form method="post" action="/documents/{{doc.id}}/edit-metadata" class="form-grid two sgq4-metadata-grid">
+      <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+      <label>Código<input name="code" value="{{doc.code}}" maxlength="80" minlength="2" required></label>
+      <label>Área / setor<input name="area" value="{{doc.area or ''}}" maxlength="120"></label>
+      <label class="span2">Título do documento<input name="title" value="{{doc.title}}" maxlength="300" minlength="3" required></label>
+      {% if doc.external %}
+      <label>Órgão emissor<input name="issuing_body" value="{{doc.external.issuing_body or ''}}" maxlength="200"></label>
+      <label>Edição adotada<input name="edition" value="{{doc.external.edition or ''}}" maxlength="30" placeholder="Ex.: 2025"></label>
+      {% if current_rev %}<label class="span2 sgq66-confirm"><input type="checkbox" name="edition_rectification" value="true"><span>Se eu alterar a edição: confirmo que é apenas uma <strong>retificação de erro cadastral</strong>, não uma nova edição publicada pelo emissor.</span></label>{% endif %}
+      <label>Fonte oficial<input type="url" name="source_url" value="{{doc.external.source_url or ''}}" maxlength="1000" placeholder="https://..."></label>
+      {% endif %}
+      <label class="span2">Motivo da correção<textarea name="reason" maxlength="500" minlength="8" rows="2" required placeholder="Ex.: correção do código antes da publicação"></textarea></label>
+      <div class="span2 sgq4-metadata-actions"><button type="submit" class="btn primary">Salvar dados do documento</button></div>
+    </form>
+  </div>
+</details>
+{% endif %}
+{% if request.query_params.get('metadata') == 'updated' %}
+<div class="success-note lean-space" role="status"><strong>Cadastro atualizado.</strong> A correção ficou registrada no histórico de auditoria.</div>
+{% endif %}
+{% if not doc.external %}<div class="sgqux-internal-document">{% endif %}
+{# SGQIA_FORM_RECORD_V1: links para registros do formulario; nao altera a revisao. #}
+{% if (doc.doc_type|lower) in ['formulário','formulario'] %}
+<section class="panel lean-space" aria-label="Registros vinculados ao formulário">
+ <div class="panel-head"><div><h2>Registros gerados deste formulário</h2><p>Consulte as evidências vinculadas ao código e à revisão utilizada.</p></div></div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px">
+  <a class="btn secondary" href="/documents/{{doc.id}}/records">Consultar registros vinculados</a>
+  {% if doc.status == 'active' and current_rev and current_rev.status == 'published' and user.role in ['master','manager'] %}
+  <a class="btn primary" href="/records/from-form/{{doc.id}}">+ Gerar registro</a>
+  {% endif %}
+ </div>
+</section>
+{% endif %}
+
+{% if request.query_params.get('created') == '1' %}<div class='success-note lean-space'><strong>Cadastro criado.</strong> {% if doc.external %}Confira a edição e a fonte; anexe o PDF autorizado na seção de referência externa ou mantenha o link oficial.{% else %}Anexe a primeira versão abaixo e encaminhe para aprovação.{% endif %}</div>{% endif %}
+{% if request.query_params.get('sent') == '1' %}<div class="success-note lean-space"><strong>Revisão encaminhada.</strong> O aprovador designado está identificado abaixo. O documento ainda não foi publicado.</div>{% endif %}
+{% if request.query_params.get('assigned') == '1' %}<div class="success-note lean-space"><strong>Aprovador atualizado.</strong> A atribuição ficou registrada no histórico.</div>{% endif %}
+{% if request.query_params.get('requirements') == 'updated' %}<div class="success-note"><strong>Requisitos atualizados.</strong> Pendências sincronizadas com a distribuição vigente.</div>{% endif %}
+{% if not doc.external and doc.status=='active' and current_rev and not official_link and not current_rev.file_path %}
+<div class="security-note lean-space">O arquivo oficial ainda não foi vinculado a esta versão. O cadastro pode existir sem que o arquivo esteja disponível para consulta.</div>
+{% endif %}
+{% if cancellation %}
+<div class="security-note lean-space" role="status">
+  <strong>Documento cancelado em {{cancellation.cancelled_at.strftime('%d/%m/%Y às %H:%M')}}.</strong><br>
+  <span>Motivo: {{cancellation.reason}}</span><br>
+  <span>Responsável: {{cancellation.authorized_by.name if cancellation.authorized_by else 'Gestão'}}</span><br>
+  <span>Última revisão aprovada: {{cancellation.last_revision.revision if cancellation.last_revision else '—'}}. Não há versão vigente para consulta operacional.</span>
+  {% if cancellation.open_copies_on_cancellation %}<br><strong>{{cancellation.open_copies_on_cancellation}} cópia(s) física(s) em circulação na data do cancelamento: verificar recolhimento.</strong>{% endif %}
+</div>
+{% endif %}
+{% if user.role == 'user' %}
+<section class="panel lean-space"><div class="panel-head"><div><h2>Sobre este documento</h2><p>A versão aplicável ao seu usuário é a revisão vigente indicada acima.</p></div></div>
+  {% if current_rev %}<p class="muted">{% if current_rev.effective_date %}Vigente desde {{current_rev.effective_date.strftime('%d/%m/%Y')}}.{% endif %} {% if current_rev.change_summary %}Alteração: {{current_rev.change_summary}}{% endif %}</p>{% endif %}
+  {% if official_link %}<p class="lean-footnote">Arquivo controlado armazenado no repositório institucional da empresa.</p>{% endif %}
+  <a href="/documents" class="btn secondary">Voltar à consulta de documentos</a>
+</section>
+{% else %}
+{% if can_manage_documents and doc.status == 'active' %}
+{% set stage = namespace(open=false, draft=false, pending_mine=false, pending_other=false) %}
+{% for rev in revisions %}
+  {% if rev.status in ['draft','pending'] %}{% set stage.open = true %}{% endif %}
+  {% if rev.status == 'draft' %}{% set stage.draft = true %}{% endif %}
+  {% if rev.status == 'pending' and rev.assigned_approver_id == user.id %}{% set stage.pending_mine = true %}{% endif %}
+  {% if rev.status == 'pending' and rev.assigned_approver_id != user.id %}{% set stage.pending_other = true %}{% endif %}
+{% endfor %}
+<nav class="sgqd-document-actions {% if not doc.external %}sgqux-internal-tabs{% endif %}" aria-label="Ações deste documento">
+  {% if doc.external %}
+  <a class="sgqd-document-shortcut sgqux-primary-shortcut" href="#external-control"><span aria-hidden="true">▤</span><strong>Arquivo e edição</strong><small>Consultar ou anexar PDF</small></a>
+  <a class="sgqd-document-shortcut" href="#document-actions" data-sgqd-open="document-actions"><span aria-hidden="true">✓</span><strong>Análise periódica</strong><small>Verificar adequação e atualidade</small></a>
+  {% endif %}
+  {% if not doc.external %}
+  <a class="sgqd-document-shortcut" href="{{'#first-revision' if not doc.revisions else '#document-actions'}}" data-sgqd-open="{{'first-revision' if not doc.revisions else 'document-actions'}}"><span aria-hidden="true">✓</span><strong>{{'Primeira versão' if not doc.revisions else 'Revisão e análise'}}</strong><small>{{'Iniciar publicação' if not doc.revisions else 'Acompanhar etapa e adequação'}}</small></a>
+  {% endif %}
+  <a class="sgqd-document-shortcut" href="#doc-distribution" data-sgqd-open="doc-distribution"><span aria-hidden="true">⇢</span><strong>Distribuição</strong><small>Quem pode consultar</small></a>
+  <a class="sgqd-document-shortcut" href="#doc-history" data-sgqd-open="doc-history"><span aria-hidden="true">◷</span><strong>Histórico</strong><small>Versões e análises</small></a>
+</nav>
+{% if not doc.external %}
+<section class="panel lean-space sgqux-internal-next" aria-label="Orientação de trabalho">
+  <div class="panel-head"><div><div class="eyebrow">Próxima ação</div>
+  {% if not doc.revisions %}
+    <h2>Anexar a primeira versão</h2><p>O documento ainda não foi publicado. Envie o arquivo para iniciar a aprovação.</p>
+  {% elif stage.pending_mine %}
+    <h2>Revisão aguardando sua aprovação</h2><p>Confira o arquivo e, se estiver adequado, aprove a publicação.</p>
+  {% elif stage.pending_other %}
+    <h2>Aguardando aprovação designada</h2><p>A publicação depende do responsável identificado na seção de aprovação.</p>
+  {% elif stage.draft %}
+    <h2>Concluir a elaboração</h2><p>Confira o arquivo e encaminhe a revisão para um aprovador autorizado.</p>
+  {% elif current_rev and doc.analysis_due and doc.analysis_due <= today %}
+    <h2>Análise periódica pendente</h2><p>Verifique se a revisão vigente continua adequada. Se estiver, registre a análise sem criar outra revisão.</p>
+  {% elif current_rev and (official_link or current_rev.file_path) %}
+    <h2>Documento vigente</h2><p>Sem ação documental imediata. Consulte a revisão atual; altere-a apenas quando necessário.</p>
+  {% elif current_rev %}
+    <h2>Arquivo da revisão vigente indisponível</h2><p>Confira o vínculo ou o armazenamento do arquivo oficial antes de orientar sua consulta.</p>
+  {% else %}
+    <h2>Verificar situação do documento</h2><p>Consulte o cadastro e defina as próximas providências.</p>
+  {% endif %}
+  </div>
+  {% if not doc.revisions %}<a class="btn primary" href="#first-revision">Anexar versão ↓</a>
+  {% elif stage.pending_mine %}<a class="btn primary" href="#document-actions">Conferir aprovação</a>
+  {% elif stage.pending_other %}<a class="btn secondary" href="#document-actions">Acompanhar aprovação</a>
+  {% elif stage.draft %}<a class="btn primary" href="#document-actions">Continuar elaboração</a>
+  {% elif stage.open or (current_rev and doc.analysis_due and doc.analysis_due <= today) %}<a class="btn primary" href="#document-actions">Ver pendência</a>
+  {% elif current_rev %}<a class="btn secondary" href="#document-actions">Opções ocasionais ↓</a>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% if not doc.revisions and not doc.external %}
+<section class="panel lean-space first-revision-card" id="first-revision">
+  <div class="panel-head"><div><div class="eyebrow">Próxima etapa · primeira publicação</div>
+    <h2>Anexar a primeira versão de {{doc.code}}</h2>
+    <p>Envie o PDF final do procedimento ou o modelo Word/Excel do formulário. Você poderá conferir o arquivo antes de encaminhar à aprovação.</p>
+  </div></div>
+  <form method="post" action="/documents/{{doc.id}}/revision" enctype="multipart/form-data" class="form-grid two"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+    <label>Identificação da primeira revisão<input name="revision" value="00" required maxlength="30" aria-label="Revisão inicial"></label>
+    <label>Vigência planejada (opcional)<input name="effective_date" type="date"></label>
+    <label class="span2">Arquivo que será analisado<input type="file" name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.dotx,.dotm,.xltx,.xltm,.odt,.ods"></label>
+    <label class="span2">Observações (opcional)<textarea name="change_summary" rows="2" placeholder="Emissão inicial"></textarea></label>
+    {% if individual_distribution %}{% include "distribution_preview_09934.html" %}{% else %}<label class="span2">Após a publicação, qual acompanhamento será necessário?<select name="requirements_mode"><option value="none" {% if not doc.requires_ack_default %}selected{% endif %}>Apenas disponibilizar para consulta</option><option value="ack" {% if doc.requires_ack_default %}selected{% endif %}>Confirmar ciência</option><option value="training">Treinamento</option><option value="both">Ciência e treinamento</option></select><small class="muted">A exigência definida aqui será aplicada automaticamente aos usuários distribuídos quando esta revisão for aprovada e publicada.</small></label>{% endif %}
+    <div class="span2 actions"><button class="btn primary">Salvar primeira versão →</button></div>
+  </form>
+  <p class="muted top-gap">Depois de anexar: <strong>envie para aprovação</strong>. A publicação será realizada pelo aprovador autorizado.</p>
+</section>
+{% endif %}
+{% if not doc.external %}
+{% if stage.open or (current_rev and doc.analysis_due and doc.analysis_due <= today) %}
+<section class="panel lean-space sgqux-internal-flow" id="document-actions">
+{% else %}
+<details class="panel lean-space sgqux-internal-flow sgqux-internal-collapsible" id="document-actions">
+<summary><span>Revisão e análise periódica</span><span class="sgqux-accordion-chevron" aria-hidden="true">⌄</span></summary>
+{% endif %}
+  <div class="panel-head sgqux-flow-heading"><div><div class="eyebrow">Fluxo documental</div><h2>{{"Revisão em andamento" if stage.open else ("Etapas de aprovação" if not current_rev else "Revisão e acompanhamento")}}</h2><p>{{"Acompanhe o arquivo e o responsável designado para esta revisão." if stage.open else ("Anexe a primeira versão para iniciar a aprovação." if not current_rev else "Faça uma nova revisão apenas quando necessário.")}}</p></div></div>
+  <div class="lean-action-grid sgq3-revision-workspace {% if not current_rev %}approval-single-column{% endif %}">
+    <div class="lean-action-box sgqux-approval-section">
+      {% for r in revisions if r.status in ['draft','pending'] %}
+      <div class="approval-revision-card sgqux-approval-card sgq3-revision-unit">
+        <div class="approval-revision-header">
+          <div class="approval-revision-info">
+            <strong>Rev. {{r.revision}}</strong>
+            <span class="badge {{'warning' if r.status == 'pending' else 'draft'}}">{{'Aguardando aprovação' if r.status=='pending' else 'Rascunho'}}</span>
+            {% if r.change_summary %}<p class="muted">{{r.change_summary}}</p>{% endif %}
+            <p class="muted">Elaborado por: {{r.created_by.name if r.created_by else '—'}}</p>
+          </div>
+          {% if r.file_path %}<a class="btn small secondary" href="/revisions/{{r.id}}/preview" target="_blank" rel="noopener">Conferir arquivo</a>{% endif %}
+        </div>
+        {% if r.status=='draft' %}
+          {% if r.created_by_id == user.id or user.role == 'master' %}
+          <form method="post" action="/revisions/{{r.id}}/file" enctype="multipart/form-data" class="approval-file-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+            <label>Alterar arquivo do rascunho
+              <input type="file" name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.dotx,.dotm,.xltx,.xltm,.odt,.ods" aria-label="Alterar arquivo da revisão {{r.revision}}">
+            </label>
+            <button class="btn small secondary">{{'Substituir rascunho' if r.file_path else 'Anexar arquivo'}}</button>
+          </form>
+          {% endif %}
+          {% if r.created_by_id == user.id or user.role == 'master' %}
+          <form method="post" action="/revisions/{{r.id}}/submit" class="approval-send-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+            <label for="approver-{{r.id}}"><strong>Quem deverá aprovar esta revisão?</strong>
+              <select id="approver-{{r.id}}" name="approver_id" required {% if not eligible_approvers.get(r.id) or not r.file_path %}disabled{% endif %}>
+                <option value="">Selecione um aprovador</option>
+                {% for person in eligible_approvers.get(r.id, []) %}<option value="{{person.id}}">{{person.name}} — {{person.email}}</option>{% endfor %}
+              </select>
+            </label>
+            <button class="btn primary" {% if not eligible_approvers.get(r.id) or not r.file_path %}disabled{% endif %}>Enviar para aprovação →</button>
+          </form>
+          {% if not eligible_approvers.get(r.id) %}<p class="approval-explanation">Não há outro Master/Gestor autorizado com acesso de gestão. Cadastre ou habilite um aprovador diferente do elaborador em <a href="/users">Usuários e acessos</a>.</p>{% elif not r.file_path %}<p class="approval-explanation">Anexe o arquivo final antes de enviar.</p>{% endif %}
+          {% else %}<p class="approval-explanation">A revisão está em elaboração com {{r.created_by.name if r.created_by else 'outro responsável'}}.</p>{% endif %}
+        {% else %}
+          {% if r.assigned_approver %}
+          <p class="approval-recipient">Encaminhada para: <strong>{{r.assigned_approver.name}}</strong> <span>({{r.assigned_approver.email}})</span></p>
+          {% else %}<p class="approval-recipient approval-missing">Aprovador ainda não designado. Esta revisão veio de uma versão anterior do sistema.</p>{% endif %}
+          {% if r.assigned_approver_id == user.id and r.created_by_id != user.id %}
+            <form method="post" action="/revisions/{{r.id}}/publish" class="approval-publish-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn primary" onclick="return confirm('Você conferiu o arquivo final? Ao confirmar, ele será publicado como revisão vigente. Continuar?')">Aprovar e publicar</button></form>
+          {% elif r.assigned_approver_id and r.assigned_approver_id != user.id %}
+            {# A pessoa responsável já está identificada imediatamente acima. #}
+          {% endif %}
+          {% if user.role == 'master' or r.created_by_id == user.id %}
+          <details class="section-details lean-inside-details sgqux-action-expander"><summary><span>{{'Alterar responsável pela aprovação' if r.assigned_approver_id else 'Designar aprovador agora'}}</span><span class="sgqux-accordion-chevron" aria-hidden="true">⌄</span></summary>
+            <form method="post" action="/revisions/{{r.id}}/assign-approver" class="approval-reassign-form"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+              <label>Responsável autorizado
+                <select name="approver_id" required>
+                  <option value="">Selecione o responsável</option>
+                  {% for person in eligible_approvers.get(r.id, []) %}<option value="{{person.id}}" {% if r.assigned_approver_id == person.id %}selected{% endif %}>{{person.name}} — {{person.email}}</option>{% endfor %}
+                </select>
+              </label>
+              <button class="btn secondary" {% if not eligible_approvers.get(r.id) %}disabled{% endif %}>Salvar responsável</button>
+            </form>
+            {% if not eligible_approvers.get(r.id) %}<p class="approval-explanation">Não há outro usuário apto a aprovar. Habilite um Master/Gestor na administração.</p>{% endif %}
+          </details>
+          {% endif %}
+        {% endif %}
+      </div>
+            {% else %}<p class="muted">Nenhuma revisão em elaboração ou aguardando aprovação.</p>{% endfor %}
+      {% if drive_connected %}<p class="muted">Ao aprovar, o arquivo final será enviado à pasta oficial do Google Drive. A versão anterior será preservada e arquivada, quando aplicável.</p>
+      {% else %}<p class="muted">Sem Drive conectado: esta empresa utiliza armazenamento local para publicações. Recomenda-se configurar o repositório institucional.</p>{% endif %}
+      {% if doc.revisions and not doc.external %}<details class="section-details lean-inside-details sgqux-action-expander sgqux-new-revision"><summary><span>Criar nova revisão</span><span class="sgqux-accordion-chevron" aria-hidden="true">⌄</span></summary>
+        <form method="post" action="/documents/{{doc.id}}/revision" enctype="multipart/form-data" class="form-grid two top-gap"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+          <label>Nova revisão<input name="revision" required placeholder="Ex.: 06"></label>
+          <label>Vigência prevista <span class="muted">(opcional)</span><input type="date" name="effective_date"></label>
+          <label class="span2">O que mudou?<textarea name="change_summary" rows="2" placeholder="Breve resumo da alteração"></textarea></label>
+          {% if individual_distribution %}{% include "distribution_preview_09934.html" %}{% else %}<label class="span2">Acompanhamento necessário após publicar<select name="requirements_mode"><option value="none" {% if current_rev and not current_rev.requires_ack and not current_rev.requires_training %}selected{% elif not current_rev and not doc.requires_ack_default %}selected{% endif %}>Apenas disponibilizar para consulta</option><option value="ack" {% if current_rev and current_rev.requires_ack and not current_rev.requires_training %}selected{% elif not current_rev and doc.requires_ack_default %}selected{% endif %}>Confirmação de ciência</option><option value="training" {% if current_rev and current_rev.requires_training and not current_rev.requires_ack %}selected{% endif %}>Treinamento</option><option value="both" {% if current_rev and current_rev.requires_ack and current_rev.requires_training %}selected{% endif %}>Ciência e treinamento</option></select><small class="muted">Sugestão baseada na exigência da versão vigente; confirme antes de criar a revisão.</small></label>{% endif %}
+          <label class="span2">Arquivo da revisão para análise/aprovação<input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.dotx,.dotm,.xltx,.xltm,.odt,.ods"><small class="muted">Para MQ e PQ, prefira PDF aprovado como versão de consulta. Modelos de formulários podem usar DOTX/DOTM, XLTX/XLTM, XLSX/XLSM.</small></label>
+          <div class="span2 actions"><button class="btn primary">Salvar rascunho</button></div>
+        </form>
+      </details>{% endif %}
+    </div>
+    {% if current_rev %}<div class="lean-action-box sgqux-adequacy-section"><h3 class="sgqux-work-heading">Análise de adequação</h3>
+      <p class="muted">Última análise: {{reviews[0].reviewed_at.strftime('%d/%m/%Y') if reviews else 'Não registrada'}} · Periodicidade padrão: {{doc.review_interval_months}} meses.</p>
+      <p class="muted">{% if doc.analysis_due %}Próxima análise prevista: <b>{{doc.analysis_due.strftime('%d/%m/%Y')}}</b>.{% else %}Ainda não há data de análise definida.{% endif %} Confirmar adequação não cria uma nova revisão.</p>
+      {% include 'document_analysis_form_09933.html' %}
+    </div>{% endif %}
+  </div>
+{% if stage.open or (current_rev and doc.analysis_due and doc.analysis_due <= today) %}
+</section>
+{% else %}
+</details>
+{% endif %}
+{% endif %}
+{% if doc.external %}
+<section class="panel lean-space sgqux-internal-flow" id="document-actions">
+  <div class="panel-head"><div><div class="eyebrow">Controle de atualidade</div><h2>Revisão e análise periódica</h2><p>Confira a edição na fonte oficial e avalie se continua adequada ao laboratório. A análise não publica nem altera a edição.</p></div></div>
+  {% set last = doc.external.last_verified %}
+  {% if reviews and (not last or reviews[0].reviewed_at.date() > last) %}{% set last = reviews[0].reviewed_at.date() %}{% endif %}
+  <dl class="sgqux-meta-grid">
+    <div><dt>Última análise</dt><dd>{{last.strftime('%d/%m/%Y') if last else 'Não registrada'}}</dd></div>
+    <div><dt>Próxima análise</dt><dd>{{doc.analysis_due.strftime('%d/%m/%Y') if doc.analysis_due else 'A definir'}}</dd></div>
+    <div><dt>Periodicidade padrão</dt><dd>{{doc.review_interval_months}} meses</dd></div>
+  </dl>
+  {% if doc.analysis_due and doc.analysis_due <= today %}<div class="external-doc-alert" role="status"><strong>Análise periódica pendente.</strong> O prazo vencido não significa, por si só, que a edição está obsoleta.</div>{% endif %}
+  {% if doc.external.edition %}
+    {% if safe_external_url(doc.external.source_url) %}<p><a class="link" href="{{safe_external_url(doc.external.source_url)}}" target="_blank" rel="noopener noreferrer">Consultar fonte oficial ↗</a></p>{% endif %}
+    {% include 'document_analysis_form_09933.html' %}
+  {% else %}<p class="muted">Identifique a edição adotada em Editar dados antes de registrar a análise.</p>{% endif %}
+</section>
+{% endif %}
+{% if doc.external %}
+<section class="panel lean-space sgqux-external" id="external-control" aria-labelledby="sgqux-external-title">
+  <div class="panel-head sgqux-external-head">
+    <div>
+      <span class="sgqux-eyebrow">Referência externa</span>
+      <h2 id="sgqux-external-title">Arquivo e edição adotada</h2>
+      <p>Edição vigente, arquivo oficial e propostas em andamento. A atualidade é registrada somente em Revisão e análise periódica.</p>
+    </div>
+    {% if safe_external_url(doc.external.source_url) %}<a class="btn small secondary" href="{{safe_external_url(doc.external.source_url)}}" target="_blank" rel="noopener noreferrer">Consultar fonte oficial ↗</a>{% endif %}
+  </div>
+  <dl class="sgqux-meta-grid">
+    <div><dt>Emissor</dt><dd>{{doc.external.issuing_body or '—'}}</dd></div>
+    <div><dt>Edição adotada</dt><dd>{{doc.external.edition or '—'}}</dd></div>
+  </dl>
+  {% if request.query_params.get('external_pdf') == 'ok' %}<div class="success-note" role="status">PDF vinculado ao Google Drive. O acesso depende das permissões de distribuição.</div>{% endif %}
+  {% if can_manage_documents and doc.status == 'active' %}
+  {% if request.query_params.get('external') == 'staged' %}<div class="success-note">Proposta salva. A edição vigente não foi alterada.</div>{% endif %}
+  {% if request.query_params.get('external') == 'published' %}<div class="success-note">Publicação concluída e registrada na auditoria.</div>{% endif %}
+  {% if external_proposal %}
+  <div class="sgq66-proposal" id="external-proposal">
+    <div class="sgq66-proposal-top"><strong>Edição {{external_proposal.edition}} em {{'aprovação' if external_proposal.status=='pending' else 'preparação'}}</strong>
+      <span class="badge {{'warning' if external_proposal.status=='pending' else 'draft'}}">{{'Aguardando aprovador' if external_proposal.status=='pending' else 'Rascunho — não publicado'}}</span></div>
+    <p class="muted">A edição vigente permanece inalterada até a publicação explícita.{% if external_proposal.kind == 'nova_edicao' %} Prazo previsto apenas para a nova edição: {{external_proposal.next_verification.strftime('%d/%m/%Y')}} (se vencido na publicação, a análise ficará pendente).{% endif %}</p>
+    {% if external_proposal.file_id %}<a class="btn secondary small" href="/external/proposals/{{external_proposal.id}}/file" target="_blank" rel="noopener">Conferir PDF da proposta</a>{% endif %}
+    {% if external_proposal.status=='draft' %}
+    <details class="sgqux-task sgqux-task-secondary"><summary><strong>Corrigir a proposta antes de publicar</strong></summary>
+      <form class="form-grid two sgq66-inner" method="post" action="/external/proposals/{{external_proposal.id}}/edit"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+        <label>Edição<input name="edition" maxlength="30" required value="{{external_proposal.edition}}"></label>
+        <label class="span2">Fonte oficial<input type="url" name="source_url" value="{{external_proposal.source_url or ''}}" maxlength="1000"></label>
+        <label class="span2">Avaliação de impacto<textarea name="impact_assessment" rows="2">{{external_proposal.impact_assessment or ''}}</textarea></label>
+        <label class="span2">Motivo / atualização<textarea name="reason" rows="2" minlength="8" maxlength="500" required>{{external_proposal.reason}}</textarea></label>
+        <div class="span2 actions"><button class="btn secondary">Salvar correção</button></div>
+      </form>
+    </details>
+    {% if external_approvers %}
+    <form class="sgq66-inline" method="post" action="/external/proposals/{{external_proposal.id}}/submit"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+      <label>Encaminhar para aprovação<select name="approver_id" required><option value="">Selecione o responsável</option>{% for person in external_approvers %}<option value="{{person.id}}">{{person.name}}</option>{% endfor %}</select></label>
+      <button class="btn secondary" type="submit">Enviar para aprovação</button>
+    </form>
+    {% endif %}
+    {% if user.role=='master' %}
+    <form class="sgq66-publicar" method="post" action="/external/proposals/{{external_proposal.id}}/publish"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+      <label class="sgq66-confirm"><input type="checkbox" name="confirm" value="true" required><span>Conferi os dados e autorizo disponibilizar esta edição sem segundo aprovador.</span></label>
+      <button class="btn primary" type="submit">Publicar edição explicitamente</button>
+    </form>
+    {% endif %}
+    {% elif external_proposal.assigned_approver_id==user.id and external_proposal.created_by_id!=user.id %}
+    <form method="post" action="/external/proposals/{{external_proposal.id}}/publish"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+      <label class="sgq66-confirm"><input type="checkbox" name="confirm" value="true" required><span>Conferi a proposta e autorizo a publicação.</span></label>
+      <button class="btn primary" type="submit">Aprovar e publicar edição</button>
+    </form>
+    {% else %}<p class="muted">Aguardando o aprovador designado.</p>{% endif %}
+    {% if user.role=='master' or external_proposal.created_by_id==user.id %}
+    <details class="sgqux-task sgqux-task-secondary"><summary>Descartar proposta</summary>
+      <form class="sgq66-inner" method="post" action="/external/proposals/{{external_proposal.id}}/discard"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+        <label>Motivo<input name="reason" minlength="8" maxlength="500" required></label><button class="btn secondary">Descartar sem apagar arquivo do Drive</button>
+      </form>
+    </details>{% endif %}
+  </div>
+  {% else %}
+  <details class="sgqux-task" id="external-upload" {% if not current_rev %}open{% endif %}>
+    <summary><span class="sgqux-task-title"><strong>Preparar edição para publicação</strong><small>Salvar primeiro, disponibilizar somente depois da conferência</small></span><span class="sgqux-task-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="sgqux-task-body">
+      <form method="post" action="/external/{{doc.id}}/stage" enctype="multipart/form-data" class="form-grid two"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+        <label>Edição proposta<input name="edition" value="{{'' if current_rev else (doc.external.edition or '')}}" maxlength="30" placeholder="Ex.: 2026" required></label>
+        <label class="span2">Fonte oficial (alternativa ao PDF)<input type="url" name="source_url" value="{{doc.external.source_url or ''}}" maxlength="1000" placeholder="https://..."></label>
+        <label class="span2">PDF da edição (opcional se houver URL oficial)<input type="file" name="file" accept=".pdf,application/pdf" {% if not drive_connected %}disabled{% endif %}></label>
+        <label class="span2 sgq66-confirm"><input type="checkbox" name="license_confirmed" value="true"><span>Quando anexar PDF, confirmo a autorização de armazenamento e distribuição interna.</span></label>
+        {% if current_rev %}<label class="span2 sgq66-confirm"><input type="checkbox" name="replace_existing" value="true"><span>Se for a mesma edição vigente, autorizo preparar uma substituição controlada do PDF, sem criar outra edição.</span></label>{% endif %}
+        <label class="span2">Motivo da nova edição ou correção<input name="reason" minlength="8" maxlength="500" required placeholder="Ex.: nova edição disponibilizada pelo emissor"></label>
+        <details class="span2 sgqux-optional"><summary>Avaliação de impacto (opcional)</summary><textarea name="impact_assessment" rows="2">{{doc.external.impact_assessment or ''}}</textarea></details>
+        <div class="span2 actions"><button class="btn primary" type="submit">Salvar proposta (sem publicar)</button></div>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+  <p class="muted">A proposta de nova edição recebe uma previsão de análise pela periodicidade cadastrada, válida somente após a publicação. A substituição de PDF da mesma edição não altera o prazo.</p>
+  {% elif doc.external.impact_assessment %}<p class="muted">Última avaliação de impacto: {{doc.external.impact_assessment}}</p>{% endif %}
+</section>
+{% endif %}
+
+<details class="panel lean-space sgqd-distribution sgq3-section" id="doc-distribution" {% if assigned_count == 0 and current_rev and not doc.external %}open{% endif %}>
+  <summary><span><strong>Distribuição e comunicação</strong><small>Destinatários e confirmações</small></span><span class="sgqd-summary-metrics">{{assigned_count}} usuários · {{ack_pending}} ciências · {{training_pending}} treinamentos</span><span class="sgqd-summary-arrow" aria-hidden="true">⌄</span></summary>
+  <div class="sgqd-distribution-body">
+  <div class="lean-snapshot"><div><span>Usuários alcançados</span><strong>{{assigned_count}}</strong></div><div><span>Ciência pendente</span><strong>{{ack_pending}}</strong></div><div><span>Treinamento pendente</span><strong>{{training_pending}}</strong></div></div>
+  {% if assigned_count == 0 %}<div class="security-note lean-space"><strong>Sem destinatários definidos.</strong> Distribua apenas para as funções que precisam consultar este documento.</div>{% endif %}
+{% if can_manage_documents and doc.status == 'active' %}
+<section class="sgq65-batch" id="sgq65-distribution-batch" aria-label="Distribuição e ações obrigatórias">
+  <div class="sgq65-heading"><strong>Distribuição e ações obrigatórias</strong><span>Selecione vários destinatários e salve tudo de uma vez.</span></div>
+  <form method="post" action="/documents/{{doc.id}}/distribution-batch" id="sgq65-batch-form">
+    <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+    <input type="hidden" name="plan_json" id="sgq65-plan-json">
+    <div class="sgq65-layout">
+      <div class="sgq65-picker">
+        <div class="sgq65-tabrow" role="group" aria-label="Tipo de destinatário">
+          <button type="button" class="sgq65-tab is-active" data-target="group">Grupos</button>
+          <button type="button" class="sgq65-tab" data-target="user">Usuários específicos</button>
+        </div>
+        <div class="sgq65-selector" data-selector="group">
+          {% for g in groups %}<label class="sgq65-choice"><input type="checkbox" data-kind="group" value="{{g.id}}" data-name="{{g.name}}"><span>{{g.name}}</span></label>{% else %}<span class="muted">Sem grupos cadastrados.</span>{% endfor %}
+        </div>
+        <div class="sgq65-selector" data-selector="user" hidden>
+          <label class="sgq65-search-label"><span>Filtrar usuários</span><input type="search" id="sgq65-user-filter" placeholder="Digite um nome"></label>
+          {% for u in users %}<label class="sgq65-choice"><input type="checkbox" data-kind="user" value="{{u.id}}" data-name="{{u.name}}"><span>{{u.name}}</span></label>{% else %}<span class="muted">Sem usuários ativos.</span>{% endfor %}
+        </div>
+        <label class="sgq65-mode">Ação exigida
+          <select id="sgq65-add-mode">
+            <option value="none">Somente consulta</option>
+            <option value="ack" selected>Confirmar ciência</option>
+            <option value="both">Ciência e treinamento</option>
+            <option value="training">Somente treinamento</option>
+          </select>
+        </label>
+        <button type="button" class="btn secondary" id="sgq65-add">Adicionar selecionados</button>
+      </div>
+      <div class="sgq65-summary">
+        <div class="sgq65-heading sgq65-heading-small"><strong>Distribuições planejadas</strong><span id="sgq65-count"></span></div>
+        <div id="sgq65-plan-list" aria-live="polite"></div>
+        <button type="submit" class="btn primary" id="sgq65-save">Salvar distribuições e exigências</button>
+        <p class="muted sgq65-foot">Se uma pessoa estiver em mais de um grupo, vale a combinação das exigências. Registros já concluídos são preservados.</p>
+      </div>
+    </div>
+  </form>
+  <script type="application/json" id="sgq65-seed">{{ distribution_rules|tojson }}</script>
+{% endif %}
+</section>
+<script>
+(function(){
+  const root=document.getElementById('sgq65-distribution-batch');
+  if(!root)return;
+  const plan=JSON.parse(document.getElementById('sgq65-seed').textContent||'[]');
+  const modes={none:'Somente consulta',ack:'Ciência',both:'Ciência + treinamento',training:'Somente treinamento'};
+  const list=document.getElementById('sgq65-plan-list');
+  const counter=document.getElementById('sgq65-count');
+  function draw(){
+    list.replaceChildren(); counter.textContent=plan.length+' regra(s)';
+    if(!plan.length){const p=document.createElement('p');p.className='muted';p.textContent='Nenhum destinatário selecionado.';list.append(p);return;}
+    plan.forEach((rule,idx)=>{
+      const row=document.createElement('div');row.className='sgq65-rule';
+      const name=document.createElement('div');name.className='sgq65-rule-name';
+      const strong=document.createElement('strong');strong.textContent=rule.name;
+      const sub=document.createElement('small');sub.textContent=rule.kind==='group'?'Grupo':'Usuário';
+      name.append(strong,sub);
+      const select=document.createElement('select');select.setAttribute('aria-label','Exigência para '+rule.name);
+      Object.keys(modes).forEach(k=>{const option=new Option(modes[k],k);option.selected=k===rule.mode;select.add(option)});
+      select.addEventListener('change',()=>{rule.mode=select.value});
+      const remove=document.createElement('button');remove.type='button';remove.className='btn small secondary';remove.textContent='Remover';remove.setAttribute('aria-label','Remover '+rule.name);
+      remove.addEventListener('click',()=>{plan.splice(idx,1);draw()});row.append(name,select,remove);list.append(row);
+    });
+  }
+  root.querySelectorAll('.sgq65-tab').forEach(btn=>btn.addEventListener('click',()=>{
+    root.querySelectorAll('.sgq65-tab').forEach(x=>x.classList.toggle('is-active',x===btn));
+    root.querySelectorAll('.sgq65-selector').forEach(x=>x.hidden=x.dataset.selector!==btn.dataset.target);
+  }));
+  document.getElementById('sgq65-user-filter').addEventListener('input',function(){
+    const q=this.value.trim().toLocaleLowerCase('pt-BR');
+    root.querySelectorAll('[data-selector="user"] .sgq65-choice').forEach(x=>{
+      x.hidden=!x.textContent.toLocaleLowerCase('pt-BR').includes(q);
+    });
+  });
+  document.getElementById('sgq65-add').addEventListener('click',()=>{
+    const mode=document.getElementById('sgq65-add-mode').value;
+    root.querySelectorAll('.sgq65-selector:not([hidden]) input[type=checkbox]:checked').forEach(box=>{
+      const rule={kind:box.dataset.kind,id:Number(box.value),name:box.dataset.name,mode};
+      const idx=plan.findIndex(x=>x.kind===rule.kind&&Number(x.id)===rule.id);
+      if(idx>=0)plan[idx]=rule;else plan.push(rule);
+      box.checked=false;
+    });draw();
+  });
+  document.getElementById('sgq65-batch-form').addEventListener('submit',function(ev){
+    if(!plan.length && !window.confirm('Remover todas as distribuições deste documento?')){ev.preventDefault();return;}
+    const payload=plan.map(x=>({kind:x.kind,id:Number(x.id),mode:x.mode}));
+    document.getElementById('sgq65-plan-json').value=JSON.stringify(payload);
+  });
+  draw();
+})();
+</script>
+  </div>
+</details>
+{% endif %}
+<details class="panel lean-space lean-history-details sgq3-section" id="doc-history"><summary>Histórico e ferramentas avançadas <small>Revisões, análises e cópias</small></summary>
+  <div class="lean-history-body">
+    <h3>Histórico de revisões</h3>
+    {% for r in revisions %}<div class="lean-task"><div><strong>Rev. {{r.revision}} · {{'Vigente' if r.status=='published' else ('Obsoleta' if r.status=='obsolete' else ('Em aprovação' if r.status=='pending' else 'Rascunho'))}}</strong><small>{{r.change_summary or 'Sem resumo'}} · Elaborado por {{r.created_by.name if r.created_by else '—'}}{% if r.approved_by %} · Aprovado por {{r.approved_by.name}}{% endif %}</small></div>{% if historical_links.get(r.id) and user.role in ['master','manager','auditor'] %}<a class="btn small secondary" href="/revisions/{{r.id}}/archive-file">Arquivo no Drive</a>{% elif r.file_path %}<a class="btn small secondary" href="/revisions/{{r.id}}/file">Arquivo local</a>{% endif %}</div>{% else %}<p class="muted">Nenhuma revisão cadastrada.</p>{% endfor %}
+    <h3>Análises periódicas</h3>
+    {% for rv in reviews %}<div class="lean-task"><div><strong>{{rv.reviewed_at.strftime('%d/%m/%Y')}} · {{'Mantido' if rv.outcome=='maintained' else ('Revisão necessária' if rv.outcome=='revision_required' else 'Cancelado')}}</strong><small>Responsável: {{rv.user.name}}{% if rv.notes %} · {{rv.notes}}{% endif %}{% if rv.next_review_date %} · Próxima análise registrada: {{rv.next_review_date.strftime('%d/%m/%Y')}}{% endif %}</small></div></div>{% else %}<p class="muted">{{'Existe conferência legada; consulte a auditoria e a última análise indicada na ficha.' if doc.external and doc.external.last_verified else 'Nenhuma análise registrada.'}}</p>{% endfor %}
+    {% if doc.external and user.role in ['master','manager','auditor'] %}<p class="lean-footnote"><a class="link" href="/audit?entity_type=document&amp;entity_id={{doc.id}}">Consultar auditoria (inclui conferências anteriores à unificação)</a></p>{% endif %}
+    {% if can_manage_documents %}
+    <p class="lean-footnote"><a class="btn small secondary" href="/module/documents/copies?view=emitir&amp;doc_id={{doc.id}}">Emitir cópia controlada deste documento →</a></p>
+    {% endif %}
+  </div>
+</details>
+{% if can_manage_documents and doc.status == 'active' %}
+<details class="panel lean-space sgqd-admin sgq3-section" id="document-admin">
+  <summary><span><strong>Administração do cadastro</strong><small>Descartar cadastros incorretos ou cancelar documentos — uso excepcional</small></span><span class="sgqd-summary-arrow" aria-hidden="true">⌄</span></summary>
+  <div class="sgqd-admin-body">
+  {% if not discard_blockers %}
+    <details class="section-details lean-inside-details" id="descartar-documento">{{asum("Excluir cadastro de teste","delete")}}
+      <p class="muted">Para documentos internos nunca publicados ou aprovados. Distribuições preparatórias e rascunhos não aprovados serão eliminados; o evento de descarte ficará registrado no histórico da auditoria.</p>
+      {% if doc.assignments %}<p class="muted"><strong>{{doc.assignments|length}} atribuição(ões) preparatória(s)</strong> também serão removidas; nenhum usuário recebeu uma revisão oficial deste cadastro.</p>{% endif %}
+      <form method="post" action="/documents/{{doc.id}}/discard" class="form-grid top-gap" onsubmit="return confirm('Descartar definitivamente o cadastro {{doc.code}}? Esta operação não pode ser desfeita.')"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+        <label>Digite o código <strong>{{doc.code}}</strong> para confirmar<input name="confirm_code" required autocomplete="off" placeholder="{{doc.code}}"></label>
+        <div class="actions"><button class="sgq-row-action sgq-action-delete">Descartar cadastro de teste</button></div>
+      </form>
+    </details>
+  {% else %}
+    <div class="security-note"><strong>Não é possível descartar este cadastro:</strong>
+      <ul>{% for reason in discard_blockers %}<li>{{reason}}</li>{% endfor %}</ul>
+      {% if current_rev and current_rev.status == 'published' %}Para retirar um documento vigente, utilize <strong>Cancelar documento</strong> abaixo.{% else %}Se houver vínculo de migração ou evidência registrada, preserve o histórico e consulte o responsável pela implantação.{% endif %}
+    </div>
+  {% endif %}
+  {% if (current_rev and current_rev.status == 'published') or doc.external %}
+  <details class="section-details lean-inside-details" id="cancelar-documento">
+    {{asum("Cancelar documento","cancel")}}
+    <p class="muted">Exclusivo da gestão. Após confirmar, não haverá revisão vigente para consulta. O arquivo publicado será arquivado, quando possível, sem apagar seu histórico.</p>
+    <p class="muted">A data efetiva é a data e hora da confirmação. Para cancelamento futuro, efetue esta ação na data desejada.</p>
+    <div class="security-note">
+      {% if open_copies_for_cancel %}<strong>{{open_copies_for_cancel|length}} cópia(s) física(s) em circulação:</strong> serão sinalizadas para recolhimento e permanecem registradas até a devolução.<br>{% endif %}
+      {% if related_hints %}
+        <strong>Possíveis referências nos cadastros (conferir):</strong>
+        {% for item in related_hints %}<a href="/documents/{{item.id}}">{{item.code}}</a>{% if not loop.last %}, {% endif %}{% endfor %}.<br>
+      {% endif %}
+      A identificação automática é parcial: confira também o conteúdo dos demais procedimentos, formulários e relatórios afetados.
+    </div>
+    <form method="post" action="/documents/{{doc.id}}/cancel" class="form-grid top-gap"
+          onsubmit="return confirm('Confirma o CANCELAMENTO definitivo de {{doc.code}}? O documento deixará de estar vigente e as cópias deverão ser recolhidas.');"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+      <label>Motivo do cancelamento (obrigatório, mínimo 12 caracteres)<textarea name="reason" required minlength="12" maxlength="2500" rows="3" placeholder="Ex.: Atividade retirada do escopo do laboratório; procedimento deixou de ser aplicável."></textarea></label>
+      <label>Confirme o código <strong>{{doc.code}}</strong><input name="confirm_code" required autocomplete="off" placeholder="{{doc.code}}"></label>
+      <label class="ux-check"><input type="checkbox" name="impact_checked" value="true" required> Analisei o impacto em documentos relacionados, registros e cópias físicas.</label>
+      <div class="actions"><button class="sgq-row-action sgq-action-cancel" type="submit">Confirmar cancelamento do documento</button></div>
+    </form>
+  </details>
+  {% endif %}
+  </div>
+</details>
+{% endif %}
+{% endif %}
+{% if not doc.external %}</div>{% endif %}
+</div>
+{% endblock %}
+
+{# SGQIA_PENDING_PREVIEW_09863 #}

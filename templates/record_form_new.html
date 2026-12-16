@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Gerar registro · {{doc.code}}{% endblock %}
+{% block content %}
+<div class="sgqfr">
+  <nav class="sgqfr-breadcrumb"><a href="/documents/{{doc.id}}/records">← Registros do {{doc.code}}</a><span>/</span><strong>Novo registro</strong></nav>
+  <header class="sgqfr-heading">
+    <div><span class="sgqfr-kicker">Registro vinculado a formulário</span><h1>Gerar registro</h1></div>
+  </header>
+  <div class="sgqfr-summary" role="note">
+    <div><small>Formulário</small><strong>{{doc.code}}</strong><span>{{doc.title}}</span></div>
+    <div><small>Revisão de origem</small><strong>{{revision.revision}}</strong></div>
+    <div><small>Código do registro</small><strong>Automática</strong></div>
+  </div>
+  <form method="post" action="/records/from-form/{{doc.id}}" enctype="multipart/form-data" class="sgqfr-form" id="sgqfr-create">
+    <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+    <section class="sgqfr-card">
+      <div class="sgqfr-card-head"><span class="sgqfr-step">1</span><div><h2>Pessoa e identificação</h2></div></div>
+      <div class="sgqfr-grid">
+        <label><span class="sgqfr-label-title">Tipo de pessoa <span class="sgqfr-required" aria-hidden="true">*</span></span>
+          <select name="person_type" id="sgqfr-person-type" required><option value="interno">Colaborador interno</option><option value="externo">Pessoa externa / prestador</option></select>
+        </label>
+        <label id="sgqfr-internal-wrap"><span class="sgqfr-label-title">Colaborador interno <span class="sgqfr-required" aria-hidden="true">*</span></span>
+          <select name="person_id" id="sgqfr-internal" required>
+            <option value="">Selecione um colaborador</option>
+            <optgroup label="Pessoal e Competências">
+             {% for p in people if p.relation=='employee' %}<option value="person:{{p.id}}">{{p.name}}{% if p.function %} · {{p.function}}{% endif %}</option>{% endfor %}
+            </optgroup>
+            {% if standalone_accounts %}<optgroup label="Contas ativas sem ficha de pessoal">
+             {% for u in standalone_accounts %}<option value="user:{{u.id}}">{{u.name}} · Conta SGQIA</option>{% endfor %}
+            </optgroup>{% endif %}
+          </select>
+        </label>
+        <label id="sgqfr-external-wrap" hidden><span class="sgqfr-label-title">Pessoa externa cadastrada (opcional)</span>
+          <select id="sgqfr-external" disabled><option value="">Informar nome abaixo</option>
+            {% for p in people if p.relation!='employee' %}<option value="person:{{p.id}}">{{p.name}}</option>{% endfor %}
+          </select>
+        </label>
+        <label id="sgqfr-external-name-wrap" hidden><span class="sgqfr-label-title">Nome da pessoa externa</span>
+          <input name="external_name" maxlength="200" id="sgqfr-external-name" placeholder="Nome completo ou razão social" disabled>
+        </label>
+        <label><span class="sgqfr-label-title">Data da assinatura <span class="sgqfr-required" aria-hidden="true">*</span></span><input type="date" name="event_date" value="{{today.isoformat()}}" max="{{today.isoformat()}}" required></label>
+        <label><span class="sgqfr-label-title">Título (opcional)</span><input name="title" maxlength="300" placeholder="Padrão: {{doc.code}} — Nome da pessoa"></label>
+      </div>
+    </section>
+    <section class="sgqfr-card">
+      <div class="sgqfr-card-head"><span class="sgqfr-step">2</span><div><h2>Documento preenchido</h2></div></div>
+      <div class="sgqfr-grid">
+        <label class="sgqfr-full"><span class="sgqfr-label-title">Arquivo do registro <span class="sgqfr-required" aria-hidden="true">*</span></span><input type="file" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.xlsx,.docx" required><small>Até 15 MB · PDF recomendado.</small></label>
+      </div>
+      <a class="btn secondary small" href="/documents/{{doc.id}}/official-file" target="_blank" rel="noopener">Consultar modelo vigente</a>
+    </section>
+    <section class="sgqfr-card">
+      <div class="sgqfr-card-head"><span class="sgqfr-step">3</span><div><h2>Acesso e guarda</h2></div></div>
+      <div class="sgqfr-grid">
+        <label><span class="sgqfr-label-title">Visibilidade <span class="sgqfr-required" aria-hidden="true">*</span></span><select name="visibility" id="sgqfr-visibility" required>
+          <option value="restricted">Somente gestão autorizada</option>
+          <option value="person">Gestão e conta da pessoa vinculada (se existir)</option>
+          <option value="custom">Gestão e usuários/grupos escolhidos</option>
+        </select></label>
+        <label><span class="sgqfr-label-title">Guardar até {% if policy %}<small>(mínimo {{policy.months}} meses)</small>{% endif %}</span><input name="retention_until" type="date"><small>Em branco: política do laboratório.</small></label>
+        <div class="sgqfr-full sgqfr-grants" id="sgqfr-custom" hidden>
+          <p>Selecione quem poderá consultar o registro.</p>
+          <div class="sgqfr-grid">
+            <label><span class="sgqfr-label-title">Usuários específicos <small>(Ctrl para vários)</small></span><select name="user_ids" multiple size="5" disabled>{% for u in recipients %}<option value="{{u.id}}">{{u.name}} — {{u.email}}</option>{% endfor %}</select></label>
+            <label><span class="sgqfr-label-title">Grupos <small>(Ctrl para vários)</small></span><select name="group_ids" multiple size="5" disabled>{% for g in groups %}<option value="{{g.id}}">{{g.name}}</option>{% endfor %}</select></label>
+          </div>
+        </div>
+        <label class="sgqfr-full"><span class="sgqfr-label-title">Observações (opcional)</span><textarea name="notes" rows="3" maxlength="3000" placeholder="Observações da assinatura ou do documento"></textarea></label>
+      </div>
+      <p class="sgqfr-note"><strong>Acesso:</strong> vincular uma pessoa não libera o registro automaticamente.</p>
+    </section>
+    <div class="sgqfr-form-actions"><a class="btn secondary" href="/documents/{{doc.id}}/records">Cancelar</a><button class="btn primary" type="submit">Salvar e gerar código</button></div>
+  </form>
+</div>
+<script>
+(function(){
+  'use strict';
+  const kind=document.getElementById('sgqfr-person-type'), inside=document.getElementById('sgqfr-internal'), outside=document.getElementById('sgqfr-external'), name=document.getElementById('sgqfr-external-name');
+  const vis=document.getElementById('sgqfr-visibility'), grants=document.getElementById('sgqfr-custom');
+  function sync(){
+    const internal=kind.value==='interno';
+    document.getElementById('sgqfr-internal-wrap').hidden=!internal;
+    document.getElementById('sgqfr-external-wrap').hidden=internal;
+    document.getElementById('sgqfr-external-name-wrap').hidden=internal;
+    inside.disabled=!internal;inside.required=internal;
+    outside.disabled=internal;
+    if(internal){outside.removeAttribute('name');inside.name='person_id';name.disabled=true;}
+    else{inside.removeAttribute('name');outside.name='person_id';name.disabled=false;}
+    name.required=!internal && !outside.value;
+    grants.hidden=vis.value!=='custom';
+    grants.querySelectorAll('select').forEach(function(s){s.disabled=vis.value!=='custom'});
+  }
+  [kind,vis,outside].forEach(function(el){el.addEventListener('change',sync)});
+  sync();
+})();
+</script>
+{% endblock %}
+
+{# SGQIA_REGFORM_UI01_20261031 #}

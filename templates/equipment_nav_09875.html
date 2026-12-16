@@ -1,0 +1,11 @@
+{% set qpage = request.query_params.get('sgqpage','') %}
+{% set qs = request.query_params.get('status','all') %}{% set qdue = request.query_params.get('due','all') %}
+{% set sel = 'inventory' %}{% if request.url.path == '/equipment' %}{% if qpage == 'overview' %}{% set sel='overview' %}{% elif qpage == 'new' and can_manage %}{% set sel='new' %}{% elif qpage == 'legacy' and can_manage and legacy_count %}{% set sel='legacy' %}{% elif qpage=='agenda' %}{% set sel='agenda' %}{% endif %}{% endif %}
+{% macro tile(key,label,href,icon) %}<a class="sgq69-tile{% if key == sel %} is-selected{% endif %}" href="{{href}}" {% if key == sel %}aria-current="page"{% endif %} data-sgq-no-back><svg viewBox="0 0 24 24" aria-hidden="true">{{icon|safe}}</svg><span>{{label}}</span></a>{% endmacro %}
+<header class="sgq69-module-header"><h1>Equipamentos e calibrações</h1><p>Consulte o inventário, acompanhe os controles e verifique a situação para uso.</p></header>
+<nav class="sgq69-tiles sgq75-tiles" aria-label="Áreas de Equipamentos">
+{{tile('inventory','Inventário','/equipment','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/>')}}
+{{tile('overview','Visão geral','/equipment?sgqpage=overview','<path d="M3 21h18M5 17V9h4v8M11 17V4h4v13M17 17v-5h3v5"/>')}}
+{{tile('agenda','Agenda de controles','/equipment?sgqpage=agenda','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}}
+{% if can_manage %}{{tile('new','Cadastrar equipamento','/equipment?sgqpage=new','<circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/>')}}{% endif %}
+</nav>

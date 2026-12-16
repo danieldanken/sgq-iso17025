@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% block title %}Prévia da importação{% endblock %}
+{% block content %}
+<div class="sgq3-import-page">
+<div class="page-head"><div><a class="back-link" href="/module/documents/import">← Voltar à importação</a><h1>{{batch.source_name}}</h1><p>Confirme os documentos antes da importação.</p></div>
+<div class="page-actions">{% if batch.status=='preview' %}<form method="post" action="/module/documents/import/{{batch.id}}/cancel"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="sgq-row-action sgq-action-cancel">Cancelar lote</button></form>{% endif %}</div></div>
+
+<div class="kpi-grid five import-kpis sgq3-import-stats">
+  <div class="kpi"><div class="kpi-label"><span>Total lido</span><span class="kpi-dot"></span></div><strong>{{summary.total}}</strong></div>
+  <div class="kpi"><div class="kpi-label"><span>Internos</span><span class="kpi-dot"></span></div><strong>{{summary.internal}}</strong></div>
+  <div class="kpi"><div class="kpi-label"><span>Externos</span><span class="kpi-dot"></span></div><strong>{{summary.external}}</strong></div>
+  <div class="kpi warning"><div class="kpi-label"><span>Duplicados</span><span class="kpi-dot"></span></div><strong>{{summary.duplicates}}</strong></div>
+  <div class="kpi info"><div class="kpi-label"><span>Com observações</span><span class="kpi-dot"></span></div><strong>{{summary.issues}}</strong></div>
+</div>
+
+{% if batch.warnings %}<div class="security-note top-gap"><strong>Aviso de leitura:</strong> {{batch.warnings}}</div>{% endif %}
+{% if request.query_params.get('applied') %}<div class="success-note top-gap"><strong>Importação aplicada.</strong> Os itens selecionados foram criados. Agora você pode seguir para o Assistente de Migração e vincular os arquivos oficiais do Drive.</div>{% endif %}
+{% if batch.status in ['partial','applied'] %}<div class="actions top-gap"><a class="btn primary" href="/module/documents/migration?batch_id={{batch.id}}">Ir para Migração Drive →</a><a class="btn secondary" href="/module/documents/migration?batch_id={{batch.id}}&pilot=1">Testar primeiro com 4 documentos</a></div>{% endif %}
+
+<form method="post" action="/module/documents/import/{{batch.id}}/apply"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+<section class="panel top-gap sgq3-import-list"><div class="panel-head"><div><h2>Itens encontrados</h2><p>Itens duplicados são bloqueados. Os demais vêm selecionados por padrão enquanto o lote estiver em prévia.</p></div>{% if batch.status in ['preview','partial'] %}<button class="btn primary">Importar selecionados</button>{% endif %}</div>
+<div class="table-wrap import-table-wrap"><table class="import-table"><thead><tr><th class="check-col">Importar</th><th>Código</th><th>Título</th><th>Tipo</th><th>Rev./edição</th><th>Situação</th><th>Acesso sugerido</th><th>Observações de migração</th></tr></thead><tbody>
+{% for i in items %}
+<tr class="{% if i.import_action=='skip_duplicate' %}row-muted{% endif %}">
+<td class="check-col">{% if batch.status in ['preview','partial'] and i.import_action=='create' %}<input type="checkbox" name="item_ids" value="{{i.id}}" checked aria-label="Importar {{i.code}}">{% elif i.import_action=='applied' %}<span class="status-badge published">feito</span>{% else %}<span class="status-badge obsolete">não</span>{% endif %}</td>
+<td><strong>{{i.code}}</strong><small class="cell-sub">{{i.source_sheet}} · linha {{i.source_row}}</small></td>
+<td>{{i.title}}</td><td>{{i.doc_type}}</td>
+<td>{{i.revision or i.edition or '—'}}</td>
+<td><span class="status-badge {{'published' if i.status=='active' else 'obsolete'}}">{{'Vigente' if i.status=='active' else 'Inativo/obsoleto'}}</span>{% if i.import_action=='skip_duplicate' %}<small class="cell-sub">Já existe no sistema</small>{% endif %}</td>
+<td><span class="legacy-groups">{{ (i.suggested_groups or '[]')|replace('[','')|replace(']','')|replace('"','') or '—' }}</span></td>
+<td>{% if i.issues %}<div class="issue-text">{{i.issues}}</div>{% else %}<span class="muted">Sem alerta</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% if batch.status in ['preview','partial'] %}<div class="panel-actions" style="display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><label class="check"><input type="checkbox" name="require_ack_selected" value="true"> Exigir ciência dos usuários aplicáveis nos documentos importados selecionados</label><span class="hint" style="display:block;margin-top:5px">Opcional. As pendências só são criadas para usuários alcançados pelas regras de distribuição; treinamento e cópias físicas continuam dependendo de confirmação específica.</span></div><button class="btn primary">Importar selecionados</button></div>{% endif %}
+</section></form>
+</div>
+{% endblock %}

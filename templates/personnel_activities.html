@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Atividades e requisitos{% endblock %}
+{% macro requirement_inputs(values, is_new=false) %}
+<div class="sgq911-requirements sgqa-wide"><input type="hidden" name="req_structured" value="1"><h3>Requisitos específicos da atividade</h3><p>Os requisitos gerais pertencem às funções vinculadas. Não os repita aqui.</p>
+<label>Como avaliar a competência? <textarea name="req_evaluation" rows="3" maxlength="4000" {% if is_new %}required{% endif %}>{{values.get('evaluation','')}}</textarea></label>
+<details class="sgq36-extra" {% if values.get('other') or values.get('monitoring') %}open{% endif %}><summary>Requisitos adicionais e monitoramento (se necessário)</summary><label>Requisitos adicionais<textarea name="req_other" rows="3" maxlength="4000">{{values.get('other','')}}</textarea></label><label>Monitoramento específico<textarea name="req_monitoring" rows="2" maxlength="4000" placeholder="Em branco: usar regra geral do laboratório">{{values.get('monitoring','')}}</textarea></label><small>Regra geral: {{policy.rule if policy else 'Ainda não definida em Funções e responsabilidades'}}</small></details>
+<details class="sgq36-general"><summary>Requisitos detalhados anteriores / exceções</summary><p>Use apenas quando forem específicos desta atividade. Informações existentes são preservadas.</p><div class="sgq911-fields">{% for key,label in requirement_fields if key not in ('evaluation','monitoring','other') %}<label>{{label}}<textarea name="req_{{key}}" rows="2" maxlength="4000">{{values.get(key,'')}}</textarea></label>{% endfor %}</div></details></div>{% endmacro %}
+{% macro link_inputs(aid=none) %}<div class="sgqa-wide"><strong>Funções aplicáveis</strong><div class="sgq36-choices">{% for f in role_options %}<label class="sgq36-choice"><input type="checkbox" name="function_ids" value="{{f.id}}" {% if f.id in role_links.get(aid,[]) %}checked{% endif %}>{{f.name}}</label>{% else %}<small>Vincule funções depois, em <a href="/personnel-functions">Funções e responsabilidades</a>.</small>{% endfor %}</div><small>Atividades de funções vinculadas entram no planejamento dos colaboradores, sem conceder autorização.</small></div><details class="sgqa-wide sgq36-docs"><summary>Documentos aplicáveis (opcional)</summary><div class="sgq36-choices">{% for d in doc_options %}<label class="sgq36-choice"><input type="checkbox" name="document_ids" value="{{d.id}}" {% if d.id in doc_links.get(aid,[]) %}checked{% endif %}>{{d.code}} — {{d.title}}</label>{% else %}<small>Nenhum documento disponível para seu acesso.</small>{% endfor %}</div></details>{% endmacro %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+{% set mode = request.query_params.get('action', 'consultar') %}
+<div class="sgqa sgq6-page sgq6-activities" id="sgqa-top">
+  <div class="sgqa-heading">
+    <div>
+      
+      <h1>Atividades e requisitos</h1>
+      <p>Atividades, requisitos e histórico.</p>
+    </div>
+  </div>
+
+  <div class="sgqa-overview" aria-label="Resumo das atividades">
+    <div class="sgqa-stat"><strong>{{ activities|length }}</strong><span>{{ 'Atividades arquivadas' if show_archived else 'Atividades nesta lista' }}</span></div>
+    <div class="sgqa-stat"><strong>{{ revision_counts|length }}</strong><span>Com histórico</span></div>
+
+  </div>
+
+  
+  <nav class="sgqa-actions" aria-label="Ações de atividades e requisitos">
+    <a class="sgqa-action {% if mode not in ('cadastrar','historico') %}is-selected{% endif %}" href="/personnel-activities">
+      <span class="sgqa-action-icon" aria-hidden="true">▤</span><strong>Consultar atividades</strong>
+      <span class="sgqa-action-link">Abrir atividades →</span>
+    </a>
+    {% if can_manage %}<a class="sgqa-action {% if mode == 'cadastrar' %}is-selected{% endif %}" href="/personnel-activities?action=cadastrar">
+      <span class="sgqa-action-icon" aria-hidden="true">＋</span><strong>Cadastrar atividade</strong>
+      <span class="sgqa-action-link">Iniciar cadastro →</span>
+    </a>{% endif %}
+    <a class="sgqa-action {% if mode == 'historico' %}is-selected{% endif %}" href="/personnel-activities?action=historico">
+      <span class="sgqa-action-icon" aria-hidden="true">↻</span><strong>Ver alterações</strong>
+      <span class="sgqa-action-link">Consultar histórico →</span>
+    </a>
+
+  </nav>
+  {% if mode == "historico" %}<p class="sgq913-note">Alterações técnicas podem exigir reavaliação das competências afetadas antes de nova autorização.</p>{% endif %}
+
+  {% if mode == 'cadastrar' and can_manage and not show_archived %}
+  <section class="sgqa-body" aria-label="Cadastrar uma atividade">
+    <div class="sgqa-section-head"><div><h2>Nova atividade</h2><p>Informe a atividade, as funções aplicáveis e como avaliar a competência. Os detalhes são opcionais.</p></div><a class="btn secondary small" href="/personnel-activities">Cancelar</a></div>
+    {% include "ai_personnel_guided_09928.html" %}
+    <form method="post" action="/personnel-activities" class="sgqa-form" id="personnel-activity-create">
+      <input type="hidden" name="ai_usage_id" value="0">
+      <div id="personnel-batch-progress" class="ai-guided-info" hidden>
+        <strong id="personnel-batch-count"></strong><p id="personnel-batch-source"></p>
+        <label class="ai-check"><input type="checkbox" name="ai_share_confirm" value="true" id="personnel-batch-confirm" disabled> Revisei esta atividade e confirmo que os requisitos podem ser registrados e compartilhados com os usuários autorizados do módulo Pessoal.</label>
+        <div class="sgq-row-actions"><button type="button" class="btn secondary small" id="personnel-batch-skip">Pular atividade</button><button type="button" class="btn secondary small" id="personnel-batch-stop">Encerrar sequência</button></div>
+      </div><p id="personnel-batch-status" role="status" aria-live="polite"></p>
+      <p id="personnel-ai-applied" class="ai-guided-info" hidden>Proposta aplicada. Revise todos os requisitos e informe o código da atividade. <button type="button" class="btn secondary small" id="personnel-ai-clear">Remover vínculo com proposta</button></p>
+      <input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+      <div class="sgqa-form-grid">
+        <label>Código da atividade<input name="code" maxlength="60" placeholder="Ex.: PQ-06-A01 (automático pelo documento)"></label>
+        <label>Nome da atividade<input name="title" maxlength="220" placeholder="Ex.: Amostragem isocinética" required></label>
+        {{link_inputs()}}{{requirement_inputs({},true)}}
+      </div>
+      <div class="sgqa-info">O cadastro define requisitos da atividade. Ele <strong>não avalia nem autoriza</strong> automaticamente qualquer profissional.</div>
+      <button class="btn primary" type="submit">Cadastrar atividade →</button>
+    </form>
+  </section>
+
+  {% elif mode == 'historico' %}
+  <section class="sgqa-body" aria-label="Histórico de requisitos">
+    <div class="sgqa-section-head"><div><h2>Histórico de alterações</h2><p>Consulte as mudanças de requisitos e os respectivos motivos. Alterações técnicas podem exigir novas avaliações individuais.</p></div><a class="btn secondary small" href="/personnel-activities">Ver atividades</a></div>
+    {% set ns = namespace(has_revisions=false) %}
+    {% for a in activities %}
+      {% if revisions_by_activity.get(a.id,[]) %}
+      {% set ns.has_revisions=true %}
+      <article class="sgqa-activity" id="sgqa-history-{{a.id}}">
+        <div class="sgqa-activity-head"><div><span class="sgqa-code">{{ excluded_activities[a.id].original_code if a.id in excluded_activities else a.code }}</span><h3>{{ a.title }}</h3></div><span class="sgqa-label">{{ revision_counts.get(a.id,0) }} alteração(ões)</span></div>
+        <div class="sgqa-revisions">
+          {% for rev in revisions_by_activity.get(a.id,[]) %}
+          <details class="sgqa-revision" {% if loop.first %}open{% endif %}>
+            <summary><span><strong>{{ rev.changed_at.strftime('%d/%m/%Y %H:%M') }}</strong> — {{ 'Mudança técnica' if rev.technical_change else 'Correção editorial / administrativa' }}</span><span class="sgqa-revision-state {% if rev.technical_change %}sgqa-technical{% endif %}">{{ 'Reavaliar competência afetada' if rev.technical_change else 'Sem reavaliação automática' }}</span></summary>
+            <div class="sgqa-revision-body"><p><strong>Motivo:</strong> {{ rev.reason }}</p><div class="sgqa-before-after"><div><strong>Requisitos anteriores</strong><p>{{ rev.old_requirements }}</p></div><div><strong>Requisitos registrados na alteração</strong><p>{{ rev.new_requirements }}</p></div></div></div>
+          </details>
+          {% endfor %}
+        </div>
+      </article>
+      {% endif %}
+    {% endfor %}
+    {% if not ns.has_revisions %}<div class="sgqa-empty">Nenhuma alteração registrada nas atividades desta lista.{% if not show_archived %} Você também pode <a href="/personnel-activities?view=archived&amp;action=historico">consultar atividades arquivadas</a>.{% endif %}</div>{% endif %}
+    <div class="sgqa-bottom-actions"><a class="btn secondary" href="/personnel">Ir para a equipe e verificar avaliações →</a><a class="btn secondary" href="{{'/personnel-activities?action=historico' if show_archived else '/personnel-activities?view=archived&amp;action=historico'}}">{{'Ver alterações das atividades em uso' if show_archived else 'Ver alterações de arquivadas'}}</a></div>
+  </section>
+
+  {% else %}
+  <section class="sgqa-body" aria-label="Atividades cadastradas">
+    <div class="sgqa-section-head"><div><h2>{{ 'Atividades arquivadas' if show_archived else 'Atividades em uso' }}</h2><p>{{ 'Consulta histórica. Atividades arquivadas não são disponibilizadas para novos vínculos.' if show_archived else 'Abra somente a atividade que deseja consultar ou modificar.' }}</p></div>
+      {% if can_manage %}<a class="btn secondary small" href="{{'/personnel-activities' if show_archived else '/personnel-activities?view=archived'}}">{{'Ver atividades em uso' if show_archived else 'Ver arquivadas'}}</a>{% endif %}
+    </div>
+    <div class="sgqa-activity-list">
+      {% for a in activities %}
+      <article class="sgqa-activity" id="sgqa-activity-{{a.id}}">
+        <div class="sgqa-activity-head"><div><span class="sgqa-code">{{excluded_activities[a.id].original_code if a.id in excluded_activities else a.code}}</span><h3>{{a.title}}</h3></div><span class="sgqa-label">{{'Excluída' if a.id in excluded_activities else 'Arquivada' if not a.active else 'Em uso'}}</span></div>
+        
+        <div class="sgqa-activity-actions">
+          <details class="sgqa-detail"><summary class="sgqa-button">Consultar requisitos <span aria-hidden="true">⌄</span></summary><div class="sgqa-detail-body"><dl class="sgq911-requirement-read">{% for key,label in requirement_fields if requirements_by_activity[a.id].get(key) %}<dt>{{label}}</dt><dd>{{requirements_by_activity[a.id].get(key)}}</dd>{% endfor %}</dl><p><strong>Funções:</strong> {% for f in role_options if f.id in role_links.get(a.id,[]) %}{{f.name}}{% if not loop.last %}; {% endif %}{% else %}Não vinculadas{% endfor %}</p>{% for f in role_options if f.id in role_links.get(a.id,[]) and role_specs.get(f.id) %}<details><summary>Requisitos gerais — {{f.name}}</summary><p style="white-space:pre-wrap">{{role_specs[f.id].requirements}}</p></details>{% endfor %}<p><strong>Documentos:</strong> {% for d in doc_options if d.id in doc_links.get(a.id,[]) %}{{d.code}} — {{d.title}}{% if not loop.last %}; {% endif %}{% else %}Nenhum disponível{% endfor %}</p></div></details>
+          {% if revision_counts.get(a.id) %}<details class="sgqa-detail"><summary class="sgqa-button">Histórico ({{revision_counts[a.id]}}) <span aria-hidden="true">⌄</span></summary>
+            <div class="sgqa-detail-body">{% for rev in revisions_by_activity.get(a.id,[]) %}<div class="sgqa-history-entry"><strong>{{rev.changed_at.strftime('%d/%m/%Y %H:%M')}}</strong><span class="sgqa-revision-state {% if rev.technical_change %}sgqa-technical{% endif %}">{{'Mudança técnica: revisar competência' if rev.technical_change else 'Correção editorial / administrativa'}}</span><p>{{rev.reason}}</p><details><summary>Comparar requisitos anteriores e novos</summary><div class="sgqa-before-after"><div><strong>Antes</strong><p>{{rev.old_requirements}}</p></div><div><strong>Depois</strong><p>{{rev.new_requirements}}</p></div></div></details></div>{% endfor %}</div>
+          </details>{% endif %}
+          {% if can_manage and a.active %}<details class="sgqa-detail sgqa-detail-edit">{{asum("Editar","edit")}}<div class="sgqa-detail-body"><form method="post" action="/personnel-activities/{{a.id}}/edit" class="sgqa-form sgqa-edit-form">
+            <input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><div class="sgqa-form-grid"><label>Nome da atividade<input name="title" value="{{a.title}}" maxlength="220" required></label><label>Impacto da alteração nos requisitos<select name="impact" required><option value="technical">Técnica: exige reavaliação</option><option value="editorial">Editorial: critérios técnicos iguais</option></select></label><input type="hidden" name="links_present" value="true">{{link_inputs(a.id)}}{{requirement_inputs(requirements_by_activity[a.id])}}<label class="sgqa-wide">Motivo da alteração (obrigatório se os requisitos mudarem)<input name="reason" maxlength="1000" placeholder="Explique a mudança; mínimo de 8 caracteres para requisitos alterados"></label></div>
+            <div class="sgqa-info"><strong>Mudança técnica:</strong> as competências afetadas precisam de nova avaliação; uma autorização anterior não deve ser considerada vigente sem revisão. <strong>Correção editorial:</strong> use somente quando os critérios de competência permanecerem iguais.</div>
+            <button class="btn primary" type="submit">Salvar alterações →</button></form></div></details>{% endif %}
+          {% if can_manage %}
+            {% if a.active %}<details class="sgqa-detail sgq-action-disclosure">{{asum("Arquivar","archive")}}<div class="sgqa-detail-body"><form method="post" action="/personnel-activities/{{a.id}}/archive" class="sgqa-disposition" onsubmit="return confirm('Arquivar a atividade e retirar as autorizações técnicas vigentes?')"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Motivo do arquivamento<input name="reason" minlength="8" maxlength="1000" required></label><button class="sgq-row-action sgq-action-archive" type="submit">Arquivar atividade</button></form></div></details>{% endif %}
+            {% if user.role=='master' and a.id not in excluded_activities %}<details class="sgqa-detail sgq-action-disclosure">{{asum("Excluir","delete")}}<div class="sgqa-detail-body"><form method="post" action="/personnel-activities/{{a.id}}/delete" class="sgqa-disposition"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><label>Justificativa<input name="reason" minlength="8" maxlength="1000" required></label><label>Confirme TESTE<input name="confirm" pattern="TESTE" required></label><small>Somente lançamentos sem registros técnicos. Libera o código e mantém o histórico.</small><button class="sgq-row-action sgq-action-delete" type="submit">Excluir e liberar código</button></form></div></details>{% elif a.id in excluded_activities %}<small>Excluída em {{excluded_activities[a.id].occurred_at.strftime('%d/%m/%Y')}} · {{excluded_activities[a.id].reason}}</small>{% endif %}{% endif %}
+        </div>
+      </article>
+      {% else %}<div class="sgqa-empty">Nenhuma atividade {{'arquivada' if show_archived else 'em uso'}}. {% if can_manage and not show_archived %}<a href="/personnel-activities?action=cadastrar">Cadastrar primeira atividade →</a>{% endif %}</div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <div class="sgqa-footer"><span>Treinamentos, avaliações e autorizações continuam na ficha de cada colaborador.</span></div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% block title %}Meus documentos{% endblock %}
+{% block content %}
+<div class="lean-header sgq8-header"><div><h1>{% if filter == 'ack' %}Ciências atribuídas{% elif filter == 'training' %}Treinamentos a acompanhar{% elif filter == 'pending' %}Minhas pendências documentais{% else %}Meus documentos{% endif %}</h1><p>{% if filter == 'ack' %}Consulte e confirme sua ciência.{% elif filter == 'training' %}Acompanhe seus treinamentos.{% else %}Documentos disponíveis para você.{% endif %}</p></div></div>
+{% if request.query_params.get('ack') == 'ok' %}<div class="success-note" role="status"><strong>Ciência registrada com sucesso.</strong> Os demais itens pendentes continuam abaixo.</div>{% endif %}
+<div class="sgq37-summary sgq8-metrics" aria-label="Resumo de pendências documentais">
+  <a href="/my-documents?filter=ack" {% if filter == 'ack' %}aria-current="page"{% endif %}><strong>{{pending_ack_count}}</strong><span>Ciência(s) pendente(s)</span></a>
+  <a href="/my-documents?filter=training" {% if filter == 'training' %}aria-current="page"{% endif %}><strong>{{pending_training_count}}</strong><span>Treinamento(s) a acompanhar</span></a>
+</div>
+{% if ack_waiting_file_count and filter in ('pending','ack','') %}<div class="sgq37-alert" role="status"><strong>{{ack_waiting_file_count}} ciência(s) aguardando arquivo oficial acessível.</strong> Você poderá confirmar após a disponibilização de uma versão acessível do documento vigente pela gestão.</div>{% endif %}
+<section class="panel lean-filter-panel sgq8-filter-panel">
+  <form method="get" action="/my-documents" class="lean-filter-form"><label class="lean-search-label">Procurar por código ou título<input type="search" name="q" value="{{q}}" placeholder="Ex.: PQ01, ISO 17025, amostragem"></label><label class="lean-select-label">Mostrar<select name="filter"><option value="" {% if filter == '' %}selected{% endif %}>Todos os meus documentos</option><option value="pending" {% if filter == 'pending' %}selected{% endif %}>Todas as pendências</option><option value="ack" {% if filter == 'ack' %}selected{% endif %}>Ciências atribuídas</option><option value="training" {% if filter == 'training' %}selected{% endif %}>Treinamentos a acompanhar</option></select></label><button class="btn primary">Buscar</button></form>
+</section>
+<section class="panel lean-space sgq8-list-panel"><div class="panel-head"><div><h2>{% if filter == 'ack' %}Ciências pendentes{% elif filter == 'training' %}Treinamentos pendentes{% elif filter == 'pending' %}Acompanhamentos pendentes{% else %}Documentos disponíveis{% endif %}</h2></div><span class="count-chip">{{rows|length}} item(ns)</span></div>
+{% set ns = namespace(eligible=0) %}{% for d,r,a,t,file_available,action in rows %}{% if r and r.status=='published' and r.requires_ack and a and a.status=='pending' and file_available %}{% set ns.eligible=ns.eligible+1 %}{% endif %}{% endfor %}
+{% if ns.eligible and not is_impersonating %}
+<form method="post" action="/ack/batch" id="ack-batch" class="sgq-ack-batch" aria-label="Confirmar ciências selecionadas">
+  <input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+  <div class="sgq-ack-batch-head"><label class="sgq-ack-check"><input type="checkbox" id="ack-all"> Selecionar documentos desta lista</label><strong id="ack-count" aria-live="polite">0 selecionados</strong></div>
+  <div class="sgq-ack-batch-head"><label class="sgq-ack-check"><input type="checkbox" name="confirmed" value="true" required id="ack-confirm"> Confirmo que tomei ciência das revisões selecionadas.</label><button type="submit" class="btn primary" id="ack-submit">Confirmar ciência</button></div>
+</form>
+{% endif %}
+<div class="lean-doc-list">
+{% for d,r,a,t,file_available,action in rows %}
+  <article class="lean-doc-item sgq8-doc-item" id="document-{{d.id}}">
+    <div class="lean-doc-heading"><strong>{{d.code}} — {{d.title}}</strong><small>{{d.doc_type}}{% if r %} · Rev. {{r.revision}}{% endif %}</small></div>
+    <div class="lean-doc-status">
+      {% if r and r.status == 'published' and r.requires_ack and a and a.status=='done' %}<span class="badge success">Ciência registrada</span>{% elif r and r.status == 'published' and r.requires_ack and a and a.status=='pending' %}<span class="badge danger">Ciência pendente</span>{% endif %}
+      {% if r and r.status == 'published' and r.requires_training and t and t.status=='done' %}<span class="badge success">Treinamento concluído</span>{% elif r and r.status == 'published' and r.requires_training and t and t.status=='pending' %}<span class="badge warning">Treinamento pendente · gestão</span>{% endif %}
+      {% if not (r and r.status == 'published' and r.requires_ack and a and a.status in ['pending','done']) and not (r and r.status == 'published' and r.requires_training and t and t.status in ['pending','done']) %}<span class="badge published">Vigente · sem ação atribuída</span>{% endif %}
+    </div>
+    <div class="lean-doc-actions">
+      {% if file_available %}<a class="btn small primary" target="_blank" rel="noopener" href="/documents/{{d.id}}/official-file">{{'Baixar modelo vigente' if action == 'model' else 'Consultar documento vigente'}}</a>{% else %}<span class="muted">Arquivo oficial ainda não disponível</span>{% endif %}
+      {% if r and r.status == 'published' and r.requires_ack and a and a.status == 'pending' and file_available and not is_impersonating %}
+        <label class="sgq-ack-check"><input type="checkbox" name="ack_ids" value="{{a.id}}" form="ack-batch" aria-label="Selecionar {{d.code}} revisão {{r.revision}}"> Selecionar ciência</label>
+      {% elif r and r.status == 'published' and r.requires_ack and a and a.status == 'pending' and not file_available %}<span class="muted">Ciência liberada após disponibilizar o arquivo oficial</span>{% endif %}
+      <a class="lean-quiet-link" href="/documents/{{d.id}}">Detalhes</a>
+    </div>
+  </article>
+{% else %}<div class="sgq36-doc-empty" role="status"><strong>{% if filter == 'ack' %}Nenhuma ciência pendente nesta consulta.{% elif filter == 'training' %}Nenhum treinamento pendente nesta consulta.{% elif filter == 'pending' %}Nenhuma pendência documental encontrada.{% else %}Nenhum documento disponível nesta consulta.{% endif %}</strong><p>{% if q %}Experimente pesquisar por outro código ou título, ou remova o filtro de busca.{% elif filter == 'training' %}Os registros de conclusão serão atualizados pelo responsável do laboratório.{% elif filter in ('ack','pending') %}Você não possui ações pendentes nos filtros selecionados.{% else %}Se esperava encontrar um documento da sua função, peça ao responsável pelo SGQ que confira a distribuição e o acesso.{% endif %}</p>{% if q or filter %}<a href="/my-documents">Ver todos os meus documentos →</a>{% endif %}</div>{% endfor %}
+</div></section>
+<style>
+.sgq-ack-batch{display:grid;gap:10px;padding:13px;margin:0 0 14px;border:1px solid #dbe4df;border-radius:8px;background:#f4f8f6}.sgq-ack-batch-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.sgq-ack-check{display:inline-flex!important;align-items:center;gap:8px;font-size:13px;font-weight:600}.sgq-ack-check input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;flex:none;margin:0;accent-color:var(--client-primary,#17664f)}.sgq-ack-batch button:disabled{opacity:.55;cursor:not-allowed}
+</style>
+<script>
+(()=>{const f=document.getElementById('ack-batch');if(!f)return;const items=Array.from(document.querySelectorAll('input[name=ack_ids][form=ack-batch]'));const all=document.getElementById('ack-all'),count=document.getElementById('ack-count'),confirm=document.getElementById('ack-confirm'),submit=document.getElementById('ack-submit');function sync(reset){const n=items.filter(x=>x.checked).length;all.checked=n===items.length;all.indeterminate=n>0&&n<items.length;count.textContent=n+' selecionado(s)';if(reset)confirm.checked=false;submit.disabled=!n||n>500||!confirm.checked;if(n>500)count.textContent+=' · máximo 500 por vez';}all.addEventListener('change',()=>{items.forEach(x=>x.checked=all.checked);sync(true)});items.forEach(x=>x.addEventListener('change',()=>sync(true)));confirm.addEventListener('change',()=>sync(false));f.addEventListener('submit',e=>{if(submit.disabled)e.preventDefault();});sync(true)})();
+</script>
+{% endblock %}

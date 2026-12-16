@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Gestão de Registros{% endblock %}
+{% block content %}
+{% from "row_actions_09918.html" import link as alink, summary as asum %}
+<div class="sgqr" aria-label="Gestão de Registros">
+  {% if view == 'inicio' %}
+  <section class="sgq74-overview" aria-label="Visão geral da Gestão de Registros">
+    <header class="sgq74-page-head"><div><h2>Visão geral</h2><p>Acompanhe a situação de guarda e consulte os registros autorizados.</p></div>{% if can_manage %}<a class="btn primary" href="/records/new">+ Novo registro</a>{% endif %}</header>
+    {% if can_manage and retention_overview %}
+    {% from 'management_charts_09914.html' import bars %}
+    <div class="sgq914-grid">{{bars('Prazos de guarda','Registros e solicitações de decisão: contagens não necessariamente exclusivas.',[('Prazo atingido',retention_overview.needs_review,'bad','/records?view=pendencias&retention_filter=needs_review'),('Aguardam decisão',retention_overview.awaiting_decision,'warn','/records?view=pendencias&retention_filter=awaiting_decision'),('Próximos 30 dias',retention_overview.upcoming,'blue','/records?view=pendencias&retention_filter=upcoming')])}}
+    {% set ns=namespace(rows=[]) %}{% for key,label in categories.items() %}{% set ns.rows=ns.rows+[(label,category_counts.get(key,0),'brand','/records?view=consultar&category='~key)] %}{% endfor %}{% set other=(category_counts.values()|sum)-(ns.rows|sum(attribute=1)) %}{% if other %}{% set ns.rows=ns.rows+[('Outras categorias históricas',other,'neutral',None)] %}{% endif %}{{bars('Registros por categoria','Todos os registros do laboratório, sem o limite da listagem.',ns.rows)}}</div>
+    {% endif %}
+    {% if not can_manage %}
+    <p class="sgqrc-consult-note">Você visualiza apenas os registros liberados para seu perfil.</p>
+    <nav class="sgqrc-consult-shortcuts" aria-label="Consultas rápidas"><a href="/records?view=consultar">Todos os registros</a>
+      <a href="/records?view=consultar&amp;category=treinamento">Treinamentos</a>
+      <a href="/records?view=consultar&amp;category=competencia">Competências</a>
+    </nav>
+    {% endif %}
+  </section>
+
+{% elif view == 'consultar' %}
+  <header class="sgq74-page-head"><div><h2>Consultar registros</h2><p>Pesquise por código, categoria ou prazo de guarda.</p></div>{% if can_manage %}<a class="btn primary" href="/records/new">+ Novo registro</a>{% endif %}</header>
+  <form action="/records" method="get" class="sgqcat-filters" role="search">
+    <input type="hidden" name="view" value="consultar">
+    <label class="sgqcat-search">Pesquisar registro
+      <input name="q" type="search" maxlength="100" value="{{q}}" placeholder="Código ou título">
+    </label>
+    <label>Categoria
+      <select name="category"><option value="">Todas as categorias</option>
+      {% for key,label in categories.items() %}<option value="{{key}}" {% if category == key %}selected{% endif %}>{{label}}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Situação de guarda
+      <select name="retention_filter">
+        <option value="" {% if not retention_filter %}selected{% endif %}>Todas</option>
+        <option value="upcoming" {% if retention_filter == 'upcoming' %}selected{% endif %}>Próximos 30 dias</option>
+        <option value="expired" {% if retention_filter == 'expired' %}selected{% endif %}>Prazo atingido</option>
+        <option value="undefined" {% if retention_filter == 'undefined' %}selected{% endif %}>Prazo não definido</option>
+        {% if retention_filter in ['needs_review','awaiting_decision'] %}<option value="{{retention_filter}}" selected>{% if retention_filter == 'needs_review' %}Revisar prazo{% else %}Aguardando decisão{% endif %}</option>{% endif %}
+      </select>
+    </label>
+    <button type="submit" class="btn primary">Aplicar filtros →</button>
+    {% if q or category or retention_filter %}<a class="btn secondary" href="/records?view=consultar">Limpar</a>{% endif %}
+  </form>
+  <nav class="sgqcat-quick" aria-label="Categorias mais usadas">
+    <a href="/records?view=consultar" class="{% if not category and not retention_filter %}selected{% endif %}">Todos</a>
+    <a href="/records?view=consultar&amp;category=treinamento" class="{% if category == 'treinamento' %}selected{% endif %}">Treinamentos</a>
+    <a href="/records?view=consultar&amp;category=competencia" class="{% if category == 'competencia' %}selected{% endif %}">Competências</a>
+    <a href="/records?view=consultar&amp;category=tecnico" class="{% if category == 'tecnico' %}selected{% endif %}">Registros técnicos</a>
+  </nav>
+  <div class="sgqcat-results"><h2>Registros disponíveis</h2><span>{{records|length}} exibido(s){% if records|length == 200 %} · até 200 mais recentes{% endif %}</span></div>
+  {% if records %}<div class="sgq74-table-wrap" tabindex="0" role="region" aria-label="Tabela de registros disponíveis"><table class="sgq74-table"><thead><tr><th>Código</th><th>Registro</th><th>Categoria</th><th>Data do evento</th><th>Guarda até</th>{% if can_manage %}<th>Situação</th>{% endif %}<th>Ações</th></tr></thead><tbody>
+  {% for r in records %}<tr><td><strong>{{r.code}}</strong></td><td>{{r.title}}</td><td>{{categories.get(r.category,r.category)}}</td><td class="sgq74-date">{{r.event_date.strftime('%d/%m/%Y')}}</td><td class="sgq74-date">{{r.retention_until.strftime('%d/%m/%Y') if r.retention_until else 'Não definido'}}</td>{% if can_manage %}<td><span class="sgq74-status">{{status_by_id.get(r.id,'Registro disponível')}}</span></td>{% endif %}<td><div class="sgq-row-actions">{{alink('/records/'~r.id,'Abrir','open')}}{% if can_manage %}{{alink('/records/'~r.id~'#corrections','Correções','edit')}}{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="sgqr-empty"><strong>Nenhum registro encontrado.</strong><p>Altere os filtros ou consulte todos os registros autorizados.</p><a class="btn secondary" href="/records?view=consultar">Limpar filtros</a></div>{% endif %}
+
+  {% elif view == 'pendencias' and can_manage %}
+  <header class="sgq74-page-head"><div><h2>{{'Prazos de guarda' if retention_filter == 'upcoming' else 'Pendências de retenção'}}</h2><p>Prazos que exigem acompanhamento. O vencimento não autoriza descarte automático.</p></div></header>
+  {% if retention_overview %}
+  {% from 'management_charts_09914.html' import bars %}<div class="sgq914-grid sgq914-single">{{bars('Demandas de retenção','Contagens de registros ou solicitações; os grupos podem se sobrepor.',[('Revisar prazo',retention_overview.needs_review,'bad','/records?view=pendencias&retention_filter=needs_review'),('Aguardam decisão',retention_overview.awaiting_decision,'warn','/records?view=pendencias&retention_filter=awaiting_decision'),('Próximos 30 dias',retention_overview.upcoming,'blue','/records?view=pendencias&retention_filter=upcoming')])}}</div>
+  <div class="sgqr-metrics">
+    <a class="sgqr-metric {% if retention_filter=='needs_review' %}selected{% endif %}" href="/records?view=pendencias&amp;retention_filter=needs_review"><strong>{{retention_overview.needs_review}}</strong><span>Revisar prazo</span></a>
+    <a class="sgqr-metric {% if retention_filter=='awaiting_decision' %}selected{% endif %}" href="/records?view=pendencias&amp;retention_filter=awaiting_decision"><strong>{{retention_overview.awaiting_decision}}</strong><span>Aguardando decisão</span></a>
+    <a class="sgqr-metric {% if retention_filter=='upcoming' %}selected{% endif %}" href="/records?view=pendencias&amp;retention_filter=upcoming"><strong>{{retention_overview.upcoming}}</strong><span>Próximos 30 dias</span></a>
+  </div>{% endif %}
+  <h2 class="sgqr-section-heading">{% if retention_filter=='awaiting_decision' %}Análises aguardando decisão{% elif retention_filter=='upcoming' %}Próximos vencimentos{% elif retention_filter=='needs_review' %}Registros para revisar{% elif retention_filter=='undefined' %}Prazos não definidos{% else %}Registros disponíveis{% endif %}</h2>
+  {% if records %}<div class="sgq74-table-wrap" tabindex="0" role="region" aria-label="Tabela de pendências"><table class="sgq74-table"><thead><tr><th>Código</th><th>Registro</th><th>Guarda até</th><th>Situação</th><th>Ações</th></tr></thead><tbody>{% for r in records %}<tr><td><strong>{{r.code}}</strong></td><td>{{r.title}}</td><td class="sgq74-date">{{r.retention_until.strftime('%d/%m/%Y') if r.retention_until else 'Não definida'}}</td><td><span class="sgq74-status">{{status_by_id.get(r.id,'Acompanhar')}}</span></td><td><a class="btn secondary small" href="/records/{{r.id}}#retention" target="_blank" rel="noopener">Abrir e resolver</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="sgqr-empty">Nenhuma pendência encontrada neste filtro.</div>{% endif %}
+  <details class="sgqr-disclosure"><summary>Outras situações de guarda</summary><div class="sgqr-disclosure-body"><a href="/records?view=pendencias&amp;retention_filter=undefined" class="btn secondary">Registros sem prazo definido</a> <a href="/records?view=pendencias&amp;retention_filter=expired" class="btn secondary">Todos com prazo atingido</a> <a href="/records?view=consultar" class="btn secondary">Consultar todos</a></div></details>
+
+  {% elif view == 'administrar' and can_manage %}
+  <header class="sgq74-page-head"><div><h2>Configurações e armazenamento</h2><p>Políticas de retenção e integração com o Google Drive.</p></div></header>
+  <div class="sgqr-admin-card"><div><h2>Políticas de retenção</h2><p>Consulte os prazos mínimos e sua fundamentação.</p></div>{% if user.role == 'master' %}<a class="btn secondary" href="/records/retention-policies">Gerenciar prazos →</a>{% else %}<a class="btn secondary" href="/records/retention-policies">Consultar políticas →</a>{% endif %}</div>
+  <div class="sgqr-admin-card"><div><h2>Google Drive do laboratório</h2>{% if drive_enabled %}{% if unsynced_total %}<p><strong>{{unsynced_total}} arquivo(s)</strong> aguardando cópia verificada; originais locais preservados.</p>{% else %}<p>Os anexos cadastrados possuem cópia verificada no Drive.</p>{% endif %}{% else %}<p>Integração não disponível neste momento. Os arquivos locais permanecem preservados.</p>{% endif %}</div>
+    {% if drive_enabled and unsynced_total %}
+    <form method="post" action="/records/drive/sync-pending"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><button class="btn secondary" type="submit">Sincronizar pendências (até 5 arquivos)</button></form>
+    {% endif %}
+  </div>
+  {% if request.query_params.get('drive_error') %}<p class="sgqr-warning">Houve falha em {{ request.query_params.get('drive_failed','1') }} arquivo(s). {{drive_error_message}} Os originais locais foram preservados; os demais arquivos do lote foram processados quando possível.</p>{% endif %}
+  {% if request.query_params.get('drive_copied') %}<p class="sgqr-info">{{request.query_params.get('drive_copied')}} arquivo(s) verificado(s) nesta execução.</p>{% endif %}
+  <details class="sgqr-disclosure"><summary>Como funciona a retenção dos registros?</summary><div class="sgqr-disclosure-body">O prazo é definido pelo laboratório e pode decorrer de critérios legais, contratuais ou procedimentos internos. A chegada da data não autoriza descarte automático nem indica, por si só, uma não conformidade.</div></details>
+  {% endif %}
+</div>
+{% endblock %}

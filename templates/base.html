@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if request.url.path == "/login" %}SGQIA — Acessar plataforma{% else %}{% block title %}Área de trabalho{% endblock %} · SGQIA{% endif %}</title>
+  <link rel="stylesheet" href="/static/app-0.8.css?v=20261008-batch1">
+  {% if request.url.path == "/login" %}<link rel="stylesheet" href="/static/sgqia-login-brand-09851.css?v=1">{% endif %}
+  <link rel="stylesheet" href="/static/pdf-viewer-1.0.css?v=1">
+  <link rel="stylesheet" href="/static/ux-0.9.3.css?v=095">
+  <link rel="stylesheet" href="/static/approval-0.9.6.css?v=096">
+  {% if active_module == "records" %}<link rel="stylesheet" href="/static/records-layout-09822.css?v=09822">{% endif %}
+  {% if active_module == "records" and request.url.path.startswith("/records/") %}<link rel="stylesheet" href="/static/sgq-record-detail-09827.css?v=09827"><link rel="stylesheet" href="/static/sgq-records-clean-09851.css?v=09851"><script defer src="/static/sgq-record-detail-09827.js?v=09827"></script>{% endif %}
+  {% if active_module == "equipment" %}<link rel="stylesheet" href="/static/sgq-equipment-09850.css?v=09850">{% endif %}
+  {% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgq-training-center-09845.css?v=09848">{% endif %}
+  {% if org %}<link rel="stylesheet" href="/static/tenant-branding-09811.css?v=09811">
+  {# A context from a previous worker may lack the new keys. Never emit an empty CSS variable. #}
+  {% set brand = tenant_theme|default({}, true) %}
+  <style>:root{--client-primary:{{ brand.primary|default('#17664F', true) }};--client-soft:{{ brand.soft|default('#EEF6F1', true) }};--tenant-nav:{{ brand.nav|default('#153C30', true) }};--tenant-nav-bottom:{{ brand.nav_bottom|default('#0B241F', true) }};--tenant-muted:{{ brand.nav_label|default('#C3D7CD', true) }};}</style>{% endif %}
+  <link rel="stylesheet" href="/static/sgq-shell-09823.css?v=09823">
+  {% if request.url.path in ['/documents','/records'] %}<link rel="stylesheet" href="/static/sgq-catalog-09831.css?v=09831">{% endif %}
+  {% if request.url.path == '/documents' %}<link rel="stylesheet" href="/static/sgq-document-catalog-09838.css?v=09838">{% endif %}
+  {% if request.url.path == '/documents/revisions' %}<link rel="stylesheet" href="/static/sgq-revisions-09833.css?v=09833">{% endif %}
+  {% if request.url.path == "/module/documents/copies" or request.url.path == "/records/retention-policies" %}<link rel="stylesheet" href="/static/sgq-ops-09828.css?v=09828">{% endif %}
+  {% if request.url.path == "/personnel-activities" %}<link rel="stylesheet" href="/static/sgq-activities-09829.css?v=09829">{% endif %}
+  {% if request.url.path == "/personnel-functions" %}<link rel="stylesheet" href="/static/sgq-functions-09830.css?v=09830"><script defer src="/static/sgq-functions-09830.js?v=09830"></script>{% endif %}
+{% if request.url.path == "/dashboard" %}<link rel="stylesheet" href="/static/sgq-dashboard-09824.css?v=09824">{% endif %}
+{% if active_module == "documents" %}<link rel="stylesheet" href="/static/sgq-doc-flow-09825.css?v=09825"><script defer src="/static/sgq-doc-flow-09825.js?v=09825"></script>{% endif %}
+{% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgq-personnel-flow-09826.css?v=09826"><script defer src="/static/sgq-personnel-flow-09826.js?v=09826"></script>{% endif %}
+  <link rel="stylesheet" href="/static/sgq-sidebar-09835.css?v=09835">
+  <link rel="stylesheet" href="/static/sgq-user-ux-09836.css?v=09836">
+  {% if request.url.path in ("/my-documents", "/module/documents") %}<link rel="stylesheet" href="/static/sgq-document-ux-09837.css?v=09837">{% endif %}
+  {% if request.url.path == "/dashboard" %}<link rel="stylesheet" href="/static/sgq-dashboard-09835.css?v=09835">{% endif %}
+<link rel="stylesheet" href="/static/sgq-personnel-document-training-09839.css?v=09839">
+<link rel="stylesheet" href="/static/sgq-personnel-training-link-09840.css?v=09840">
+{% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgq-personnel-overview-09843.css?v=09843"><script defer src="/static/sgq-personnel-overview-09843.js?v=09843"></script>{% endif %}
+  {% if request.url.path.startswith("/personnel/") %}<link rel="stylesheet" href="/static/sgq-personnel-detail-09844.css?v=09844"><script defer src="/static/sgq-personnel-detail-09844.js?v=09844"></script>{% endif %}
+  <script defer src="/static/sgq-navigation-09851.js?v=09851"></script>
+  <link rel="stylesheet" href="/static/sgq-checkbox-09858.css?v=09858">
+  <link rel="stylesheet" href="/static/sgq-external-docs-09859.css?v=09859">
+  <link rel="stylesheet" href="/static/sgqia-ux-harmonia-20261029.css?v=ux-global-01">
+  <link rel="stylesheet" href="/static/sgqia-ux-delimitacao-fase2.css?v=ux-fase2-20261029">
+  <link rel="stylesheet" href="/static/sgqia-ux-formularios-internos-v3.css?v=ux-v3-20261029">
+  <link rel="stylesheet" href="/static/sgqia-padrao-unificado-onda8.css?v=20261029-onda8c">
+  <link rel="stylesheet" href="/static/sgqia-acabamento-final.css?v=20261029-final">
+  <script defer src="/static/sgqia-acabamento-final.js?v=20261029-final"></script>
+  {# SGQIA_FQ_RECORD_V2_09862 #}
+  <link rel="stylesheet" href="/static/sgqia-form-records-09862.css?v=09862-ui01">
+<link rel="stylesheet" href="/static/sgqia-distribuicao-09865.css?v=20261103">
+  <link rel="stylesheet" href="/static/sgqia-externos-09866.css?v=1">
+<!-- SGQIA_MODULOS_COMPACTOS_20261106 -->
+{% if request.url.path in ('/personnel',) %}<link rel="stylesheet" href="/static/sgqia-modulos-compactos-20261106.css?v=1">{% endif %}
+  {% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgqia-personnel-09868.css?v=09868">{% endif %}
+  {% if org %}<link rel="stylesheet" href="/static/sgqia-theme-09869.css?v=09869-1">{% endif %}
+  {% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgqia-personnel-standard-098692.css?v=09870">{% endif %}
+  {% if active_module == "documents" %}<link rel="stylesheet" href="/static/sgqia-documents-09871.css?v=09871">{% endif %}
+  {% if org and user %}<link rel="stylesheet" href="/static/sgqia-layout-09872.css?v=09872">{% endif %}
+  {% if active_module == "documents" %}<link rel="stylesheet" href="/static/sgqia-documents-09873.css?v=09873">{% endif %}
+  {% if active_module == "records" or (request.url.path.startswith("/documents/") and request.url.path.endswith("/records")) %}<link rel="stylesheet" href="/static/sgqia-records-09874.css?v=09875">{% endif %}
+  {% if active_module == "equipment" %}<link rel="stylesheet" href="/static/sgqia-equipment-09875.css?v=09875">{% endif %}
+  {% if request.url.path in ["/dashboard","/users","/groups","/settings"] %}<link rel="stylesheet" href="/static/sgqia-workspace-09876.css?v=09877">{% endif %}
+  {% if not user %}<link rel="stylesheet" href="/static/sgqia-platform-09878.css?v=09878">{% endif %}
+  {% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgqia-matrix-09910.css?v=09941">{% endif %}
+  {% if active_module == "personnel" %}<link rel="stylesheet" href="/static/sgqia-qualifications-09911.css?v=09911">
+<link rel="stylesheet" href="/static/sgqia-training-09912.css?v=09912">
+<link rel="stylesheet" href="/static/sgqia-monitoring-09913.css?v=09913">{% endif %}
+  <link rel="stylesheet" href="/static/sgqia-management-09914.css?v=09915">
+  <link rel="stylesheet" href="/static/sgqia-personnel-09936.css?v=09936">
+  <link rel="stylesheet" href="/static/sgqia-personnel-09937.css?v=09938">
+  <link rel="stylesheet" href="/static/sgqia-corrective-09916.css?v=09916">
+  <link rel="stylesheet" href="/static/sgqia-actions-09918.css?v=09918">
+  <link rel="stylesheet" href="/static/sgqia-risks-09919.css?v=09919">
+  <script defer src="/static/sgqia-actions-09918.js?v=09918"></script>
+<link rel="stylesheet" href="/static/sgqia-ai-09920.css?v=09925">
+<link rel="stylesheet" href="/static/sgqia-disclosures-09946.css?v=09946">
+</head>
+<body>
+{% if user %}
+{% if is_impersonating %}<div class="impersonation-banner"><div><strong>Acesso assistido SGQIA</strong><span>Você está no ambiente de {{org.name}} como {{user.name}}. Todas as ações continuam rastreáveis.</span></div><form method="post" action="/platform/return" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button class="btn small light" type="submit">← Voltar ao painel Super Master</button></form></div>{% endif %}
+{% set path = request.url.path %}
+{% set external_new = (path == '/documents/new' and request.query_params.get('type') == 'Externo') %}
+<div class="platform-layout sgq-clean-shell {% if active_module == 'records' %}sgqr-shell{% endif %}">
+  <aside class="primary-sidebar sgq-clean-sidebar" aria-label="Navegação principal do SGQIA">
+    {# Identidade principal: laboratorio. Toda a area retorna ao dashboard. #}
+    <a class="sgq-clean-client sgq35-client-home {% if path == '/dashboard' %}is-current{% endif %}" href="/dashboard"
+       aria-label="Abrir painel inicial de {{ org.name }}" {% if path == '/dashboard' %}aria-current="page"{% endif %}>
+      <span class="sgq-clean-client-logo" aria-hidden="true">
+        {% if org.logo_path %}<img src="/branding/logo" alt="">
+        {% else %}<span class="sgq35-logo-fallback">{{ org.name[:1]|upper }}</span>{% endif %}
+      </span>
+      <div class="sgq35-client-copy"><strong title="{{ org.name }}">{{ org.name }}</strong><small>Ambiente do laboratório</small></div>
+      <span class="sgq35-client-arrow" aria-hidden="true">↗</span>
+    </a>
+        <div class="sgq35-nav-label" aria-hidden="true">Módulos</div>
+    <nav class="primary-nav sgq-clean-nav" aria-label="Módulos disponíveis">
+      {% for m in visible_modules %}
+      <a class="primary-nav-link {% if active_module == m.key %}active{% endif %}" {% if active_module == m.key %}aria-current="page"{% endif %} href="/module/{{m.key}}">
+        <span class="sgq-clean-icon" aria-hidden="true">
+        {% if m.key == 'documents' %}<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14.5 3v5H19M9 12h7M9 16h7"/></svg>
+        {% elif m.key == 'records' %}<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+        {% elif m.key == 'equipment' %}<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l4-4 3 3 3-5M7 18h10"/></svg>
+        {% elif m.key == 'risks' %}<svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 16l5-5 4 3 6-8M16 6h5v5"/></svg>
+        {% elif m.key == 'corrective' %}<svg viewBox="0 0 24 24"><path d="M12 3 22 20H2Z M12 9v5M12 17v.5"/></svg>
+        {% elif m.key == 'personnel' %}<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21v-2c0-4 3-6 7.5-6s7.5 2 7.5 6v2"/></svg>
+        {% else %}<span class="sgq-clean-other">{{m.short}}</span>{% endif %}
+        </span><span class="nav-copy">{{'Documentos' if m.key == 'documents' else ('Gestão de registros' if m.key == 'records' else ('Pessoal e competências' if m.key == 'personnel' else ('Equipamentos' if m.key == 'equipment' else m.name)))}}</span>
+        {% if m.access_level == 'view' %}<span class="sgq-clean-view" title="Acesso para consulta">consulta</span>{% endif %}
+      </a>
+      {% endfor %}
+      {% if user.role == 'master' %}
+      <details class="sgq-clean-admin" {% if path in ('/users','/groups','/settings','/ai/settings','/knowledge') %}open{% endif %}>
+        <summary><span class="sgq-clean-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/></svg></span> Administração <span class="sgq-admin-arrow" aria-hidden="true">⌄</span></summary>
+        <div class="sgq-clean-admin-links"><a href="/users">Usuários e acessos</a><a href="/groups">Grupos e funções</a><a href="/settings">Cliente e módulos</a>{% if not is_impersonating %}<a href="/ai/settings">Inteligência artificial</a>{% endif %}</div>
+      </details>
+      {% endif %}
+    </nav>
+    <div class="primary-bottom sgq-clean-bottom">
+      <div class="primary-user"><div class="avatar">{{user.name[:1]|upper}}</div><div><strong>{{user.name}}</strong><small>{{role_labels.get(user.role,user.role)}}</small></div></div>
+      <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button type="submit" class="primary-logout sgq-clean-logout">Sair do sistema</button></form>
+      <small class="app-build-version">SGQIA · v{{ app_version }}</small>
+    </div>
+  </aside>
+
+  <div class="platform-main">
+    <header class="platform-topbar">
+      <div class="breadcrumb-line">
+        <span>{{ org.name }}</span><span>›</span>
+        {% if active_module_meta %}<strong>{{active_module_meta.name}}</strong>{% else %}<strong>{{ "Minha área de trabalho" if path == "/dashboard" else "Administração" if path in ("/users","/groups","/settings","/ai/settings","/knowledge") else "Visão geral" }}</strong>{% endif %}
+      </div>
+      <div class="client-name">{{org.name}} · {{role_labels.get(user.role,user.role)}}</div>
+    </header>
+    {% set records_subview = active_module == 'records' and (path != '/records' or request.query_params.get('view') or request.query_params.get('q') or request.query_params.get('retention_filter')) %}
+    {% set documents_subview = active_module == 'documents' and path != '/module/documents' %}
+    {% set personnel_subview = active_module == 'personnel' and path != '/personnel' %}
+    {% set equipment_subview = active_module == 'equipment' and path != '/equipment' %}
+    {% if active_module not in ('personnel','documents','records','equipment') and equipment_subview %}
+    <div class="sgq-context-nav" aria-label="Navegação do módulo">
+      {% if active_module == 'records' %}<a class="sgq-context-home" href="/records">← Painel de Registros</a>
+      {% elif active_module == 'documents' %}<a class="sgq-context-home" href="/module/documents">← Painel de Documentos</a>
+      {% elif active_module == 'personnel' %}<a class="sgq-context-home" href="/personnel">← Painel da Equipe</a>
+      {% elif active_module == 'equipment' %}<a class="sgq-context-home" href="/equipment">← Inventário de equipamentos</a>{% endif %}
+      <details class="sgq-context-more"><summary>Mais ações deste módulo <span aria-hidden="true">⌄</span></summary>
+        <div class="sgq-context-links">
+        {% for item in module_subnav %}<a href="{{item.href}}">{{item.label}}</a>{% endfor %}
+        </div>
+      </details>
+    </div>
+    {% endif %}
+    <main class="platform-content {% if active_module == 'personnel' %}sgq69-personnel-scope{% elif active_module == 'documents' %}sgq71-document-scope{% elif active_module == 'records' %}sgq74-record-scope{% elif active_module == 'equipment' %}sgq75-equipment-scope{% endif %} {% if request.url.path in ['/users','/groups','/settings','/audit'] %}sgq7-admin-scope{% endif %}">{% if active_module == "personnel" %}{% include "personnel_nav_09869.html" %}{% elif active_module == "documents" %}{% include "document_nav_09871.html" %}{% elif active_module == "records" %}{% include "records_nav_09874.html" %}{% elif active_module == "equipment" %}{% include "equipment_nav_09875.html" %}{% endif %}{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% else %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

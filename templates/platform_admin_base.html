@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Administração{% endblock %} · SGQIA</title>
+  <link rel="stylesheet" href="/static/app-0.7.css?v=20261007-1">
+  <script defer src="/static/sgq-navigation-09851.js?v=09851"></script>
+  <link rel="stylesheet" href="/static/sgqia-ux-harmonia-20261029.css?v=ux-global-01">
+  <link rel="stylesheet" href="/static/sgqia-ux-delimitacao-fase2.css?v=ux-fase2-20261029">
+  <link rel="stylesheet" href="/static/sgqia-design-foundation-onda1.css?v=20261029-onda1">
+  <link rel="stylesheet" href="/static/sgqia-precisao-fluxo-onda1b.css?v=20261029-onda1b">
+  <link rel="stylesheet" href="/static/sgqia-precisao-fluxo-onda7.css?v=20261029-onda7">
+  <link rel="stylesheet" href="/static/sgqia-acabamento-final.css?v=20261029-final">
+  <script defer src="/static/sgqia-acabamento-final.js?v=20261029-final"></script>
+  <link rel="stylesheet" href="/static/sgqia-workspace-09876.css?v=09877">
+  <link rel="stylesheet" href="/static/sgqia-platform-09878.css?v=09878">
+  <link rel="stylesheet" href="/static/sgqia-management-09914.css?v=09915">
+<link rel="stylesheet" href="/static/sgqia-actions-09918.css?v=09918">
+<link rel="stylesheet" href="/static/sgqia-ai-09920.css?v=09922">
+</head>
+<body class="sgq78-platform">
+<div class="owner-layout sgq7-owner-layout">
+  <aside class="owner-sidebar">
+    <a class="owner-brand" href="/platform"><div class="owner-brand-mark"><span class="p78-mark" style="--p78-mark-size:32px"><span class="p78-mark-fallback" aria-hidden="true">S</span><img src="/static/sgqia-login-symbol.png" alt="" style="display:block;width:32px;height:32px;object-fit:contain" onerror="this.hidden=true"></span></div><div><strong>SGQIA</strong><small>Administração do sistema</small></div></a>
+    <div class="owner-label">Administração</div>
+    <nav class="owner-nav">
+      <a class="{% if request.url.path == '/platform' or request.url.path.startswith('/platform/organizations/') %}active{% endif %}" href="/platform"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l9-4 9 4v14M9 21v-5h6v5M7 10h2m6 0h2m-10 3h2m6 0h2"/></svg>Clientes</a>
+      <a class="{% if request.url.path == '/platform/audit' %}active{% endif %}" href="/platform/audit"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7m2-5v5l4 2"/></svg>Histórico global</a>
+      <a class="{% if request.url.path.startswith('/platform/integrations') %}active{% endif %}" href="/platform/integrations"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a5 5 0 0 1-.8-9.9A7 7 0 0 1 19 10a4 4 0 0 1-1 8H6Z"/></svg>Integrações</a>
+      <a class="{% if request.url.path.startswith('/platform/ai') %}active{% endif %}" href="/platform/ai">✦ Inteligência artificial</a>
+    </nav>
+    <div class="owner-sidebar-bottom">
+      <div class="owner-user"><div class="avatar">{{platform_admin.name[:1]|upper}}</div><div><strong>{{platform_admin.name}}</strong><small>Super Master</small></div></div>
+      <form method="post" action="/logout" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf_token(request) }}"><button type="submit" class="primary-logout" style="background:none;border:0;padding:0;font-family:inherit;font-size:10px;font-weight:400;line-height:1.35;color:inherit;cursor:pointer">Sair da plataforma</button></form>
+    </div>
+  </aside>
+  <div class="owner-main">
+    <header class="owner-topbar"><div><span>SGQIA</span><strong>{% block topbar %}Administração global{% endblock %}</strong></div><div class="owner-role">SUPER MASTER</div></header>
+    <main class="owner-content"><div class="p78-heading"><div><h1>Administração da plataforma</h1><p>Clientes, integrações e histórico de operações.</p></div></div><nav class="p78-nav" aria-label="Administração global"><a class="p78-tile{% if request.url.path == '/platform' or request.url.path.startswith('/platform/organizations/') %} is-active{% endif %}" {% if request.url.path == '/platform' or request.url.path.startswith('/platform/organizations/') %}aria-current="page"{% endif %} href="/platform"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l9-4 9 4v14M9 21v-5h6v5M7 10h2m6 0h2m-10 3h2m6 0h2"/></svg><span>Clientes</span></a><a class="p78-tile{% if request.url.path == '/platform/audit' %} is-active{% endif %}" {% if request.url.path == '/platform/audit' %}aria-current="page"{% endif %} href="/platform/audit"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7m2-5v5l4 2"/></svg><span>Histórico global</span></a><a class="p78-tile{% if request.url.path.startswith('/platform/integrations') %} is-active{% endif %}" {% if request.url.path.startswith('/platform/integrations') %}aria-current="page"{% endif %} href="/platform/integrations"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a5 5 0 0 1-.8-9.9A7 7 0 0 1 19 10a4 4 0 0 1-1 8H6Z"/></svg><span>Integrações</span></a><a class="p78-tile{% if request.url.path.startswith('/platform/ai') %} is-active{% endif %}" href="/platform/ai"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span>Inteligência artificial</span></a></nav>{% block content %}{% endblock %}</main>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Ferramentas avançadas{% endblock %}
+{% block content %}
+<div class="lean-header"><div><h1>Ferramentas</h1><p>Recursos de implantação, auditoria e manutenção do controle documental.</p></div></div>
+<div class="lean-link-grid sgq73-tools">
+  <a class="lean-link-card sgq73-tool" href="/audit"><strong>Histórico de auditoria</strong><small>Alterações, responsáveis e registros cronológicos</small><span>Consultar →</span></a>
+  <a class="lean-link-card sgq73-tool" href="/export/documents.csv"><strong>Exportar lista mestra</strong><small>Baixar cadastro documental para avaliação</small><span>Exportar CSV →</span></a>
+  <a class="lean-link-card sgq73-tool" href="/export/audit.csv"><strong>Exportar histórico</strong><small>Rastreabilidade das operações da empresa</small><span>Exportar CSV →</span></a>
+  {% if user.role in ['master','manager'] %}
+  <a class="lean-link-card sgq73-tool" href="/module/documents/import"><strong>Importação assistida</strong><small>FQ01-00 e documentos legados</small><span>Importar →</span></a>
+  <a class="lean-link-card sgq73-tool" href="/module/documents/migration/batch"><strong>Implantação · acervo legado</strong><small>Importação em lote; normalmente utilizada uma única vez pelo consultor</small><span>Conferir acervo →</span></a>
+  <a class="lean-link-card sgq73-tool" href="/module/documents/migration"><strong>Migração Google Drive</strong><small>Vincular documentos aos arquivos oficiais</small><span>Abrir assistente →</span></a>
+  {% endif %}
+</div>
+<p class="lean-footnote">Controle de cópias impressas, regras de distribuição e histórico de revisões continuam disponíveis nos detalhes de cada documento, dentro de seções recolhidas.</p>
+{% endblock %}

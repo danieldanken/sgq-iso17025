@@ -1,0 +1,45 @@
+{% extends 'base.html' %}{% block title %}Migração Drive{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Assistente de Migração</h1><p>Vincule cada cadastro do SGQIA ao arquivo oficial armazenado no Drive compartilhado do cliente, sem decisões automáticas irreversíveis.</p></div></div>
+
+{% if not drive_ready %}
+<div class="danger-note"><strong>Google Drive ainda não está pronto.</strong> Conecte o Workspace, selecione o Drive compartilhado e execute “Criar / Verificar estrutura” no painel Super Master antes de iniciar a migração.</div>
+{% else %}
+<div class="migration-status-strip">
+  <div><span>Documentos nesta visão</span><strong>{{docs|length}}</strong></div>
+  <div><span>Vinculados</span><strong>{{linked_count}}</strong></div>
+  <div><span>Pendentes</span><strong>{{pending_count}}</strong></div>
+  <div><span>Arquivos encontrados no Drive</span><strong>{{drive_file_count if drive_file_count is not none else '—'}}</strong></div>
+</div>
+{% if drive_error %}<div class="danger-note top-gap"><strong>Falha ao consultar o Drive:</strong> {{drive_error}}</div>{% endif %}
+{% endif %}
+
+<section class="panel top-gap"><div class="panel-head"><div><h2>Tem muitos arquivos?</h2><p>Copie a pasta inteira para uma área de entrada do Drive e faça a triagem por lote, preservando revisões e subpastas.</p></div><a class="btn primary" href="/module/documents/migration/batch">Triagem em lote →</a></div></section>
+<section class="panel top-gap">
+  <div class="panel-head"><div><h2>Escopo da migração</h2><p>Você pode trabalhar com um lote importado do FQ01-00 ou revisar todos os documentos cadastrados.</p></div>{% if pilot %}<span class="module-status enabled">piloto de 4 itens</span>{% endif %}</div>
+  <form method="get" action="/module/documents/migration" class="migration-filter-row">
+    <label>Lote do FQ01-00<select name="batch_id"><option value="">Todos os documentos</option>{% for b in batches %}<option value="{{b.id}}" {% if selected_batch and selected_batch.id==b.id %}selected{% endif %}>{{b.source_name}} · {{b.created_at.strftime('%d/%m/%Y %H:%M')}}</option>{% endfor %}</select></label>
+    <label class="check migration-check"><input type="checkbox" name="pilot" value="1" {% if pilot %}checked{% endif %}> Mostrar somente o piloto recomendado (MQ + PQ01 + FQ + externo)</label>
+    <button class="btn secondary">Aplicar filtro</button>
+  </form>
+</section>
+
+{% if pilot and docs %}<div class="security-note top-gap"><strong>Piloto recomendado:</strong> valide estes poucos documentos ponta a ponta antes da migração em massa. O sistema nunca vincula um candidato sozinho, mesmo quando a similaridade é alta.</div>{% endif %}
+
+<section class="panel top-gap">
+  <div class="panel-head"><div><h2>Documentos para vincular</h2><p>“Arquivo oficial” é o arquivo que o usuário receberá ao abrir o documento pelo SGQIA.</p></div><span class="count-chip">{{docs|length}}</span></div>
+  <div class="migration-list">
+  {% for d in docs %}
+    {% set link=links.get(d.id) %}
+    <div class="migration-row">
+      <div class="migration-doc-icon">{{'EXT' if d.external else (d.code[:2]|upper)}}</div>
+      <div class="migration-doc-copy"><strong>{{d.code}} — {{d.title}}</strong><small>{{d.doc_type}}{% if d.current_revision_id %} · revisão vigente cadastrada{% elif d.external and d.external.edition %} · {{d.external.edition}}{% endif %}</small></div>
+      <div class="migration-link-state">
+        {% if link %}<span class="status-badge published">Vinculado</span><small>{{link.file_name}}</small>{% else %}<span class="status-badge warning">Pendente</span><small>Nenhum arquivo oficial vinculado</small>{% endif %}
+      </div>
+      <div class="row-actions"><a class="btn small {{'secondary' if link else 'primary'}}" href="/module/documents/migration/document/{{d.id}}{% if selected_batch %}?batch_id={{selected_batch.id}}{% endif %}">{{'Revisar vínculo' if link else 'Localizar / enviar arquivo'}}</a></div>
+    </div>
+  {% else %}<p class="empty">Nenhum documento disponível neste escopo. Importe primeiro alguns itens do FQ01-00.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

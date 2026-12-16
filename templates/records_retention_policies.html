@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% block title %}Políticas de retenção{% endblock %}
+{% block content %}
+{% set selected_view = request.query_params.get('view','inicio') %}
+{% set configured = policies|length %}
+<div class="sgqo sgqo-retention">
+  <header class="sgqo-head"><div><h1>Políticas de retenção</h1><p>Defina por quanto tempo cada categoria de registro deve ser mantida, com fundamento e histórico.</p></div><a href="/records?view=administrar" class="btn secondary">← Administração de registros</a></header>
+  <div class="sgqo-metrics"><a class="sgqo-metric" href="/records/retention-policies?view=consultar"><strong>{{configured}}</strong><span>Políticas definidas</span></a><a class="sgqo-metric" href="/records/retention-policies?view=consultar"><strong>{{categories|length-configured}}</strong><span>Categorias sem prazo</span></a><a class="sgqo-metric" href="/records/retention-policies?view=historico"><strong>{{changes|length}}</strong><span>Alterações recentes</span></a></div>
+  {% if selected_view == 'inicio' %}
+  <h2 class="sgqo-section-title">O que você precisa fazer?</h2>
+  <div class="sgqo-actions">
+    <a class="sgqo-action" href="/records/retention-policies?view=consultar"><span class="sgqo-action-icon">▤</span><strong>Consultar prazos</strong><span>Veja os prazos vigentes, sua fundamentação e categorias ainda sem política.</span><b>Consultar políticas →</b></a>
+    {% if can_edit %}<a class="sgqo-action" href="/records/retention-policies?view=editar"><span class="sgqo-action-icon">✎</span><strong>Definir ou atualizar prazo</strong><span>Configure uma categoria com justificativa. Somente o Master pode modificar.</span><b>Iniciar configuração →</b></a>{% endif %}
+    <a class="sgqo-action" href="/records/retention-policies?view=historico"><span class="sgqo-action-icon">◷</span><strong>Consultar histórico</strong><span>Verifique os prazos anteriores, justificativas e responsáveis.</span><b>Ver alterações →</b></a>
+  </div>
+  <div class="sgqo-note">A ISO/IEC 17025 não estabelece um prazo único para todos os registros. As políticas devem considerar obrigações legais, contratuais e internas. Alterações valem para novos cadastros; registros anteriores não são recalculados automaticamente.</div>
+  {% elif selected_view == 'consultar' %}
+  <a class="sgqo-back" href="/records/retention-policies">← Visão geral</a><h2>Prazos por categoria</h2>
+  <div class="sgqo-policy-list">{% for key, label in categories.items() %}{% set p=policies.get(key) %}<article class="sgqo-policy"><div><strong>{{label}}</strong><small>{% if p %}{{p.legal_basis}}{% else %}Fundamentação ainda não definida{% endif %}</small></div><div class="sgqo-policy-side"><b>{% if p %}{{p.months}} meses{% else %}Sem prazo{% endif %}</b>{% if p %}<small>Atualização: {{p.updated_at.strftime('%d/%m/%Y') if p.updated_at else '—'}}</small>{% endif %}</div></article>{% endfor %}</div>
+  {% if can_edit %}<div class="sgqo-quiet"><span>Precisa atualizar uma categoria?</span><a href="/records/retention-policies?view=editar" class="btn primary">Definir / atualizar →</a></div>{% endif %}
+  {% elif selected_view == 'editar' and can_edit %}
+  <a class="sgqo-back" href="/records/retention-policies">← Visão geral</a><h2>Definir ou atualizar uma política</h2>
+  <div class="sgqo-step"><b>1</b><div><strong>Selecione a categoria e o prazo</strong><span>Considere legislação, contratos e procedimento interno aprovado.</span></div></div>
+  <form class="sgqo-form" method="post" action="/records/retention-policies"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}">
+    <div class="sgqo-form-grid"><label>Categoria<select name="category" required>{% for key,label in categories.items() %}<option value="{{key}}">{{label}}</option>{% endfor %}</select></label><label>Prazo em meses<input name="months" type="number" min="1" max="600" value="60" required></label></div>
+    <div class="sgqo-step"><b>2</b><div><strong>Justifique o prazo</strong><span>A fundamentação e o motivo da mudança integram o histórico.</span></div></div>
+    <label>Fundamento legal, contratual ou procedimento interno<textarea name="legal_basis" minlength="8" maxlength="2000" required rows="3" placeholder="Ex.: política interna SGQ-...; requisito contratual..."></textarea></label>
+    <label>Justificativa da inclusão ou alteração<textarea name="justification" minlength="8" maxlength="1000" required rows="2" placeholder="Explique por que este prazo foi escolhido ou alterado"></textarea></label>
+    <div class="sgqo-step"><b>3</b><div><strong>Confirme a atualização</strong><span>Registros existentes não serão alterados retroativamente.</span></div></div>
+    <button type="submit" class="btn primary">Salvar política →</button>
+  </form>
+  {% elif selected_view == 'historico' %}
+  <a class="sgqo-back" href="/records/retention-policies">← Visão geral</a><h2>Histórico de alterações</h2>
+  <div class="sgqo-policy-list">{% for c in changes %}<article class="sgqo-policy"><div><strong>{{categories.get(policy_categories.get(c.policy_id), 'Categoria desconhecida')}}</strong><small>Motivo: {{c.justification}}</small><small>Responsável: {{editor_names.get(c.user_id, 'Usuário não disponível')}} · {{c.created_at.strftime('%d/%m/%Y %H:%M')}}</small></div><div class="sgqo-policy-side"><b>{{c.old_months if c.old_months is not none else 'Nova'}} → {{c.new_months}} meses</b></div></article>{% else %}<div class="sgqo-empty">Nenhuma alteração registrada.</div>{% endfor %}</div>
+  {% else %}<a class="btn secondary" href="/records/retention-policies">Voltar ao início</a>{% endif %}
+</div>
+{% endblock %}

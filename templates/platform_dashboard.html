@@ -1,0 +1,70 @@
+{% extends 'base.html' %}{% block title %}Meu SGQ · Central de trabalho{% endblock %}
+{% block content %}
+<style>
+.sgq-center-intro {margin-bottom:20px}
+.sgq-center-intro p {color:var(--muted,#667085);margin:7px 0 0}
+.sgq-center-stats {display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+.sgq-center-stat {border:1px solid var(--border,#e1e5e9);border-radius:12px;background:var(--panel,#fff);padding:11px 15px;min-width:135px;display:flex;align-items:center;gap:10px}
+.sgq-center-stat strong {font-size:1.65rem;line-height:1.2}
+.sgq-center-stat span {font-size:.85rem;color:var(--muted,#667085)}
+.sgq-center-grid {display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin:16px 0}
+.sgq-center-panel {background:var(--panel,#fff);border:1px solid var(--border,#e1e5e9);border-radius:14px;padding:17px;min-width:0}
+.sgq-center-panel h2 {font-size:1.13rem;margin:0 0 4px}
+.sgq-center-panel > p {margin:0 0 14px;font-size:.9rem;color:var(--muted,#667085)}
+.sgq-center-task {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 8px;border-top:1px solid var(--border,#e1e5e9);text-decoration:none;color:inherit}
+.sgq-center-task:hover {background:var(--client-soft,#f3f6fa);border-radius:8px}
+.sgq-center-task strong {display:block;font-size:.94rem}
+.sgq-center-task small {display:block;margin-top:4px;color:var(--muted,#667085);line-height:1.35;font-size:.8rem}
+.sgq-center-task-meta {display:flex;align-items:center;gap:7px;flex-shrink:0}
+.sgq-center-task-count {background:var(--client-soft,#eef6f1);color:var(--client-primary,#17624b);padding:4px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
+.sgq-center-tag {font-size:.71rem;color:var(--muted,#667085)}
+.sgq-center-empty {padding:18px 10px;color:var(--muted,#667085)}
+.sgq-center-below {margin-top:20px}
+.sgq-center-below h2 {font-size:1.13rem;margin:0 0 5px}
+.sgq-center-below p {color:var(--muted,#667085);font-size:.9rem;margin:0 0 15px}
+.sgq-center-note {border-left:3px solid var(--client-primary,#17624b);padding:9px 12px;margin:8px 0;background:var(--client-soft,#eef6f1);border-radius:5px}
+.sgq-center-note a {color:inherit;text-decoration:none}
+.sgq-center-note small {display:block;color:var(--muted,#667085);margin-top:4px}
+@media (max-width:850px){.sgq-center-grid {grid-template-columns:1fr}.sgq-center-stat {flex:1;min-width:100px}}
+</style>
+<div class="sgq-center-intro"><div class="eyebrow">Meu SGQ · Central de trabalho</div><h1>Olá, {{ user.name.split(' ')[0] }}.</h1><p>Estas são as atividades e os acessos disponíveis para você em {{ org.name }}.</p></div>
+<div class="sgq-center-stats" aria-label="Resumo de atividades">
+  <div class="sgq-center-stat"><strong>{{summary.my_tasks}}</strong><span>minhas ações</span></div>
+  {% if user.role in ['master','manager'] %}<div class="sgq-center-stat"><strong>{{summary.team_tasks}}</strong><span>acompanhamentos da gestão</span></div>{% endif %}
+  <div class="sgq-center-stat"><strong>{{summary.notices}}</strong><span>avisos informativos</span></div>
+</div>
+<div class="sgq-center-grid">
+  <section class="sgq-center-panel" aria-label="Minhas ações">
+    <h2>Precisa da minha ação</h2><p>Somente atividades que você pode executar ou encaminhar.</p>
+    {% for a in my_tasks %}
+      <a class="sgq-center-task" href="{{a.href}}"><span><strong>{{a.title}}</strong><small>{{a.detail}}</small></span><span class="sgq-center-task-meta"><span class="sgq-center-tag">{{a.module}}</span><span class="sgq-center-task-count">{{a.count}} →</span></span></a>
+    {% else %}<div class="sgq-center-empty">Nenhuma ação pessoal identificada no momento.</div>{% endfor %}
+  </section>
+  <section class="sgq-center-panel" aria-label="Acompanhamento e informações">
+    {% if user.role in ['master','manager'] %}
+      <h2>Para acompanhar na gestão</h2><p>Questões do laboratório que você pode acompanhar e encaminhar à equipe.</p>
+      {% for a in team_tasks %}
+        <a class="sgq-center-task" href="{{a.href}}"><span><strong>{{a.title}}</strong><small>{{a.detail}}</small></span><span class="sgq-center-task-meta"><span class="sgq-center-tag">{{a.module}}</span><span class="sgq-center-task-count">{{a.count}} →</span></span></a>
+      {% else %}<div class="sgq-center-empty">Nenhuma pendência de gestão identificada.</div>{% endfor %}
+    {% else %}
+      <h2>Informações para você</h2><p>Notificações sobre documentos e atividades que não dependem exclusivamente de você.</p>
+      {% for a in notices %}<a class="sgq-center-task" href="{{a.href}}"><span><strong>{{a.title}}</strong><small>{{a.detail}}</small></span><span class="sgq-center-task-count">{{a.count}} →</span></a>
+      {% else %}<div class="sgq-center-empty">Nenhum aviso no momento.</div>{% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% if notices and user.role in ["master","manager"] %}<section class="sgq-center-panel sgq-center-below" aria-label="Avisos"><h2>Avisos</h2><p>Informações para acompanhamento, sem gerar tarefa desnecessária.</p>
+  {% for a in notices %}<div class="sgq-center-note"><a href="{{a.href}}"><strong>{{a.title}} · {{a.count}}</strong><small>{{a.detail}} · Abrir →</small></a></div>{% endfor %}
+</section>{% endif %}
+<section class="sgq-center-below" aria-label="Módulos disponíveis"><h2>Acesso rápido aos módulos</h2><p>Abra as ferramentas liberadas para seu perfil.</p>
+  <div class="module-cards">
+  {% for m in modules %}
+    <a class="module-card" href="/module/{{m.key}}">
+      <div class="module-card-top"><div class="module-card-icon">{{m.short}}</div><span class="module-level">{% if m.access_level == 'manage' %}gestão{% else %}consulta{% endif %}</span></div>
+      <h3>{{m.name}}</h3><p>{{m.description}}</p>
+      <div class="module-card-footer"><span class="module-card-link">Abrir módulo →</span><span class="badge success">Disponível</span></div>
+    </a>
+  {% else %}<div class="panel"><h2>Nenhum módulo disponível</h2><p class="muted">Seu usuário ainda não possui acesso a módulos habilitados para este cliente.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

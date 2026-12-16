@@ -1,0 +1,49 @@
+{# Action determined by current server-side status, not by query string. #}
+{% set r=focused %}
+<section class="panel sgq37-central sgq38-focus" id="sgq44-activities">
+<header><h2>Situação por atividade</h2><a class="btn secondary small" href="{{'/personnel?sgqpage=avaliacoes' if role_only else '/personnel/'~p.id~'#sgq44-activities'}}">{{'Minhas avaliações' if role_only else 'Todas as atividades'}}</a></header>
+<h3>{{r.code}} — {{r.activity}}</h3>
+{% if request.query_params.get('competency_saved')=='1' %}<p class="sgq37-pill good" role="status">✓ Registro salvo</p>{% endif %}
+<div class="sgq38-progress" aria-label="Situação da atividade">
+<div class="{{'done' if r.trained else 'pending'}}"><strong>{{'✓' if r.trained else '○'}} Treinamento</strong><small>{{'Registrado' if r.trained else 'A verificar'}}</small></div>
+<div class="{{'done' if r.evaluated else 'pending'}}"><strong>{{'✓' if r.evaluated else '○'}} Avaliação</strong><small>{{'Satisfatória' if r.evaluated else 'A acompanhar'}}</small></div>
+<div class="{{'done' if r.authorized else 'pending'}}"><strong>{{'✓' if r.authorized else '○'}} Autorização</strong><small>{{'Vigente' if r.authorized else 'Não vigente'}}</small></div>
+</div>
+<p class="sgq41-status sgq41-{{r.stage}}">{{r.status}}</p>
+{% set eval_now=(r.stage=='evaluation' or (r.stage in ('preparation','development') and request.query_params.get('acao')=='avaliar')) %}
+{% set auth_now=r.stage=='authorization' %}
+{% if p.active and r.activity_active and ((eval_now and r.can_evaluate) or (auth_now and auth_can_issue.get(r.activity_id))) %}
+<h3>{{'Registrar avaliação de competência' if eval_now else 'Conceder autorização'}}</h3>
+<form method="post" action="/personnel/{{p.id}}/competency-session" class="sgq37-form" id="sgq38-focused-form">
+<input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="activity_ids" value="{{r.activity_id}}"><input type="hidden" name="focused_activity" value="{{r.activity_id}}">
+{% if eval_now %}
+<input type="hidden" name="evaluation" value="true">
+<div class="sgq37-two"><label>Data da avaliação<input type="date" name="event_date" value="{{auth_today.isoformat()}}" max="{{auth_today.isoformat()}}" required></label><label>Avaliador<input value="{{user.name}}" readonly></label></div>
+<div class="sgq37-two"><label>Método<select name="method"><option value="pratica">Avaliação prática</option><option value="observacao">Observação</option><option value="documental">Evidências existentes</option><option value="entrevista">Entrevista técnica</option><option value="outro">Outro</option></select></label><label>Resultado<select name="outcome" required><option value="">Selecione</option><option value="demonstrated">Satisfatório</option><option value="development_required">Requer desenvolvimento</option></select></label></div>
+{% for a in assigned if a.id==r.activity_id and a.requirements %}<details><summary>Requisitos e critérios da atividade</summary><p style="white-space:pre-wrap">{{a.requirements}}</p></details>{% endfor %}
+<label>Evidências e conclusão<textarea name="findings" rows="3" minlength="15" maxlength="4000" required placeholder="Registros avaliados e conclusão"></textarea></label>
+{% else %}
+<input type="hidden" name="authorization" value="true"><input type="hidden" name="event_date" value="{{auth_today.isoformat()}}">
+<label>Justificativa<textarea name="reason" rows="2" minlength="10" maxlength="1500" required></textarea></label>
+<div class="sgq37-two"><label>Restrições (opcional)<input name="limits" maxlength="2000"></label><label>Validade (opcional)<input type="date" name="expires_on" min="{{auth_today.isoformat()}}"></label></div>
+{% endif %}
+<label class="sgq37-select-row"><input type="checkbox" name="confirmed" value="true" required> Confirmo a decisão para esta atividade.</label>
+<button class="btn primary" type="submit">{{'Salvar avaliação' if eval_now else 'Conceder autorização'}}</button>
+</form>
+{% elif p.active and r.activity_active and eval_now %}
+<p>Avaliação reservada ao avaliador designado.</p>
+{% if can_manage %}<details><summary>Designar avaliador</summary><form method="post" action="/personnel/{{p.id}}/supervisors" class="sgq37-form"><input type="hidden" name="_csrf" value="{{csrf_token(request)}}"><input type="hidden" name="action" value="assign"><input type="hidden" name="can_assess" value="1"><input type="hidden" name="focused_activity" value="{{r.activity_id}}"><label>Responsável<select name="staff_user_id" required><option value="">Selecione</option>{% for u in users if u.id!=p.linked_user_id %}<option value="{{u.id}}">{{u.name}}</option>{% endfor %}</select></label><label class="sgq37-select-row"><input type="checkbox" required> Confirmo a designação para avaliar as atividades deste colaborador.</label><button class="btn primary" type="submit">Designar</button></form></details>{% endif %}
+{% elif p.active and r.activity_active and auth_now %}
+<p>Autorização reservada à autoridade responsável.{% if can_manage %} <a href="/personnel-authorities">Definir quem autoriza →</a>{% endif %}</p>
+{% elif p.active and r.activity_active and r.stage in ('preparation','development') %}
+<div class="sgq37-links">{% if r.can_train %}<a class="btn primary" href="/trainings/new?person_id={{p.id}}&amp;activity_id={{r.activity_id}}">Registrar treinamento coletivo</a>{% endif %}{% if r.can_evaluate %}<a class="btn secondary" href="/personnel/{{p.id}}?atividade={{r.activity_id}}&amp;foco=1&amp;acao=avaliar#sgq44-activities">Avaliar competência existente</a>{% elif can_manage %}<a class="btn secondary" href="/personnel/{{p.id}}?atividade={{r.activity_id}}#responsaveis">Designar avaliador</a>{% endif %}</div>
+{% endif %}
+<details class="sgq38-history"><summary>Histórico desta atividade</summary>
+{% for e in evaluations if e.activity_id==r.activity_id %}<div class="lean-task"><div><strong>Avaliação · {{e.evaluated_on.strftime('%d/%m/%Y')}}</strong><small>{{'Satisfatório' if e.outcome=='demonstrated' else 'Requer desenvolvimento'}} · {{e.findings}}</small></div></div>{% endfor %}
+{% for attendance,event in central_trainings if r.activity_id in central_activity_map.get(event.id,[]) %}<div class="lean-task"><div><strong>Treinamento · {{event.event_date.strftime('%d/%m/%Y')}}</strong><small>{{event.title}}</small></div>{% if not role_only %}<a href="/trainings/{{event.id}}">Consultar</a>{% endif %}</div>{% endfor %}
+{% for t in trainings if t.activity_id==r.activity_id %}<div class="lean-task"><div><strong>Treinamento · {{t.completed_on.strftime('%d/%m/%Y')}}</strong><small>{{t.title}}</small></div></div>{% endfor %}
+{% for authorization,a,state in auth_history if authorization.activity_id==r.activity_id %}<div class="lean-task"><div><strong>Autorização · {{authorization.issued_on.strftime('%d/%m/%Y')}}</strong><small>{{'Vigente' if state=='valid' else 'Histórica / não vigente'}} · {{authorization.decision_reason}}</small></div></div>{% endfor %}
+
+</details>
+</section>
+<script>document.getElementById('sgq38-focused-form')?.addEventListener('submit',function(){this.querySelector('button[type=submit]').disabled=true});</script>

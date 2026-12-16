@@ -1,0 +1,14 @@
+{% set path = request.url.path %}
+{% set urls = module_subnav|map(attribute='href')|list %}
+{% set selected = 'catalog' %}
+{% if path == '/module/documents' %}{% set selected = 'dashboard' %}{% elif path == '/documents/revisions' %}{% set selected = 'revisions' %}{% elif path.startswith('/my-documents') or path.startswith('/pending') %}{% set selected = 'pending' %}{% elif path.startswith('/module/documents/copies') or path.startswith('/copies') %}{% set selected = 'copies' %}{% elif path.startswith('/module/documents/advanced') or path.startswith('/module/documents/import') or path.startswith('/module/documents/migration') or path.startswith('/audit') %}{% set selected = 'tools' %}{% endif %}
+{% macro tile(key,label,href,icon) %}<a class="sgq69-tile{% if key == selected %} is-selected{% endif %}" href="{{href}}" {% if key == selected %}aria-current="page"{% endif %} data-sgq-no-back><svg viewBox="0 0 24 24" aria-hidden="true">{{icon|safe}}</svg><span>{{label}}</span></a>{% endmacro %}
+<header class="sgq69-module-header"><h1>Controle documental</h1><p>Consulte documentos e acompanhe as atividades do sistema de gestão.</p></header>
+<nav class="sgq69-tiles sgq71-tiles" aria-label="Áreas do Controle Documental">
+{{tile('catalog','Lista mestra' if user.role != 'user' else 'Consultar documentos','/documents','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/>')}}
+{{tile('dashboard','Painel gerencial' if '/documents/revisions' in urls else 'Visão geral','/module/documents','<path d="M3 21h18M5 17V9h4v8M11 17V4h4v13M17 17v-5h3v5"/>')}}
+{% if '/documents/revisions' in urls %}{{tile('revisions','Revisões','/documents/revisions','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>')}}{% endif %}
+{% if '/pending' in urls %}{{tile('pending','Ciências e treinamentos','/pending','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8 12l3 3 5-6"/>')}}{% elif user.role == 'user' %}{{tile('pending','Minhas pendências','/my-documents?filter=pending','<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M8 12l3 3 5-6"/>')}}{% endif %}
+{% if '/module/documents/copies' in urls %}{{tile('copies','Cópias controladas','/module/documents/copies','<rect x="7" y="7" width="13" height="14" rx="2"/><path d="M4 16V3h13"/>')}}{% endif %}
+{% if '/module/documents/advanced' in urls %}{{tile('tools','Ferramentas','/module/documents/advanced','<circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>')}}{% endif %}
+</nav>

@@ -1,0 +1,7 @@
+<form method="post" action="/documents/{{doc.id}}/review" class="form-grid two top-gap">
+  <input type="hidden" name="_csrf" value="{{ csrf_token(request) }}">
+  <label>Resultado<select name="outcome" required><option value="maintained">Continua adequado{% if doc.external %} e atual{% endif %}</option><option value="revision_required">{{'Necessita avaliar ou atualizar a edição' if doc.external else 'Necessita nova revisão'}}</option></select></label>
+  <label>Próxima análise (opcional)<input type="date" name="next_review_date" min="{{today.isoformat()}}"><small class="muted">Se adequado, em branco utiliza {{doc.review_interval_months}} meses. Se revisão necessária, em branco mantém a pendência.</small></label>
+  <label class="span2">Justificativa / observações{% if doc.external %} e avaliação de impacto{% endif %}<textarea name="notes" rows="2" maxlength="5000" placeholder="Descreva a avaliação e as providências, quando aplicável"></textarea></label>
+  <div class="span2 actions"><button class="btn primary" onclick="return confirm('Confirma que realizou a análise do documento e verificou o resultado informado?')">Registrar análise</button></div>
+</form>
