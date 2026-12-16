@@ -1,0 +1,46 @@
+/* SGQIA 0.9.8.33 — acompanhamento unificado de revisoes. */
+.sgqrev{max-width:1180px;margin:0 auto;color:var(--text,#193127);font-size:14px}
+.sgqrev *{box-sizing:border-box}
+.sgqrev-header{display:flex;justify-content:space-between;gap:18px;align-items:start;flex-wrap:wrap;margin:0 0 21px}
+.sgqrev-header h1{font-size:clamp(25px,3vw,35px);letter-spacing:-.03em;margin:4px 0 8px;line-height:1.13}
+.sgqrev-header p{font-size:14px;line-height:1.55;color:#66776e;margin:0;max-width:780px}
+.sgqrev-eyebrow{font-size:11px;color:#20784b;letter-spacing:.085em;font-weight:850}
+.sgqrev-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:20px}
+.sgqrev-tab{display:grid;grid-template-columns:1fr auto;gap:7px 8px;min-width:0;background:white;border:1px solid #dce8e1;border-radius:14px;text-decoration:none;color:#244733;padding:18px 16px;box-shadow:0 4px 13px rgba(10,52,33,.035)}
+.sgqrev-tab .sgqrev-tab-name{font-weight:790;font-size:13px;line-height:1.35}
+.sgqrev-tab strong{font-size:25px;line-height:1;font-variant-numeric:tabular-nums;color:#24794e}
+.sgqrev-tab small{grid-column:1/-1;color:#708076;font-size:11px;line-height:1.45}
+.sgqrev-tab:hover{background:#f5faf7;border-color:#92bfa5}
+.sgqrev-tab.is-current{border-color:#67ab84;background:#e9f5ee;box-shadow:inset 3px 0 #278451}
+.sgqrev-search{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:white;border:1px solid #deebe2;border-radius:13px;padding:14px 16px;margin-bottom:22px}
+.sgqrev-search label{font-size:12px;font-weight:750;display:grid;gap:6px;flex:1 1 290px;color:#375849}
+.sgqrev-search input{min-height:42px;border-radius:9px;border:1px solid #c9d9ce;padding:9px 12px;background:white;color:#193127;max-width:none;width:100%;font-size:14px}
+.sgqrev-search .btn{min-height:42px}
+.sgqrev-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 12px}
+.sgqrev-list-head h2{font-size:19px;margin:0 0 5px;letter-spacing:-.02em}
+.sgqrev-list-head p{font-size:12px;color:#67786e;line-height:1.45;margin:0}
+.sgqrev-list-head>span{color:#708078;font-size:12px}
+.sgqrev-list{display:grid;gap:11px}
+.sgqrev-item{display:flex;align-items:center;justify-content:space-between;gap:17px;padding:19px 20px;background:#fff;border:1px solid #dfe9e2;border-radius:15px;min-width:0;box-shadow:0 4px 14px rgba(10,53,31,.04)}
+.sgqrev-item-main{flex:1;min-width:0;overflow-wrap:anywhere}
+.sgqrev-item-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.sgqrev-code{font-size:12px;font-weight:850;color:#24603e}
+.sgqrev-version{font-size:12px;font-weight:760;color:#627368}
+.sgqrev-status{border-radius:8px;padding:4px 8px;font-size:11px;font-weight:770;line-height:1.15}
+.sgqrev-status.is-pending{background:#fff2d9;color:#855913}
+.sgqrev-status.is-draft{background:#e9f0fa;color:#3c6194}
+.sgqrev-status.is-approved{background:#e7f5ea;color:#216646}
+.sgqrev-status.is-muted{background:#eff2f0;color:#54625b}
+.sgqrev-item h3{font-size:16px;line-height:1.35;margin:0 0 9px;font-weight:800}
+.sgqrev-meta{font-size:12px;line-height:1.5;color:#68796f;margin:2px 0}
+.sgqrev-attention{font-size:12px;font-weight:760;color:#88621b;margin:8px 0 0}
+.sgqrev-open{white-space:nowrap;flex-shrink:0}
+.sgqrev-empty{border:1px dashed #b8d5c4;background:#fff;border-radius:14px;padding:28px}
+.sgqrev-empty strong{font-size:15px}.sgqrev-empty p{margin:8px 0 0;color:#697b70;font-size:13px}
+.sgqrev-pagination{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:21px 0}
+.sgqrev-pagination span{color:#627369;font-size:12px;margin-right:auto}
+.sgqrev-notice{font-size:12px;color:#68776f;line-height:1.5;padding-top:12px}
+.sgqrev :focus-visible{outline:3px solid #6aafcf;outline-offset:2px}
+@media(max-width:1080px){.sgqrev-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sgqrev-item{flex-direction:column;align-items:stretch}.sgqrev-open{align-self:flex-start}.sgqrev-header>.btn{width:100%;text-align:center}}
+@media(max-width:520px){.sgqrev-tabs{grid-template-columns:1fr}.sgqrev-item{padding:16px}.sgqrev-search .btn{width:100%;justify-content:center}}

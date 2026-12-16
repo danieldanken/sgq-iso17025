@@ -1,0 +1,154 @@
+/* SGQIA · Precisão + Fluxo · Onda 5 — alinhamento real e fichas operacionais
+   Base: SGQIA 0.9.8.60 + Onda 4 instalada. Estilo isolado; não altera estados ou permissões. */
+:root { --sgq5-ink:#173c2e; --sgq5-sub:#566f62; --sgq5-edge:#dce7df;
+ --sgq5-tint:#f5f9f6; --sgq5-accent:#24734f; --sgq5-radius:13px;
+ --sgq5-shadow:0 4px 14px rgba(24,57,40,.035); }
+/* Ficha documental: origem do desalinhamento = padding do DETAILS externo,
+   não o align-items do SUMMARY. Remover recuo herdado, dar área clicável integral. */
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details {
+  box-sizing:border-box!important;display:block!important;
+  margin:10px 0!important;padding:0!important;
+  border:1px solid var(--sgq5-edge)!important;border-radius:11px!important;
+  background:#fff!important;overflow:hidden!important;
+  text-align:left!important;text-indent:0!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary {
+  box-sizing:border-box!important;display:flex!important;position:relative!important;
+  align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  width:100%!important;max-width:none!important;min-height:48px!important;
+  padding:13px 16px!important;margin:0!important;border:0!important;
+  background:#f9fcfa!important;float:none!important;vertical-align:middle!important;
+  font-size:13px!important;line-height:1.4!important;font-weight:700!important;
+  color:var(--sgq5-ink)!important;list-style:none!important;cursor:pointer!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary::-webkit-details-marker {display:none!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary::marker {content:""!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary > span:first-child {
+  min-width:0;max-width:100%;margin:0!important;line-height:1.4!important;
+  align-self:center!important;vertical-align:middle!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary:focus-visible {
+  outline:3px solid #66a887!important;outline-offset:-3px!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details[open] > summary {
+  background:#f1f8f3!important;border-bottom:1px solid var(--sgq5-edge)!important;
+  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;
+}
+/* CSS arrow for pure-text summaries; preserve the arrow span already in others. */
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details:not(.sgqux-action-expander) > summary::after {
+  content:"⌄"!important;flex:0 0 18px;display:inline-flex!important;align-items:center;
+  justify-content:center;font-size:17px!important;color:#527764;margin-left:auto!important;
+  line-height:1!important;position:static!important;transform:none!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details:not(.sgqux-action-expander)[open] > summary::after {transform:rotate(180deg)!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details.sgqux-action-expander > summary::after {display:none!important;content:none!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details.sgqux-action-expander > summary .sgqux-accordion-chevron {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:18px!important;min-width:18px!important;height:20px!important;
+  line-height:1!important;position:static!important;margin:0!important;transform:none!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details.sgqux-action-expander[open] > summary .sgqux-accordion-chevron {transform:rotate(180deg)!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > :not(summary) {
+  box-sizing:border-box!important;margin:0!important;padding:15px 17px!important;
+  border-radius:0!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > .form-grid,
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > form {gap:14px!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > .assignment + .assignment{border-top:1px solid #edf1ee!important}
+.platform-content .sgq3-doc-view :is(.sgqd-distribution-body,.sgqd-admin-body){min-width:0}
+.platform-content .sgq3-doc-view :is(#doc-distribution,#document-admin) {padding:0!important;}
+/* Column rhythm shared by the three technical detail views. */
+.platform-content .sgq5-detail{--sgq5-surface:#fff;color:var(--sgq5-ink)}
+.platform-content .sgq5-detail :is(.sgqrd-head,.sgqp-person-head,.sgqe-heading){
+  align-items:start;gap:16px;padding:0 0 20px;margin-bottom:18px;border-bottom:1px solid var(--sgq5-edge)}
+.platform-content .sgq5-detail :is(h1,h2,h3){letter-spacing:-.014em;line-height:1.3}
+.platform-content .sgq5-detail h1{font-size:clamp(23px,2vw,30px)!important;font-weight:750!important;color:var(--sgq5-ink)}
+.platform-content .sgq5-detail :is(.sgqrd-title-area>p,.sgqp-person-head>div>p,.sgqe-heading>div>p){
+  color:var(--sgq5-sub);font-size:13px!important;line-height:1.5;max-width:78ch}
+.platform-content .sgq5-detail :is(.sgqrd-state-item,.sgqp-person-metrics>div,.sgqe-metadata>div){
+  background:#fff;border:1px solid var(--sgq5-edge);border-radius:11px;box-shadow:var(--sgq5-shadow);
+  min-width:0;padding:15px!important;text-align:left}
+.platform-content .sgq5-detail :is(.sgqrd-state-item,.sgqp-person-metrics>div,.sgqe-metadata>div) :is(span,small){
+  display:block;font-size:12px!important;color:var(--sgq5-sub)!important;line-height:1.4}
+.platform-content .sgq5-detail :is(.sgqrd-state-item,.sgqp-person-metrics>div,.sgqe-metadata>div)>strong{
+  display:block;color:var(--sgq5-ink);font-size:18px!important;line-height:1.35;font-weight:750}
+.platform-content .sgq5-detail :is(.sgqrd-pane,.sgqp-pane,.sgqe-panel,.sgq44-focus,.sgq41-workarea){
+  background:#fff;border:1px solid var(--sgq5-edge)!important;border-radius:14px!important;
+  box-shadow:var(--sgq5-shadow)!important;min-width:0}
+.platform-content .sgq5-detail :is(.sgqrd-pane,.sgqp-pane,.sgqe-panel,.sgq44-focus) :is(.panel-head,.sgqe-panel-heading){
+  border-bottom:1px solid #e7eeea;padding-bottom:13px;margin-bottom:16px;gap:12px}
+.platform-content .sgq5-detail :is(.sgqrd-pane,.sgqp-pane,.sgqe-panel) :is(h2,.panel-head h2,.sgqe-panel-heading h2){
+  font-size:17px!important;color:var(--sgq5-ink);font-weight:750!important;margin-top:0}
+.platform-content .sgq5-detail :is(.sgqrd-pane,.sgqp-pane,.sgqe-panel) :is(.muted,.sgqe-tip,.sgqe-sm,.panel-head p){
+  font-size:12.5px;line-height:1.5;color:var(--sgq5-sub)}
+/* Records: horizontal compact navigation, clear selected state, avoid 5 tall action cards. */
+.platform-content .sgq5-record-detail .sgq5-action-tabs{
+  display:flex!important;flex-flow:row wrap!important;align-items:stretch;gap:8px!important;
+  border-bottom:1px solid var(--sgq5-edge);padding:0 0 16px;margin:18px 0!important}
+.platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action{
+  width:auto!important;flex:0 1 auto!important;min-width:150px;min-height:48px!important;
+  box-shadow:none!important;padding:10px 13px!important;gap:9px!important;
+  border:1px solid var(--sgq5-edge)!important;border-radius:10px!important;
+  background:#fff!important;display:flex!important;align-items:center!important}
+.platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action-icon{flex:0 0 auto;font-size:16px}
+.platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action-copy strong{font-size:12.5px!important;font-weight:700!important;line-height:1.25}
+.platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action-copy small{display:none!important}
+.platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action:is(.active,[aria-current="page"]){
+  background:#eaf4ed!important;border-color:#7fb696!important;color:#174f32!important}
+.platform-content .sgq5-record-detail .sgqrd-pane{padding:clamp(16px,2vw,24px)!important}
+.platform-content .sgq5-record-detail :is(.sgqrd-pane,.sgqrd-info) table{
+  width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.platform-content .sgq5-record-detail table th{background:#f1f6f2!important;color:#355d47!important;font-weight:700!important}
+.platform-content .sgq5-record-detail table :is(th,td){padding:11px 12px!important;border-bottom:1px solid #e6eee7!important;text-align:left;vertical-align:top}
+.platform-content .sgq5-record-detail table tbody tr:nth-child(even){background:#fbfdfb}
+/* Personnel: work-first, stable activity rows, unobtrusive secondary administration. */
+.platform-content .sgq5-person-detail .sgq5-primary-work{padding:clamp(16px,2vw,22px)!important;margin-bottom:16px}
+.platform-content .sgq5-person-detail .sgq44-focus-heading{margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #e7eee9}
+.platform-content .sgq5-person-detail .sgq44-focus-heading p{font-size:12.5px;line-height:1.5;color:var(--sgq5-sub);max-width:78ch}
+.platform-content .sgq5-person-detail .sgq44-activity{background:#fff;border:1px solid #dce8df;border-radius:10px;margin:8px 0;overflow:hidden}
+.platform-content .sgq5-person-detail .sgq44-activity > summary{padding:14px 16px!important;min-height:54px!important;line-height:1.4!important}
+.platform-content .sgq5-person-detail .sgqp-pane{padding:clamp(16px,2vw,23px)!important;margin:14px 0!important}
+.platform-content .sgq5-person-detail .sgq5-secondary-work{padding:0!important;overflow:hidden}
+.platform-content .sgq5-person-detail .sgq5-secondary-work>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px!important;
+  font-size:13px!important;font-weight:700;color:var(--sgq5-ink)!important;min-height:53px!important}
+.platform-content .sgq5-person-detail .sgq5-secondary-work[open]>summary{border-bottom:1px solid var(--sgq5-edge)}
+/* Equipment: strong status, separate control dates and evidence rows. */
+.platform-content .sgq5-equipment-detail .sgqe-panel{padding:clamp(17px,2vw,24px)!important;margin-bottom:14px!important}
+.platform-content .sgq5-equipment-detail .sgqe-statusline{align-items:center;gap:12px}
+.platform-content .sgq5-equipment-detail .sgqe-statusline h2{margin:0 0 8px}
+.platform-content .sgq5-equipment-detail .sgqe-state{padding:6px 10px!important;border-radius:20px;font-size:12px!important;font-weight:750}
+.platform-content .sgq5-equipment-detail .sgq5-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.platform-content .sgq5-equipment-detail .sgqe-panel :is(table,.sgqe-table){width:100%;border-collapse:separate;border-spacing:0}
+.platform-content .sgq5-equipment-detail .sgqe-panel :is(table,.sgqe-table) :is(th,td){padding:11px 12px;border-bottom:1px solid #e3ebe5;text-align:left}
+.platform-content .sgq5-equipment-detail .sgqe-panel table th{background:#f3f8f4;font-size:12px;color:#42644d}
+/* Shared accordion rows for technical modules; never hide forms or change open state. */
+.platform-content .sgq5-detail :is(.sgqp-inline-action,.sgq40-link-form,.sgq40-history,.sgqp-profile-admin,.sgqe-advanced,.sgq51-file-more,.sgq51-replace,.sgqrd-info){
+  box-sizing:border-box;max-width:100%;border:1px solid var(--sgq5-edge);border-radius:11px;background:#fff;
+  margin:10px 0;overflow:hidden;padding:0!important}
+.platform-content .sgq5-detail :is(.sgqp-inline-action,.sgq40-link-form,.sgq40-history,.sgqp-profile-admin,.sgqe-advanced,.sgq51-file-more,.sgq51-replace,.sgqrd-info)>summary{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px;min-height:48px;padding:13px 16px!important;margin:0!important;
+  background:#f9fcfa;font-size:13px!important;font-weight:700!important;line-height:1.4!important;
+  cursor:pointer;list-style:none!important}
+.platform-content .sgq5-detail :is(.sgqp-inline-action,.sgq40-link-form,.sgq40-history,.sgqp-profile-admin,.sgqe-advanced,.sgq51-file-more,.sgq51-replace,.sgqrd-info)>summary::-webkit-details-marker{display:none!important}
+.platform-content .sgq5-detail :is(.sgqp-inline-action,.sgq40-link-form,.sgq40-history,.sgqp-profile-admin,.sgqe-advanced,.sgq51-file-more,.sgq51-replace,.sgqrd-info)>summary:focus-visible{outline:3px solid #6aa585;outline-offset:-3px}
+.platform-content .sgq5-detail :is(.sgqp-inline-action,.sgq40-link-form,.sgq40-history,.sgqp-profile-admin,.sgqe-advanced,.sgq51-file-more,.sgq51-replace,.sgqrd-info)[open]>summary{border-bottom:1px solid var(--sgq5-edge);background:#f2f8f4}
+/* Responsive layout: no horizontal overflow; action labels wrap. */
+@media(max-width:980px){
+ .platform-content .sgq5-equipment-detail .sgq5-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action{flex:1 1 170px!important}
+}
+@media(max-width:680px){
+ .platform-content .sgq5-detail :is(.sgqrd-head,.sgqp-person-head,.sgqe-heading){display:block!important}
+ .platform-content .sgq5-record-detail .sgq5-action-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .platform-content .sgq5-record-detail .sgq5-action-tabs .sgqrd-action{min-width:0!important;padding:10px!important}
+ .platform-content .sgq5-equipment-detail .sgq5-facts{grid-template-columns:minmax(0,1fr)}
+ .platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary{padding:12px 13px!important;min-height:46px!important}
+}
+@media(prefers-reduced-motion:reduce){.platform-content .sgq5-detail *, .platform-content .sgq3-doc-view details.section-details.lean-inside-details>*{transition:none!important}}
+/* Prevent long technical values from widening the detail layout on mobile. */
+.platform-content .sgq5-detail{min-width:0!important;max-width:100%;overflow-wrap:anywhere}
+.platform-content .sgq5-equipment-detail :is(.sgqe-panel,.sgqe-metadata,.sgqe-heading){min-width:0;max-width:100%}
+.platform-content .sgq5-equipment-detail .sgqe-panel:has(table){overflow-x:auto}
+@media(max-width:680px){.platform-content:has(.sgq5-detail){min-width:0!important}}

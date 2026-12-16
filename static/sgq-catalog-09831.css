@@ -1,0 +1,40 @@
+/* SGQIA 0.9.8.31 — consultas uniformes de Documentos e Registros.
+   Nao altera formularios de criacao, seguranca ou regras de permissao. */
+.sgqcat{max-width:1180px;margin:0 auto;color:var(--text,#1a2b32);font-size:14px}
+.sgqcat *, .sgqcat-filters *, .sgqcat-quick *{box-sizing:border-box}
+.sgqcat-head{display:flex;justify-content:space-between;align-items:start;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.sgqcat-head h1{font-size:clamp(25px,3vw,34px);line-height:1.15;letter-spacing:-.025em;margin:2px 0 7px}
+.sgqcat-head p{color:var(--muted,#677781);font-size:14px;line-height:1.55;margin:0;max-width:760px}
+.sgqcat-eyebrow{font-size:11px;color:#217353;font-weight:850;letter-spacing:.085em;text-transform:uppercase}
+.sgqcat-switch{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 17px}
+.sgqcat-switch a,.sgqcat-quick a{border:1px solid #d8e5de;border-radius:11px;background:#fff;padding:10px 14px;color:#2e5142;text-decoration:none;font-weight:730;font-size:13px;line-height:1.3}
+.sgqcat-switch a.selected,.sgqcat-quick a.selected{background:#e5f4eb;border-color:#92c7a9;color:#146442}
+.sgqcat-switch a:hover,.sgqcat-quick a:hover{background:#f1f9f4;border-color:#8cbea0}
+.sgqcat-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:17px 0 13px;padding:18px;background:#fff;border:1px solid #dce7e1;border-radius:16px;box-shadow:0 3px 14px rgba(13,41,30,.035)}
+.sgqcat-filters label{display:grid;gap:6px;flex:1 1 170px;min-width:0;font-weight:760;font-size:12px;color:#365447}
+.sgqcat-filters label.sgqcat-search{flex:2 1 270px}
+.sgqcat-filters input,.sgqcat-filters select{min-height:44px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid #c9d9d1;background:#fff;color:#173228;font-size:14px;max-width:none}
+.sgqcat-filters .btn{min-height:44px;text-align:center;white-space:nowrap}
+.sgqcat-quick{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 24px}
+.sgqcat-quick a{font-size:12px;padding:8px 12px;border-radius:999px}
+.sgqcat-results{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:15px 0 11px}
+.sgqcat-results h2{font-size:19px;letter-spacing:-.025em;margin:0}
+.sgqcat-results span{color:var(--muted,#60717b);font-size:12px}
+.sgqcat-cards{display:grid;gap:11px;margin-bottom:28px}
+.sgqcat-card{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #dce7e1;border-radius:15px;padding:19px 21px;box-shadow:0 4px 15px rgba(14,52,35,.03);min-width:0}
+.sgqcat-card-main{min-width:0;flex:1;overflow-wrap:anywhere}
+.sgqcat-card-top{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:7px}
+.sgqcat-code{color:#27533f;font-weight:850;letter-spacing:.03em;font-size:12px}
+.sgqcat-tag{font-size:11px;font-weight:750;color:#216343;background:#e9f5ed;border-radius:9px;padding:3px 9px}
+.sgqcat-tag-warn{color:#865a12;background:#fff0d4}
+.sgqcat-card h3{font-size:16px;font-weight:790;line-height:1.4;margin:0 0 9px}
+.sgqcat-meta{display:flex;flex-wrap:wrap;gap:5px 17px;color:#65787a;font-size:12px}
+.sgqcat-card-button{flex-shrink:0;white-space:nowrap}
+.sgqcat-state{display:inline-block;background:#edf5f0;color:#286549;border-radius:9px;font-size:11px;font-weight:740;padding:4px 9px;margin-top:10px}
+.sgqcat-notice{font-size:12px;font-weight:700;color:#795a1a;margin:9px 0 0}
+.sgqcat-empty{display:flex;align-items:flex-start;flex-direction:column;gap:8px;background:#fff;border:1px dashed #c4d6cc;border-radius:16px;padding:28px}
+.sgqcat-empty span{color:#657779;font-size:13px}
+.sgqcat-help{padding:12px 16px;color:#365a46;background:#f0faf3;border-radius:10px;margin:13px 0 0;font-size:13px;overflow-wrap:anywhere}
+.sgqcat :focus-visible,.sgqcat-filters :focus-visible,.sgqcat-quick :focus-visible{outline:3px solid #74b4d8;outline-offset:2px}
+@media(max-width:900px){.sgqcat-filters label{flex:1 1 210px}.sgqcat-card{align-items:stretch;flex-direction:column}.sgqcat-card-button{align-self:start}}
+@media(max-width:650px){.sgqcat-head>.btn,.sgqcat-filters .btn,.sgqcat-card-button{width:100%;text-align:center;justify-content:center}.sgqcat-filters label{flex-basis:100%}.sgqcat-card{padding:16px}.sgqcat-switch{display:grid;grid-template-columns:1fr}.sgqcat-switch a{text-align:center}}

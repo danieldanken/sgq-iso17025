@@ -1,0 +1,90 @@
+/* SGQIA .74 — Gestão de registros. Shared theme, one responsive content rail.
+   No visibility overrides on guided steps, permissions, or record detail panes. */
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope {
+ --r-ink:#23332d;--r-muted:#52625a;--r-line:#d5dfda;--r-accent:var(--client-primary,#17664f);--r-soft:var(--client-soft,#eef6f1);
+ max-width:1368px!important;width:100%;box-sizing:border-box;min-width:0;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope > :is(.sgqr,.sgqrd,.sgqo,.sgqfr,.sgq69-module-header,.sgq74-record-tiles){width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0;box-sizing:border-box}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-record-tiles{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:0 0 20px!important;margin:0 0 24px!important;border-bottom:1px solid var(--r-line)}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq69-module-header h1{font-size:28px;line-height:1.25}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgq74-page-head,.sgqrd-head,.sgqo-head,.sgqfr-heading){display:flex;align-items:flex-start;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;border:0!important;border-bottom:1px solid var(--r-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0 0 16px!important;margin:0 0 20px!important;min-width:0;width:100%;box-sizing:border-box}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgq74-page-head,.sgqrd-head,.sgqo-head,.sgqfr-heading)>div:first-child{flex:1 1 300px;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgq74-page-head h2,.sgqr-heading,.sgqrd-head h1,.sgqo-head h1,.sgqfr-heading h1){font-size:25px!important;line-height:1.26!important;letter-spacing:-.02em;margin:0 0 6px!important;overflow-wrap:anywhere;color:var(--r-ink)}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgq74-page-head p,.sgqr-lead,.sgqrd-head p,.sgqo-head p,.sgqfr-heading p,.sgq51-head p,.sgqr-admin-card p,.sgqo-note,.sgqfr-note,.sgq6-footnote){max-width:none!important;width:auto!important;line-height:1.6!important;font-size:14px!important;white-space:normal;overflow-wrap:break-word;text-wrap:pretty;color:var(--r-muted)}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgq74-page-head p,.sgqrd-head p,.sgqo-head p,.sgqfr-heading p){margin:4px 0 0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqrd-eyebrow,.sgqfr-kicker,.sgqfr-breadcrumb,.sgqr-back,.sgqo-back){color:var(--r-muted)!important;font-size:13px!important;letter-spacing:0!important;line-height:1.5!important;text-transform:none!important;margin-bottom:12px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-section-heading,.sgqcat-results h2,.sgqrd h3,.sgqo h2,.sgqfr-card h2,.sgqr-form-step h2,.sgqr-admin-card h2,.sgq74-overview h3){font-size:19px!important;line-height:1.35;letter-spacing:-.01em;margin-top:0!important;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqcat-filters,.sgqr-form,.sgqr-admin-card,.sgqr-disclosure,.sgqr-empty,.sgqrd-pane .card,.sgqfr-card,.sgqo-form,.sgqo-policy-list,.sgqrc-retention,.sgqfr-summary,.sgqrd-state){width:100%;max-width:none!important;min-width:0;box-sizing:border-box;border-radius:8px!important;box-shadow:none!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqcat-filters,.sgqr-form,.sgqr-admin-card,.sgqrd-pane .card,.sgqfr-card,.sgqo-form,.sgqrc-retention){background:#fff;border:1px solid var(--r-line);padding:20px!important;margin:0 0 16px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqcat-filters{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqcat-filters label{flex:1 1 170px;min-width:0;max-width:100%;margin:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqcat-filters .sgqcat-search{flex:2 1 250px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqcat-quick,.sgqrc-consult-shortcuts,.sgq74-row-actions){display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqcat-quick a.selected{background:var(--r-soft)!important;border-color:var(--r-accent)!important;color:var(--r-accent)!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqcat-quick a,.sgqrc-consult-shortcuts a){font-size:13px;line-height:1.45}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqcat-results{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+.sgq74-table-wrap{width:100%;min-width:0;max-width:100%;overflow:auto;border:1px solid #d5dfda;border-radius:8px;background:#fff;box-sizing:border-box;margin:12px 0 20px}
+.sgq74-table{border-collapse:collapse;width:100%;min-width:680px;font-size:14px;line-height:1.5;text-align:left;color:#23332d;table-layout:auto}
+.sgq74-table :is(th,td){padding:12px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #e1e8e4;overflow-wrap:anywhere}
+.sgq74-table th{font-size:12px;letter-spacing:.025em;color:#46584e;background:#f1f5f2;font-weight:700;white-space:normal}
+.sgq74-table tr:last-child td{border-bottom:0}.sgq74-table tbody tr:hover{background:var(--client-soft,#eef6f1)}
+.sgq74-table td:first-child{width:13%}.sgq74-table td:nth-child(2){min-width:180px}.sgq74-table td:last-child{width:1%;white-space:nowrap}.sgq74-date{white-space:nowrap}.sgq74-status{display:inline-block;font-size:12px;line-height:1.45;color:#42554a;background:#f0f4f1;padding:5px 8px;border-radius:5px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metrics,.sgqo-metrics,.sgqrc-retention-metrics,.sgqrd-state,.sgqfr-summary){display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0!important;border:1px solid var(--r-line);border-radius:8px!important;background:#fff;margin:0 0 20px!important;overflow:hidden;padding:0!important;box-shadow:none!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metric,.sgqo-metric,.sgqrc-retention-metric,.sgqrd-state-item,.sgqfr-summary>div){display:flex;flex-direction:column;gap:4px;align-items:flex-start;justify-content:center;min-width:0;padding:16px!important;min-height:78px;border:0!important;border-right:1px solid var(--r-line)!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important;background:transparent;white-space:normal;color:var(--r-ink)}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metric,.sgqo-metric,.sgqrc-retention-metric,.sgqrd-state-item,.sgqfr-summary>div):last-child{border-right:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metric,.sgqo-metric,.sgqrc-retention-metric,.sgqrd-state-item,.sgqfr-summary>div) strong{font-size:22px!important;line-height:1.3;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metric,.sgqo-metric,.sgqrc-retention-metric,.sgqrd-state-item,.sgqfr-summary>div) span{font-size:13px!important;line-height:1.5;color:var(--r-muted)}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqr-metric.selected{background:var(--r-soft)!important;box-shadow:inset 0 -3px var(--r-accent)!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrc-retention-metrics{margin-bottom:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrc-retention h3{margin:0 0 14px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-admin-card,.sgqo-policy,.sgq51-file,.sgqrd-head,.sgqfr-list-head){min-width:0;gap:12px 16px;flex-wrap:wrap;align-items:flex-start}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-admin-card,.sgqo-policy)>div:first-child{flex:1 1 260px;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqo-actions,.sgqrd-actions){display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:0 0 20px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqo-action,.sgqrd-action){min-width:0;min-height:0!important;padding:12px!important;border-radius:8px!important;box-shadow:none!important;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqo-action b{margin-top:8px!important;padding:0!important;font-size:13px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqrd-action-icon,.sgqo-action-icon,.sgq51-file-icon){color:var(--r-accent)!important;background:var(--r-soft)!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr,.sgqrd,.sgqo,.sgqfr) :is(.btn,button){min-height:40px;max-width:100%;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:break-word;box-sizing:border-box}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr,.sgqrd,.sgqo,.sgqfr) .btn.small{min-height:34px;padding:7px 10px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr,.sgqrd,.sgqo,.sgqfr) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){min-width:0;max-width:100%;min-height:42px;font-size:14px;box-sizing:border-box}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-fields,.sgqfr-grid,.sgqo-form-grid,.form-grid){gap:14px;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr,.sgqrd,.sgqo,.sgqfr) label{min-width:0;max-width:100%;font-size:13px;line-height:1.5}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqrd-pane .card,.sgqfr-card) :is(p,.muted,small){max-width:none;overflow-wrap:anywhere;line-height:1.55}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-pane .card{overflow-x:auto}
+.platform-layout.sgq-clean-shell .platform-content :is(.sgqfr,.sgqr) [hidden]{display:none!important}
+.sgq74-origin-grid{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);gap:12px;overflow-wrap:anywhere}.sgq74-origin-grid dd{margin:0}
+/* Form records reached from Control Documental retain its actual security context. */
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope > .sgqfr{width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqfr :is(.sgqfr-heading p,.sgqfr-card-head p){max-width:none!important;line-height:1.6;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content .sgqfr :is(.sgqfr-heading,.sgqfr-card){min-width:0;border-radius:8px;box-shadow:none}
+.platform-layout.sgq-clean-shell .platform-content .sgqfr .sgqfr-kicker{color:#52625a!important;font-size:13px;letter-spacing:0;text-transform:none;line-height:1.5}
+.platform-layout.sgq-clean-shell .platform-content .sgqfr .sgqfr-table-wrap{max-width:100%;overflow:auto}
+@media(max-width:760px){
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-record-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq69-module-header h1{font-size:23px}
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgq74-page-head h2,.sgqr-heading,.sgqrd-head h1,.sgqo-head h1,.sgqfr-heading h1){font-size:22px!important}
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metrics,.sgqo-metrics,.sgqrc-retention-metrics,.sgqrd-state,.sgqfr-summary,.sgqr-fields,.sgqfr-grid,.sgqo-form-grid,.form-grid,.sgqo-actions,.sgqrd-actions){grid-template-columns:minmax(0,1fr)!important}
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-metric,.sgqo-metric,.sgqrc-retention-metric,.sgqrd-state-item,.sgqfr-summary>div){border-right:0!important;border-bottom:1px solid var(--r-line)!important;min-height:60px}
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope :is(.sgqr-form,.sgqrd-pane .card,.sgqfr-card,.sgqo-form,.sgqr-admin-card,.sgqcat-filters){padding:14px!important}
+ .platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq51-file-controls{justify-content:flex-start;max-width:100%;min-width:0}
+ .sgq74-origin-grid{grid-template-columns:minmax(0,1fr);gap:5px}.sgq74-origin-grid dt{font-weight:650}.sgq74-origin-grid dd{margin-bottom:10px}
+}
+/* Final column sizing: keep words and action labels intact, with local table scroll. */
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table :is(th,td){overflow-wrap:break-word;word-break:normal}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td:first-child{width:auto;min-width:100px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td:nth-child(2){min-width:200px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td:nth-child(3){min-width:120px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td:last-child{width:1%;min-width:126px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td:last-child .btn{white-space:nowrap!important;max-width:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td .sgq74-status{min-width:100px}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-actions.sgq5-action-tabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(174px,1fr))!important;gap:8px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-actions .sgqrd-action{width:100%!important;min-width:0!important;min-height:62px!important;box-sizing:border-box;justify-content:flex-start;padding:10px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-actions .sgqrd-action-copy strong{overflow-wrap:break-word;word-break:normal;line-height:1.4}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-actions .sgqrd-action-arrow{display:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-actions .sgqrd-action[aria-current=location]{background:var(--r-soft)!important;border-color:var(--r-accent)!important;box-shadow:inset 0 -2px var(--r-accent)!important}
+@media(max-width:760px){.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgqrd-actions.sgq5-action-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+/* .75: compact form actions, without redundant back link. */
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq75-form-actions{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-start;min-width:max-content}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq75-form-actions .btn{min-height:32px!important;height:auto!important;padding:5px 9px!important;font-size:12px!important;line-height:1.35!important;white-space:nowrap!important;margin:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table td:has(.sgq75-form-actions){width:1%;vertical-align:middle!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq74-record-scope .sgq74-table tr:has(.sgq75-form-actions) td{vertical-align:middle!important}

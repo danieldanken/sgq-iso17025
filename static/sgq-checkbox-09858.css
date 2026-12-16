@@ -1,0 +1,46 @@
+/* SGQIA v0.9.8.58 — tratamento consistente para caixas de seleção.
+   Carregado POR ÚLTIMO em base.html para neutralizar os campos genéricos
+   (width:100%; min-height:43px; padding:11px), sem alterar outros inputs.
+   Os controles especiais de Equipamentos/Funções mantêm seus ajustes próprios. */
+input[type="checkbox"] {
+  -webkit-appearance: checkbox !important;
+  appearance: auto !important;
+  display: inline-block !important;
+  position: static !important;
+  box-sizing: border-box !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  flex: 0 0 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  vertical-align: middle;
+  accent-color: var(--client-primary, var(--accent, #1f6b4f));
+  cursor: pointer;
+}
+/* Alinhar caixa com o início do texto nas confirmações, inclusive no celular. */
+label.ux-check,
+label.check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+label.ux-check > input[type="checkbox"],
+label.check > input[type="checkbox"],
+.sgq45-check > input[type="checkbox"] {
+  align-self: flex-start;
+  margin-top: 1px !important;
+}
+/* Grupos de seleção de modelos de função devem continuar compactos. */
+.sgqf-choice > input[type="checkbox"] { align-self: flex-start; margin-top: 2px !important; }
+/* Checkboxes em listas, tabelas e formulários não devem esticar colunas. */
+td input[type="checkbox"], th input[type="checkbox"],
+.sgqe-flags input[type="checkbox"] { vertical-align: middle; }

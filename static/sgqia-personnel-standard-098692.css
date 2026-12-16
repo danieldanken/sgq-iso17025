@@ -1,0 +1,183 @@
+/* SGQIA: escala tipográfica e espaçamento compartilhados no módulo Pessoal.
+   Não modifica visibilidade, permissões, ordem dos formulários ou regras de negócio. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope{
+ --sgqp-ink:#23332d;--sgqp-muted:#52625a;--sgqp-line:#d5dfda;--sgqp-accent:var(--client-primary,#17664f);
+ --sgqp-font:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+ font-family:var(--sgqp-font);font-size:14px;line-height:1.55;color:var(--sgqp-ink);
+ width:min(100%,1440px);max-width:1440px;padding:26px clamp(18px,2.5vw,36px) 42px;box-sizing:border-box;
+}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa,.sgqf,.sgq45-training,.sgq5-person-detail,.sgq68v-personnel){width:100%;max-width:none;margin-inline:0;min-width:0;font-family:inherit;font-size:14px;line-height:1.55}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(h1,h2,h3,h4){font-family:inherit;color:var(--sgqp-ink);letter-spacing:-.015em;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope h1{font-size:25px;line-height:1.25;font-weight:700;margin:0 0 6px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope h2{font-size:19px;line-height:1.35;font-weight:650;margin:0 0 8px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope h3{font-size:16px;line-height:1.4;font-weight:650}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(small,.muted,.text-muted,.sgq45-help,.sgq44-note){font-size:13px;line-height:1.5}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq-module-eyebrow,.sgqa-eyebrow,.sgqf-eyebrow,.sgq44-eyebrow,.sgq68v-kicker){font-size:11px;letter-spacing:.06em;line-height:1.4;color:var(--sgqp-accent)}
+/* Persistent navigation, clear active selection, equal hit areas. */
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-module-header{margin:0 0 14px;padding:0;background:transparent;border:0;box-shadow:none}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-module-header h1{font-size:28px;line-height:1.25;margin:0 0 4px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-module-header p{font-size:14px;color:var(--sgqp-muted);margin:0}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:0 0 20px;margin:0 0 24px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles .sgq69-tile{font-family:inherit;font-size:13px;line-height:1.35;font-weight:650;min-height:94px;padding:12px 8px;gap:9px;border-radius:8px;overflow-wrap:anywhere}
+/* Same heading baseline on each working page; eliminate decorative nested header boxes. */
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq68v-heading,.sgqa-heading,.sgqf-heading,.sgq45-title,.sgqp-person-head,.page-head){background:transparent;border:0;border-radius:0;box-shadow:none;padding:0 0 16px;margin:0 0 18px;border-bottom:1px solid var(--sgqp-line);min-width:0;gap:16px;align-items:flex-start}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq68v-heading,.sgqa-heading,.sgqf-heading,.sgq45-title,.sgqp-person-head,.page-head) p{font-size:14px;color:var(--sgqp-muted);margin:5px 0 0;max-width:85ch}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-heading,.sgqf-heading,.sgq45-title) .sgq-module-eyebrow,.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-eyebrow,.sgqf-eyebrow){display:none}
+/* Operational sections and lists: one surface per section, no decorative shadow. */
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.panel,.sgqa-body,.sgqa-form,.sgqf-panel,.sgq44-focus,.sgqfr-profile){border:1px solid var(--sgqp-line);border-radius:8px;background:#fff;box-shadow:none;padding:20px;min-width:0;max-width:100%;box-sizing:border-box}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.panel-head,.sgqa-section-head,.sgqf-panel-head,.sgq44-focus-heading){gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--sgqp-line)}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.panel-head,.sgqa-section-head,.sgqf-panel-head) p{margin:4px 0 0;font-size:14px;color:var(--sgqp-muted)}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-overview,.sgqf-summary,.sgq45-stats,.sgqp-person-metrics){gap:12px;margin:0 0 20px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-stat,.sgqf-summary>div,.sgq45-stats>div,.sgqp-person-metrics>div){border-radius:8px;box-shadow:none;padding:12px 16px;min-width:0}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-stat,.sgqf-summary>div,.sgq45-stats>div,.sgqp-person-metrics>div)>strong{font-size:24px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-stat,.sgqf-summary>div,.sgq45-stats>div,.sgqp-person-metrics>div)>:is(span,small){font-size:13px;line-height:1.45}
+/* Secondary module actions use a common compact style. Preserve the selected state. */
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-actions,.sgqf-actions,.sgqp-person-actions){gap:10px;margin:0 0 20px;padding:0;border:0;background:transparent;box-shadow:none}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action){border:1px solid var(--sgqp-line);border-radius:8px;padding:14px;box-shadow:none;min-width:0;color:var(--sgqp-ink);background:#fff;line-height:1.45;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action):hover{border-color:var(--sgqp-accent);background:var(--client-soft,#eef6f1)}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action).is-selected{border-color:var(--sgqp-accent);background:var(--client-soft,#eef6f1);box-shadow:inset 0 -3px 0 var(--sgqp-accent)}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action) strong{font-size:14px;font-weight:650;line-height:1.4}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-action-icon,.sgqf-action-icon,.sgqp-person-action>span){color:var(--sgqp-accent);font-size:23px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-action-link,.sgqf-go,.sgqp-person-action em){font-size:13px;color:var(--sgqp-accent);font-style:normal}
+/* Common controls, including older custom button classes. */
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.btn,.sgqa-button,.sgqf-top-button,.sgq44-primary,.sgq41-action){font-family:inherit;font-size:14px;line-height:1.4;font-weight:650;min-height:40px;padding:9px 14px;border-radius:7px;white-space:normal;box-sizing:border-box;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .btn.small{font-size:13px;min-height:36px;padding:7px 11px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]),select,textarea){font-family:inherit;font-size:14px;line-height:1.5;min-height:42px;border:1px solid #aebdb5;border-radius:7px;padding:9px 12px;box-sizing:border-box;color:var(--sgqp-ink);min-width:0;max-width:100%;background:#fff}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope textarea{min-height:96px;resize:vertical}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(input[type=checkbox],input[type=radio]){accent-color:var(--sgqp-accent)}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope label{font-family:inherit;font-size:14px;font-weight:600;line-height:1.5;min-width:0}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.form-grid,.sgqa-form-grid,.sgqf-form-grid){gap:16px 20px;min-width:0}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq42-toolbar,.sgq45-search,.sgq47-pick-toolbar,.sgq69-table-tools){gap:12px;margin:0 0 16px;padding:12px 0;background:transparent;border:0;box-shadow:none;min-width:0}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq45-line,.lean-task,.sgq42-activity){gap:14px;padding:14px 0;border-radius:0;box-shadow:none;border:0;border-bottom:1px solid var(--sgqp-line);min-width:0}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq45-line,.lean-task,.sgq42-person-identity) strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope table{font-size:14px;line-height:1.5}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope table th{font-size:13px;line-height:1.4;text-transform:none;letter-spacing:0;font-weight:650;padding:12px 14px;background:#f0f4f2;color:#394b42}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope table td{font-size:14px;line-height:1.5;padding:13px 14px;vertical-align:middle}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq69-table-scroll,.sgqfr-table-wrap,.table-wrap){overflow-x:auto;max-width:100%}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq69-settings a,.sgq45-check,.sgqf-choice){border-radius:8px;padding:14px;box-shadow:none}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq45-check,.sgqf-choice) strong{font-size:14px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq45-training,.sgq45-form){gap:18px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq45-title,.sgqp-person-head){flex-wrap:wrap}
+@media(max-width:1250px){.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope{padding:18px 14px 32px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-module-header h1{font-size:24px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope h1{font-size:22px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px;padding-bottom:14px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles .sgq69-tile{min-height:76px;padding:10px 6px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.panel,.sgqa-body,.sgqa-form,.sgqf-panel,.sgq44-focus,.sgqfr-profile){padding:15px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-actions,.sgqf-actions,.sgqp-person-actions){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgqa-overview,.sgqf-summary,.sgq45-stats,.sgqp-person-metrics){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.form-grid.two,.sgqa-form-grid,.sgqf-form-grid){grid-template-columns:minmax(0,1fr)}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.form-grid.two,.sgqa-form-grid,.sgqf-form-grid) :is(.span2,.sgqa-wide){grid-column:1/-1}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(.sgq45-line,.lean-task,.sgq42-activity){flex-wrap:wrap}
+ .platform-layout.sgq-clean-shell .sgq69-personnel-scope :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]),select,textarea){font-size:16px}
+}
+/* Final overrides for legacy rules that used !important; only in this module. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq6-form-section,.sgqa-body,.sgq44-focus,.sgq41-workarea,.sgqp-pane,.sgqf-panel){box-shadow:none!important;border-radius:8px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqa-body>.sgqa-form{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-form>.panel{margin:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqa-stat-info{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-stat-info,.sgqf-confirm,.sgq47-doc-preview,.sgqa-info){border-radius:8px;box-shadow:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-title,.sgqa-heading,.sgqf-heading,.sgq68v-heading,.sgqp-person-head,.page-head) h1{font-size:25px!important;line-height:1.25!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq6-section-header,.sgqa-section-head,.sgqf-panel-head,.sgq44-focus-heading,.panel-head) h2{font-size:19px!important;line-height:1.35!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-form-foot{background:transparent;border:0;border-top:1px solid var(--sgqp-line);padding:16px 0 0;box-shadow:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq68v-personnel #sgq41-roster{padding:0!important;margin:0!important;border:0!important}
+@media(max-width:700px){.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-title,.sgqa-heading,.sgqf-heading,.sgq68v-heading,.sgqp-person-head,.page-head) h1{font-size:22px!important}}
+
+/* SGQIA 0.9.8.70 — acabamento responsivo do módulo.
+   Escopo restrito à área de Pessoal. Os limites antigos em ch não devem
+   restringir os textos dos cabeçalhos, especialmente quando há uma ação ao lado. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope {
+  --sgq70-section-gap:20px;--sgq70-pad:clamp(16px,2vw,24px);
+  --sgq70-heading-gap:6px;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(h1,h2,h3,h4,p){
+  word-break:normal;overflow-wrap:break-word;hyphens:none;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq68v-heading,.sgqa-heading,.sgqf-heading,.sgq45-title,.sgqp-person-head,.page-head,.panel-head,.sgqa-section-head,.sgqf-panel-head,.sgq44-focus-heading,.sgq39-section-heading,.sgq6-section-header){
+  gap:12px 20px;min-width:0;align-items:flex-start;flex-wrap:wrap;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq68v-heading,.sgqa-heading,.sgqf-heading,.sgq45-title,.page-head,.panel-head,.sgqa-section-head,.sgqf-panel-head,.sgq44-focus-heading,.sgq39-section-heading,.sgq6-section-header)>div:first-child{
+  flex:1 1 360px;min-width:0;max-width:100%;width:auto;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq68v-heading,.sgqa-heading,.sgqf-heading,.sgq45-title,.sgqp-person-head,.page-head,.panel-head,.sgqa-section-head,.sgqf-panel-head,.sgq44-focus-heading,.sgq39-section-heading,.sgq6-section-header) p{
+  width:auto!important;max-width:none!important;min-width:0;line-height:1.6!important;font-size:14px!important;
+  margin:var(--sgq70-heading-gap) 0 0!important;color:var(--sgqp-muted);white-space:normal;text-wrap:pretty;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq44-counter,.count-chip,.sgq39-counts,.sgq45-head-buttons,.page-actions){flex:0 0 auto;max-width:100%;align-self:flex-start}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq44-focus-heading,.panel-head,.sgqa-section-head,.sgqf-panel-head,.sgq39-section-heading) :is(h2,h3){margin:0!important}
+/* Cabeçalho da ficha: retorno isolado, identificação em bloco, métricas sem caixas avulsas. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-profile-back{display:block;margin:0 0 16px;padding:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-profile-back a{display:inline-flex;align-items:center;min-height:36px;padding:5px 0;font-size:14px;font-weight:650;color:var(--sgqp-accent);text-decoration:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-profile-back a:hover{text-decoration:underline}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq5-person-detail .sgqp-person-head{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(290px,auto);gap:18px 28px;align-items:center;
+ padding:0 0 20px!important;margin:0 0 22px!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--sgqp-line)!important;box-shadow:none!important;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-person-identity{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-person-identity .sgq-module-eyebrow{display:block;line-height:1.5!important;margin:0!important;font-size:11px;letter-spacing:.045em}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-person-identity h1{margin:0!important;line-height:1.25!important;font-size:26px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-person-identity p{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-status{margin-left:0;white-space:normal}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0!important;min-width:0;border:1px solid var(--sgqp-line);border-radius:8px;background:#fff;overflow:hidden}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics>div{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:12px 16px!important;text-align:center}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics>div+div{border-left:1px solid var(--sgqp-line)!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics>div>strong{font-size:22px!important;line-height:1.25!important;color:var(--sgqp-ink)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics>div>small{font-size:13px!important;line-height:1.4!important;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq44-focus-heading .sgq44-eyebrow{display:block;margin:0 0 6px!important;line-height:1.5}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-profile-empty{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;padding:14px 16px;font-size:14px;color:var(--sgqp-muted);background:var(--client-soft,#f2f7f4);border-radius:7px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-profile-empty>span{flex:1 1 220px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq44-note,.sgq45-disclaimer,.sgq45-help){max-width:none!important;font-size:13px!important;line-height:1.6!important;margin:14px 0 0}
+/* Superfícies e ritmo: seções sem sombras ou margens duplicadas em grades. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.panel,.sgqa-body,.sgqf-panel,.sgq44-focus,.sgq41-workarea,.sgqp-pane,.sgq45-panel){border-radius:8px!important;box-shadow:none!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-training,.sgq45-form){gap:var(--sgq70-section-gap)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-training>.panel{margin:0!important;padding:var(--sgq70-pad)!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-training>.sgq45-title{margin:0!important;padding-bottom:16px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-head-buttons{background:transparent;border:0;box-shadow:none;padding:0;gap:8px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-stats{gap:0;border:1px solid var(--sgqp-line);border-radius:8px;overflow:hidden;background:#fff;margin:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-stats>div{background:transparent;border:0;border-radius:0;box-shadow:none;padding:14px 18px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-stats>div+div{border-left:1px solid var(--sgqp-line)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-empty,.sgqp-pane .empty){padding:12px 0;margin:0!important;line-height:1.55;color:var(--sgqp-muted);font-size:14px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-line{background:transparent;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:13px 0!important;border:0!important;border-bottom:1px solid var(--sgqp-line)!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-line:last-child{border-bottom:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-line:hover{background:var(--client-soft,#f2f7f4)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-line small{font-size:13px;line-height:1.55;color:var(--sgqp-muted)}
+/* Ações de expansão explicitamente reconhecíveis, sem mudar o comportamento nativo. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq47-pending-details,.sgq45-panel,.sgq41-workarea,.sgqp-profile-admin)>summary{cursor:pointer;font-size:14px!important;line-height:1.5;min-height:44px;color:var(--sgqp-accent)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq47-pending-details>summary{padding:10px 12px;border:1px solid var(--sgqp-line);border-radius:7px;background:var(--client-soft,#f2f7f4);display:list-item;list-style:disclosure-closed inside}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq47-pending-details[open]>summary{list-style:disclosure-open inside;margin-bottom:8px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq47-pending-details>summary:hover{border-color:var(--sgqp-accent)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-panel,.sgq47-pending-details)>summary::-webkit-details-marker{color:var(--sgqp-accent)}
+/* Legibilidade e alinhamento nas demais telas. Não restringe linhas de formulários. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action){align-content:start;gap:6px;min-height:116px;word-break:normal;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action) small{font-size:13px;line-height:1.5}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action):hover{transform:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-form,.sgqa-form,.sgqf-form-grid,.sgqp-pane) label{line-height:1.5}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-form,.sgqa-form,.sgqf-form-grid,.sgqp-pane) label>:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){margin-top:5px}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq45-form-foot,.actions,.sgq45-search,.sgq47-pick-actions){align-items:center;gap:10px;flex-wrap:wrap}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-search{align-items:flex-end}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope table :is(th,td){word-break:normal;overflow-wrap:break-word;vertical-align:middle!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope table tbody tr:hover{background:var(--client-soft,#f2f7f4)}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq69-table-scroll,.sgqfr-table-wrap,.table-wrap){overscroll-behavior-x:contain}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--sgqp-accent);outline-offset:3px}
+@media(max-width:1050px){
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq5-person-detail .sgqp-person-head{grid-template-columns:minmax(0,1fr)}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics{max-width:100%}
+}
+@media(max-width:700px){
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope{--sgq70-section-gap:16px;--sgq70-pad:15px}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgq68v-heading,.sgqa-heading,.sgqf-heading,.sgq45-title,.page-head,.panel-head,.sgqa-section-head,.sgqf-panel-head,.sgq44-focus-heading,.sgq39-section-heading,.sgq6-section-header)>div:first-child{flex:1 1 auto;width:100%;max-width:100%}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-person-identity h1{font-size:23px!important}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics>div{padding:10px 5px!important}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgqp-person-metrics>div>small{font-size:12px!important}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-stats{grid-template-columns:minmax(0,1fr)}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-stats>div+div{border-left:0;border-top:1px solid var(--sgqp-line)}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq70-profile-empty .btn{width:100%}
+ .platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq45-search label{flex:1 1 100%;min-width:0}
+}
+@media(max-width:480px){
+ .platform-layout.sgq-clean-shell .platform-main:has(.sgq69-personnel-scope) .platform-topbar{gap:8px;min-width:0}
+ .platform-layout.sgq-clean-shell .platform-main:has(.sgq69-personnel-scope) .platform-topbar .client-name{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right;line-height:1.3}
+}

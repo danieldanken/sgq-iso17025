@@ -1,0 +1,189 @@
+/* SGQIA | Onda 1: fundacao visual Precisao + Fluxo | 2026-10-29
+   Aplicada por ultimo. Regras de apresentacao apenas; sem ocultar comandos/fluxos.
+   Paleta herdada de --client-primary quando disponivel. */
+:root{
+  --sgq1-ink:#18332b;--sgq1-ink-soft:#39574e;--sgq1-muted:#64776f;
+  --sgq1-line:#dde7e0;--sgq1-line-subtle:#eaf0eb;--sgq1-bg:#f5f8f6;
+  --sgq1-surface:#fff;--sgq1-subtle:#f0f5f1;--sgq1-accent:var(--client-primary,#187052);
+  --sgq1-radius:14px;--sgq1-radius-sm:9px;--sgq1-shadow:0 2px 10px rgba(17,50,37,.035);
+  --sgq1-focus:0 0 0 3px rgba(30,116,83,.20);
+}
+.platform-layout,.owner-layout {font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.platform-layout .platform-main,.owner-layout .owner-main{min-width:0;background:var(--sgq1-bg)}
+.platform-layout .platform-content,.owner-layout .owner-content{color:var(--sgq1-ink);min-width:0}
+.platform-layout .platform-content{width:min(100%,1400px);margin-inline:auto;line-height:1.5}
+.platform-layout .platform-content :is(h1,h2,h3,h4),.owner-layout .owner-content :is(h1,h2,h3){color:var(--sgq1-ink);letter-spacing:-.025em}
+.platform-layout .platform-content h1,.owner-layout .owner-content h1{font-size:clamp(25px,2.2vw,31px);line-height:1.18;font-weight:750}
+.platform-layout .platform-content h2,.owner-layout .owner-content h2{font-size:clamp(17px,1.38vw,20px);line-height:1.33;font-weight:735}
+.platform-layout .platform-content h3,.owner-layout .owner-content h3{font-size:15px;line-height:1.4;font-weight:700}
+.platform-layout .platform-content :is(p,small),.owner-layout .owner-content :is(p,small){line-height:1.52}
+.platform-layout .platform-content :is(.eyebrow,.sgq-module-eyebrow,.sgq24-eyebrow,.sgq24-kicker,.sgqe-eyebrow,.sgqr-eyebrow,.sgqcat-eyebrow,.sgqrev-eyebrow,.sgq41-heading .sgq-module-eyebrow),
+.owner-layout .owner-content .eyebrow{font-size:11px;letter-spacing:.085em;line-height:1.45;font-weight:750}
+.platform-layout .platform-content :is(.page-head,.sgq-module-intro,.lean-header,.sgqcat-head,.sgqrev-header,.sgqe-heading,.sgq41-heading,.sgq24-head){margin-bottom:22px}
+.platform-layout .platform-content :is(.page-head,.sgq-module-intro,.lean-header,.sgqcat-head,.sgqrev-header,.sgqe-heading,.sgq41-heading,.sgq24-head) p{font-size:14px;color:var(--sgq1-muted);margin-top:6px;max-width:77ch}
+/* Estrutura transversal: borda unica, superficie consistente, menos sombras. */
+.platform-layout .platform-content :is(.panel,.sgq24-panel,.sgq-center-panel,.sgq-work-card,.sgqcat-card,.sgqrev-item,.sgqe-panel,.sgqe-equipment,.sgqr-action,.sgqr-metric,.sgqr-record,.sgq41-metric,.sgq42-person,.lean-hero-card,.lean-link-card,.module-card,.module-setting),
+.owner-layout .owner-content :is(.panel,.portfolio-client-row,.owner-kpi){border:1px solid var(--sgq1-line);background:var(--sgq1-surface);border-radius:var(--sgq1-radius);box-shadow:var(--sgq1-shadow);color:var(--sgq1-ink)}
+.platform-layout .platform-content :is(.panel,.sgq24-panel,.sgq-center-panel,.sgqe-panel,.sgqr-form),
+.owner-layout .owner-content .panel{padding:clamp(18px,2vw,24px)}
+.platform-layout .platform-content :is(.panel,.sgq24-panel,.sgq-center-panel,.sgqe-panel,.sgqr-form):has(>.panel){box-shadow:none}
+.platform-layout .platform-content .panel :is(.panel,.sgqr-panel,.lean-action-box){box-shadow:none}
+.platform-layout .platform-content :is(.panel-head,.sgq24-titlebar,.sgqe-panel-heading){gap:16px;align-items:flex-start;border-color:var(--sgq1-line-subtle)}
+.platform-layout .platform-content :is(.panel-head,.sgq24-titlebar,.sgqe-panel-heading) p{color:var(--sgq1-muted);font-size:13px;margin:5px 0 0}
+.platform-layout .platform-content :is(.muted,.empty,.sgq41-footnote,.sgq24-footer){color:var(--sgq1-muted)}
+/* Uma acao dominante por tela, sem blocos de botao exagerados. */
+.platform-layout .platform-content :is(a.btn,button.btn,input[type=submit],.sgq24-task-cta),
+.owner-layout .owner-content :is(a.btn,button.btn,input[type=submit]){border-radius:var(--sgq1-radius-sm);font-family:inherit;letter-spacing:0;font-weight:680;transition:background-color .15s,border-color .15s,box-shadow .15s;box-shadow:none}
+.platform-layout .platform-content :is(a.btn,button.btn,input[type=submit]):focus-visible,
+.owner-layout .owner-content :is(a.btn,button.btn,input[type=submit]):focus-visible{outline:2px solid var(--sgq1-accent);outline-offset:3px}
+.platform-layout .platform-content .btn.primary,.owner-layout .owner-content .btn.primary{background:var(--sgq1-accent);color:#fff}
+.platform-layout .platform-content .btn.secondary,.owner-layout .owner-content .btn.secondary{border:1px solid var(--sgq1-line);background:#fff;color:var(--sgq1-ink)}
+.platform-layout .platform-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),
+.owner-layout .owner-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-family:inherit;font-size:14px;color:var(--sgq1-ink);border:1px solid #cadbd0;border-radius:9px;background:#fff;min-width:0;max-width:100%;box-shadow:none}
+.platform-layout .platform-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus,
+.owner-layout .owner-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus{outline:0;border-color:var(--sgq1-accent);box-shadow:var(--sgq1-focus)}
+.platform-layout .platform-content :is(label,.sgqr-fields label,.sgqe-form label),.owner-layout .owner-content label{font-size:13px;line-height:1.45}
+.platform-layout .platform-content input[type=checkbox],.owner-layout .owner-content input[type=checkbox]{width:17px;height:17px;min-height:17px;max-width:17px;flex:0 0 17px;padding:0;margin:0 7px 0 0;vertical-align:middle;accent-color:var(--sgq1-accent)}
+.platform-layout .platform-content input[type=radio]{accent-color:var(--sgq1-accent)}
+.platform-layout .platform-content :is(.table-wrap,table),.owner-layout .owner-content :is(.table-wrap,table){border-color:var(--sgq1-line);}
+.platform-layout .platform-content :is(th,thead th),.owner-layout .owner-content :is(th,thead th){background:var(--sgq1-subtle);color:var(--sgq1-ink-soft);font-size:12px;font-weight:740}
+.platform-layout .platform-content tbody tr:hover,.owner-layout .owner-content tbody tr:hover{background:#f8faf9}
+/* Expansores secundarios. Nunca esconder detalhes nem conteudo via CSS. */
+.platform-layout .platform-content details:not([class*=sgq42-person])>summary{color:var(--sgq1-ink);line-height:1.45;cursor:pointer}
+.platform-layout .platform-content details:not([class*=sgq42-person])>summary:focus-visible{outline:2px solid var(--sgq1-accent);outline-offset:2px;border-radius:8px}
+.platform-layout .platform-content .badge,.owner-layout .owner-content .badge{font-size:11px;font-weight:700;letter-spacing:0;border-radius:999px}
+/* Dashboard pessoal: KPI > acao > acompanhamento > atalhos. */
+.platform-layout .sgq24{max-width:1240px;margin-inline:auto}
+.platform-layout .sgq24-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.platform-layout .sgq24-head h1{margin:5px 0;font-size:clamp(28px,2.8vw,36px);line-height:1.16}
+.platform-layout .sgq24-head>div p{font-size:14px;color:var(--sgq1-muted)}
+.platform-layout .sgq24-context{background:#edf4ef;border:1px solid #e0ebe3;border-radius:100px;padding:7px 12px;color:var(--sgq1-ink-soft);font-size:12px}
+.platform-layout .sgq24-indicators{gap:12px;margin-bottom:18px}
+.platform-layout .sgq24-indicator{background:#fff;border:1px solid var(--sgq1-line);border-radius:12px;padding:18px 20px;box-shadow:none;min-height:126px;display:flex;flex-direction:column;gap:4px}
+.platform-layout .sgq24-indicator>span{font-size:12px;font-weight:660;color:var(--sgq1-muted);letter-spacing:0}
+.platform-layout .sgq24-indicator>strong{font-size:clamp(28px,3vw,38px);line-height:1.12;letter-spacing:-.045em;color:var(--sgq1-ink)}
+.platform-layout .sgq24-indicator>small{font-size:12px;color:var(--sgq1-muted)}
+.platform-layout .sgq24-indicator-primary{border-left:3px solid var(--sgq1-accent)}
+.platform-layout .sgq24-workspace{gap:16px;align-items:start}
+.platform-layout .sgq24-panel{box-shadow:none}
+.platform-layout .sgq24-titlebar{margin-bottom:16px}
+.platform-layout .sgq24-titlebar h2{font-size:18px;margin:2px 0 0}
+.platform-layout .sgq24-task-grid,.platform-layout .sgq24-mini-stack{gap:8px}
+.platform-layout .sgq24-task,.platform-layout .sgq24-mini-task{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:1px solid var(--sgq1-line-subtle);border-radius:10px;background:#fff;padding:14px 16px;color:var(--sgq1-ink);box-shadow:none;min-width:0}
+.platform-layout .sgq24-task:hover,.platform-layout .sgq24-mini-task:hover{background:#f7faf8;border-color:#accfba;transform:none}
+.platform-layout .sgq24-task>strong,.platform-layout .sgq24-mini-task>strong{font-size:14px;line-height:1.42}
+.platform-layout .sgq24-task-detail,.platform-layout .sgq24-mini-task small{font-size:12px;color:var(--sgq1-muted);line-height:1.46}
+.platform-layout .sgq24-task-cta{font-size:12px;background:transparent;color:var(--sgq1-accent);padding:0;margin-top:6px}
+.platform-layout .sgq24-module-grid,.platform-layout .sgq36-shortcut-grid{gap:10px}
+.platform-layout .sgq24-module-card,.platform-layout .sgq36-shortcut{border:1px solid var(--sgq1-line);box-shadow:none;border-radius:12px;background:#fff;padding:16px}
+.platform-layout .sgq24-module-card:hover,.platform-layout .sgq36-shortcut:hover{border-color:#a7cbb5;background:#f8fbf9;transform:none}
+.platform-layout .sgq24-module-title{font-size:14px;font-weight:730;color:var(--sgq1-ink)}
+.platform-layout .sgq24-module-count{font-size:12px;color:var(--sgq1-muted)}
+.platform-layout .sgq24-module-go{font-size:12px;font-weight:720;color:var(--sgq1-accent)}
+/* Tela inicial de Documentos: resumo compacto, tres caminhos claros. */
+.platform-layout .sgq-module-intro h1{font-size:clamp(26px,2.5vw,32px)}
+.platform-layout .sgq-work-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 23px}
+.platform-layout .sgq-work-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:20px;min-height:172px;box-shadow:none;transform:none}
+.platform-layout .sgq-work-card>strong{font-size:16px;line-height:1.35}
+.platform-layout .sgq-work-card>small{font-size:12px;line-height:1.5;color:var(--sgq1-muted)}
+.platform-layout .sgq-work-card>em{font-style:normal;font-size:12px;font-weight:720;color:var(--sgq1-accent);margin-top:auto}
+.platform-layout .sgq-work-card-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:9px;background:#e9f4ec;color:var(--sgq1-accent);font-size:20px}
+.platform-layout .sgq-work-card-feature{background:#f4faf6;border-color:#b8d7c2}
+.platform-layout .sgq-work-subtitle{margin:5px 0 11px;color:var(--sgq1-ink);font-size:14px;font-weight:740}
+.platform-layout .lean-metrics{gap:10px;margin:10px 0 22px}
+.platform-layout .lean-metric{background:#fff;border:1px solid var(--sgq1-line);padding:16px 18px;border-radius:12px;box-shadow:none}
+.platform-layout .lean-metric strong{font-size:25px;color:var(--sgq1-ink)}
+.platform-layout .lean-metric span{font-size:12px;color:var(--sgq1-muted);line-height:1.45}
+.platform-layout .lean-main-grid{gap:15px;align-items:start}
+.platform-layout .lean-task{border-top:1px solid var(--sgq1-line-subtle);padding:13px 0;gap:10px}
+.platform-layout .lean-task strong{font-size:13px}
+.platform-layout .lean-task small{font-size:12px;color:var(--sgq1-muted)}
+.platform-layout .sgqd-more{background:#fff;border:1px solid var(--sgq1-line);border-radius:12px;box-shadow:none}
+/* Registros: mesmos elementos de entrada, listagem e dados. */
+.platform-layout .sgqr{max-width:1240px;color:var(--sgq1-ink)}
+.platform-layout .sgqr-heading{font-size:clamp(26px,2.3vw,32px)}
+.platform-layout .sgqr-lead{font-size:14px;margin-bottom:20px}
+.platform-layout .sgqr-actions{gap:12px;margin:15px 0 24px}
+.platform-layout .sgqr-action{min-height:170px;padding:20px;gap:8px;box-shadow:none}
+.platform-layout .sgqr-action>strong{font-size:16px}
+.platform-layout .sgqr-action>span:not(.sgqr-icon):not(.sgqr-action-go){font-size:12px;line-height:1.5}
+.platform-layout .sgqr-icon{width:35px;height:35px;font-size:20px;margin-bottom:3px;border-radius:9px}
+.platform-layout .sgqr-summary{box-shadow:none;padding:16px 20px;gap:18px}
+.platform-layout .sgqr-summary strong{font-size:24px}
+.platform-layout .sgqr-summary span{font-size:12px}
+.platform-layout .sgqr-record{padding:15px 18px;box-shadow:none}
+.platform-layout .sgqr-record-body>strong{font-size:14px}
+.platform-layout .sgqr-record-meta{font-size:12px}
+.platform-layout .sgqr-metric{padding:16px 18px;box-shadow:none}
+.platform-layout .sgqr-metric strong{font-size:25px}
+/* Pessoal: indicadores e fluxo sem competir com a equipe. */
+.platform-layout .sgq41-overview{max-width:1240px;margin-inline:auto}
+.platform-layout .sgq41-heading{gap:16px}
+.platform-layout .sgq41-heading h1{font-size:clamp(25px,2.3vw,32px)}
+.platform-layout .sgq45-quick-entry{background:#fff;border:1px solid var(--sgq1-line);border-radius:12px;padding:14px 18px;box-shadow:none}
+.platform-layout .sgq45-quick-entry strong{font-size:14px;color:var(--sgq1-ink)}
+.platform-layout .sgq45-quick-entry p{font-size:12px;color:var(--sgq1-muted)}
+.platform-layout .sgq41-metrics{gap:10px;margin-bottom:18px}
+.platform-layout .sgq41-metric{padding:16px 18px;min-width:0;box-shadow:none}
+.platform-layout .sgq41-metric strong{font-size:27px;color:var(--sgq1-ink)}
+.platform-layout .sgq41-metric span{font-size:12px;color:var(--sgq1-muted)}
+.platform-layout .sgq41-metric small{font-size:11px;line-height:1.45;color:var(--sgq1-muted)}
+.platform-layout .sgq41-flow{gap:8px;margin-bottom:22px}
+.platform-layout .sgq41-flow>div{border:1px solid var(--sgq1-line);border-radius:10px;background:var(--sgq1-subtle);padding:13px 15px;box-shadow:none}
+.platform-layout .sgq41-flow strong{font-size:13px}
+.platform-layout .sgq41-flow small{font-size:11px;color:var(--sgq1-muted)}
+.platform-layout .sgq42-person{border:1px solid var(--sgq1-line);box-shadow:none;margin-bottom:8px}
+.platform-layout .sgq42-person-summary{padding:15px 17px;gap:10px}
+.platform-layout .sgq42-person-summary .sgq42-person-identity strong{font-size:14px}
+.platform-layout .sgq42-person-summary .sgq42-person-identity small{font-size:12px;color:var(--sgq1-muted)}
+/* Equipamentos: visao metrologica em resumo, prazos e inventario. */
+.platform-layout .sgqe{max-width:1240px;margin-inline:auto}
+.platform-layout .sgqe-heading h1{font-size:clamp(25px,2.3vw,32px)}
+.platform-layout .sgqe-metrics{gap:10px;margin:12px 0 20px}
+.platform-layout .sgqe-metrics>div{background:#fff;border:1px solid var(--sgq1-line);border-radius:12px;box-shadow:none;padding:16px}
+.platform-layout .sgqe-metrics strong{font-size:26px;color:var(--sgq1-ink);letter-spacing:-.04em}
+.platform-layout .sgqe-metrics span{font-size:12px;line-height:1.45;color:var(--sgq1-muted)}
+.platform-layout .sgqe-filters{background:var(--sgq1-subtle);border:1px solid var(--sgq1-line-subtle);border-radius:11px;padding:14px}
+.platform-layout .sgqe-filters label{font-size:12px}
+.platform-layout .sgqe-equipment{border-radius:10px;padding:14px 16px;gap:10px;margin-top:0;box-shadow:none}
+.platform-layout .sgqe-id strong{font-size:14px}
+.platform-layout .sgqe-id small{font-size:12px;color:var(--sgq1-muted)}
+.platform-layout .sgqe-advanced>summary{padding:15px 19px}
+/* Administracao: mesma linguagem visual em cliente e Super Master. */
+.platform-layout .module-settings-grid,.platform-layout .module-cards{gap:12px}
+.platform-layout .module-setting{padding:16px 18px;min-height:0}
+.platform-layout .module-setting strong{font-size:14px}
+.platform-layout .module-setting p{font-size:12px;color:var(--sgq1-muted)}
+.owner-layout .owner-content{max-width:1400px;margin-inline:auto}
+.owner-layout .owner-content .owner-kpis{gap:12px}
+.owner-layout .owner-content .owner-kpi{padding:16px 18px}
+.owner-layout .owner-content .owner-kpi strong{font-size:26px}
+.owner-layout .owner-content .portfolio-client-row{padding:16px 18px;box-shadow:none}
+.owner-layout .owner-content .owner-client-list{gap:9px}
+/* Linha de navegacao de trabalho adicionada sem alterar sidebar de modulo. */
+.platform-layout .sgq1-work-nav{display:flex;align-items:center;gap:10px;margin:4px 2px 10px;padding:11px 13px;border-radius:10px;text-decoration:none;color:#deebe3;font-size:13px;font-weight:720}
+.platform-layout .sgq1-work-nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.platform-layout .sgq1-work-nav:hover{background:rgba(255,255,255,.11);color:#fff}
+.platform-layout .sgq1-work-nav[aria-current=page]{background:rgba(255,255,255,.16);color:#fff}
+/* Contrastes, estados de foco, responsividade. */
+.platform-layout .platform-content a:focus-visible,.owner-layout .owner-content a:focus-visible{outline:2px solid var(--sgq1-accent);outline-offset:3px;border-radius:5px}
+@media(max-width:1050px){
+ .platform-layout .sgq24-workspace,.platform-layout .lean-main-grid{grid-template-columns:1fr}
+ .platform-layout .sgq-work-actions,.platform-layout .sgqr-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .platform-layout .platform-content,.owner-layout .owner-content{width:100%;}
+ .platform-layout .sgq24-head,.platform-layout .sgq41-heading,.platform-layout .sgqe-heading{flex-direction:column;align-items:stretch;gap:10px}
+ .platform-layout .sgq24-head h1{font-size:27px}
+ .platform-layout .sgq24-indicators,.platform-layout .sgq41-metrics,.platform-layout .sgqe-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .platform-layout .sgq-work-actions,.platform-layout .sgqr-actions{grid-template-columns:1fr}
+ .platform-layout .sgq-work-card,.platform-layout .sgqr-action{min-height:auto}
+ .platform-layout .sgq24-workspace,.platform-layout .lean-main-grid{grid-template-columns:1fr}
+ .platform-layout .sgq24-context{align-self:start}
+ .platform-layout .sgq24-panel,.platform-layout .sgqr-form,.platform-layout .sgqe-panel{padding:17px}
+ .platform-layout .sgq41-flow{grid-template-columns:1fr}
+ .platform-layout .sgqe-filters{display:grid;grid-template-columns:1fr;gap:10px}
+ .platform-layout .sgqe-filters label{min-width:0}
+ .platform-layout .sgq42-person-summary{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.platform-layout .platform-content :is(a,button,input,textarea,select){transition:none!important}}

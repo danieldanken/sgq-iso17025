@@ -1,0 +1,10 @@
+/* SGQIA v0.9.8.38: catalogo comum com a mesma consulta do Master. */
+.sgq38-status{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sgq38-badge{display:inline-block;font-size:11px;font-weight:760;line-height:1.4;padding:5px 9px;border-radius:8px}
+.sgq38-ack{background:#fff0e9;color:#8c3c24}
+.sgq38-training{background:#fff5de;color:#735412}
+.sgq38-ok{background:#ecf6ef;color:#2b6045}
+.sgq38-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start;flex-shrink:0}
+.sgq38-pending-link{font-size:12px;color:#25654c;font-weight:730;text-decoration:underline;text-underline-offset:3px}
+.sgq38-actions a:focus-visible{outline:3px solid #74b4d8;outline-offset:2px}
+@media(max-width:900px){.sgq38-actions{width:100%;align-items:flex-start}}

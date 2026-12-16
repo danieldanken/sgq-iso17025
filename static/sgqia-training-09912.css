@@ -1,0 +1,23 @@
+/* SGQIA 0.9.12 — compactar atalhos secundários, sem alterar a navegação principal. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-actions,.sgqf-actions,.sgqp-person-actions){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));width:100%;max-width:none;gap:10px;margin:0 0 16px;padding:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-action,.sgqf-action,.sgqp-person-action){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;align-content:center;min-height:52px;height:auto;padding:10px 14px;gap:9px;box-shadow:none;white-space:normal;overflow-wrap:normal}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-action-icon,.sgqf-action-icon,.sgqp-person-action>span){font-size:19px;flex:none;line-height:1}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-action-link,.sgqf-go,.sgqp-person-action em){display:none}
+.sgq912-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 14px;max-height:280px;overflow:auto;padding:5px 2px;align-items:start}
+.sgq45-training .sgq912-check{display:flex;align-items:flex-start;gap:9px;padding:8px;border:1px solid #dce5df;border-radius:6px;font-size:14px;font-weight:500;line-height:1.45;min-width:0;cursor:pointer}
+.sgq45-training .sgq912-check input[type=checkbox]{width:17px;height:17px;min-height:0;flex:none;margin:2px 0 0;accent-color:var(--client-primary,#17664f)}
+.sgq45-training .sgq912-check span{min-width:0;overflow-wrap:anywhere}
+.sgq45-training .sgq912-confirm{margin-top:14px}
+.sgq912-doc-group{border:1px solid #dce5df;border-radius:7px;margin:8px 0;padding:0;background:white}
+.sgq912-doc-group>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;cursor:pointer;list-style:none}
+.sgq912-doc-group>summary small{display:block;font-size:13px;color:#53635c;margin-top:4px;line-height:1.45}
+.sgq912-doc-group>summary:after{content:'▾';flex:none}.sgq912-doc-group[open]>summary:after{content:'▴'}
+.sgq912-group-body{padding:0 12px 10px}.sgq912-pending-tools{margin:10px 0}.sgq912-pending-tools input{width:100%}
+.sgq45-training [hidden]{display:none!important}
+#sgq912-all,#sgq912-none{margin:10px 6px 0 0}
+@media(max-width:620px){.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope :is(.sgqa-actions,.sgqf-actions,.sgqp-person-actions){grid-template-columns:1fr}.sgq912-doc-group>summary{flex-wrap:wrap}.sgq912-options{grid-template-columns:1fr}}
+/* Regras legadas de atividades usavam !important e largura máxima fixa. */
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq6-activities .sgqa-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;width:100%;max-width:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq6-activities .sgqa-action{min-width:0;max-width:none;min-height:52px;height:auto;padding:10px 14px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq6-activities .sgqa-action.is-selected{background:var(--client-soft,#e9f4eb)!important;border-color:var(--sgqp-accent,#17664f)!important}
+@media(max-width:620px){.platform-layout.sgq-clean-shell .platform-content.sgq69-personnel-scope .sgq6-activities .sgqa-actions{grid-template-columns:1fr}}

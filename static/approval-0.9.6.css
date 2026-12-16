@@ -1,0 +1,20 @@
+/* v0.9.6: revisão legível e responsável pela aprovação explícito. */
+.lean-action-grid.approval-single-column{grid-template-columns:minmax(0,1fr)}
+.approval-revision-card{background:#fff;border:1px solid #dfe8e3;border-radius:13px;padding:18px;margin:13px 0;min-width:0}
+.approval-revision-header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #e4ede8}
+.approval-revision-info{min-width:0;flex:1 1 230px}
+.approval-revision-info>strong{display:inline-block;margin-right:10px;font-size:16px}
+.approval-revision-info p{margin:7px 0 0;overflow-wrap:anywhere}
+.approval-file-form,.approval-send-form,.approval-reassign-form{display:flex;gap:12px;flex-wrap:wrap;align-items:end;padding-top:14px;margin:0;min-width:0}
+.approval-file-form label,.approval-send-form label,.approval-reassign-form label{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1 1 280px;font-size:13px;color:#405c52}
+.approval-file-form input[type=file],.approval-send-form select,.approval-reassign-form select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid #ccdcd4;background:white;border-radius:10px;padding:10px;font-size:14px;min-height:44px}
+.approval-file-form .btn,.approval-send-form .btn,.approval-reassign-form .btn{flex:0 0 auto;white-space:normal;max-width:100%;min-height:42px}
+.approval-recipient{padding:12px 14px;margin:14px 0 0;background:#eaf6ef;border:1px solid #cde6d6;border-radius:10px;color:#22563c;overflow-wrap:anywhere;font-size:14px}
+.approval-recipient span{color:#486b58}
+.approval-recipient.approval-missing{background:#fff6e8;border-color:#f1d6a6;color:#775014}
+.approval-explanation{font-size:13px;color:#85551a;padding:9px 0;line-height:1.55}
+.approval-explanation a{text-decoration:underline}
+.approval-publish-form{padding-top:13px}
+@media(max-width:800px){.approval-file-form,.approval-send-form,.approval-reassign-form{align-items:stretch}.approval-file-form .btn,.approval-send-form .btn,.approval-reassign-form .btn{width:100%}}
+
+.approval-list-person{color:#236249 !important;font-weight:650}

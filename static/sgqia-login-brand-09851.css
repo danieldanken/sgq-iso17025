@@ -1,0 +1,34 @@
+/* SGQIA Login - identidade institucional. Escopo intencionalmente restrito ao login */
+.sgqia-login{background:#f2f7f4;grid-template-columns:minmax(400px,1.04fr) minmax(420px,.96fr)}
+.sgqia-login .auth-showcase{padding:clamp(28px,4.3vw,72px);background:radial-gradient(circle at 80% 12%,rgba(73,192,125,.23),transparent 36%),linear-gradient(145deg,#073b30 0%,#07503b 63%,#0d7650 100%);min-height:100vh}
+.sgqia-login .auth-showcase:before{width:560px;height:560px;right:-260px;top:-255px;background:rgba(255,255,255,.028)}
+.sgqia-login .auth-showcase:after{width:330px;height:330px;left:-170px;bottom:-180px;background:rgba(255,255,255,.025)}
+.sgqia-login .sgqia-login-brand{display:inline-flex;align-items:center;gap:14px;position:relative;z-index:1;width:max-content;color:white}
+.sgqia-login-brand img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
+.sgqia-login-brand strong{display:block;font-size:30px;letter-spacing:-.045em;line-height:1.1;font-weight:850}
+.sgqia-login-brand small{display:block;font-size:11px;color:#c4e7d4;margin-top:4px;letter-spacing:.04em}
+.sgqia-login .auth-copy{max-width:625px}.sgqia-login .auth-copy .eyebrow{font-size:11px;font-weight:780;letter-spacing:.13em;color:#a6f1c5;margin-bottom:24px}
+.sgqia-login .auth-copy h1{font-size:clamp(38px,4.6vw,63px);line-height:1.08;letter-spacing:-.052em;margin:0 0 23px;font-weight:840;color:#fff}
+.sgqia-login .auth-copy h1 em{font-style:normal;color:#a6edc7}
+.sgqia-login .auth-copy p{max-width:520px;color:#c9e8d9;font-size:16px;line-height:1.8;margin:0}
+.sgqia-login-highlights{display:flex;flex-wrap:wrap;gap:9px;margin-top:35px}
+.sgqia-login-highlights span{font-size:11px;border:1px solid rgba(192,243,211,.2);border-radius:100px;padding:8px 11px;color:#d9f5e5;background:rgba(255,255,255,.06)}
+.sgqia-login-public{position:relative;z-index:1;color:#c9f2de;font-size:13px;font-weight:750;width:max-content}
+.sgqia-login-public:hover{color:#fff}
+.sgqia-login .auth-form-wrap{background:#f4f8f6;padding:clamp(20px,5vw,65px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:25px}
+.sgqia-login .auth-card{width:min(445px,100%);padding:clamp(26px,3vw,42px);border:1px solid #dfebe3;box-shadow:0 28px 65px rgba(6,46,30,.11);border-radius:23px}
+.sgqia-login-cardmark{display:flex;align-items:center;gap:9px;color:#096843;font-size:12px;font-weight:800;margin-bottom:26px}
+.sgqia-login-cardmark img{width:36px;height:36px;object-fit:contain}
+.sgqia-login .auth-card h2{font-size:30px;line-height:1.2;color:#132b22;letter-spacing:-.045em;margin:0 0 10px}
+.sgqia-login .auth-card>p{font-size:13px;line-height:1.6;color:#6a8073;margin:0 0 22px}
+.sgqia-login .auth-card form{display:grid;gap:10px}
+.sgqia-login .auth-card form label{font-size:12px;color:#26473a;font-weight:800;margin:4px 0 0}
+.sgqia-login .auth-card input:not([type=hidden]){display:block;width:100%;min-width:0;min-height:49px;padding:12px 14px;border-radius:10px;border:1px solid #d2e2d8;background:#fff;font-size:14px;color:#173626;outline:0;margin:0}
+.sgqia-login .auth-card input:focus{border-color:#198659;box-shadow:0 0 0 3px #19865922}
+.sgqia-login .auth-card .btn.primary{margin-top:15px;min-height:50px;background:#117a53;color:white;border-radius:10px;font-weight:800;border:0}
+.sgqia-login .auth-card .btn.primary:hover{background:#075f41}
+.sgqia-login .auth-card .sgqia-login-assist{margin:19px 0 0;font-size:11px;color:#81958a;line-height:1.6;text-align:center}
+.sgqia-login-formfooter{font-size:12px;color:#627f6e;display:flex;align-items:center;justify-content:center;gap:14px}
+.sgqia-login-formfooter a:hover{color:#086a44;text-decoration:underline}
+@media(max-width:1060px){.sgqia-login{display:grid;grid-template-columns:1fr}.sgqia-login .auth-showcase{min-height:unset;gap:22px;padding:30px 6vw}.sgqia-login .auth-copy h1{font-size:35px;margin-bottom:12px}.sgqia-login .auth-copy .eyebrow{margin-bottom:12px}.sgqia-login .auth-copy p{font-size:13px}.sgqia-login-highlights,.sgqia-login-public{display:none}.sgqia-login .auth-form-wrap{padding:26px 20px 40px}}
+@media(max-width:540px){.sgqia-login .auth-showcase{padding:25px 22px}.sgqia-login-brand img{width:48px;height:48px}.sgqia-login-brand strong{font-size:24px}.sgqia-login-brand small{font-size:10px}.sgqia-login .auth-copy h1{font-size:29px}.sgqia-login .auth-copy .eyebrow{font-size:9px}.sgqia-login .auth-copy p{display:none}.sgqia-login .auth-card{padding:25px 22px}.sgqia-login .auth-card h2{font-size:26px}}

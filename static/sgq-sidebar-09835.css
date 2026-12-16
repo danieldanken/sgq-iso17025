@@ -1,0 +1,51 @@
+/* SGQIA v0.9.8.35 — identidade do laboratorio como acesso ao dashboard.
+   Camada de apresentacao; nenhuma regra de permissao ou de negocio alterada. */
+.platform-layout.sgq-clean-shell .primary-sidebar.sgq-clean-sidebar{padding-top:16px}
+.sgq-clean-sidebar .sgq35-client-home{
+  display:flex;align-items:center;gap:12px;margin:0 4px 16px;
+  min-height:80px;padding:12px;border:1px solid rgba(255,255,255,.14);
+  border-radius:15px;background:rgba(255,255,255,.08);
+  color:#fff;text-decoration:none;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+.sgq-clean-sidebar .sgq35-client-home:hover,
+.sgq-clean-sidebar .sgq35-client-home:focus-visible{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.30)}
+.sgq-clean-sidebar .sgq35-client-home.is-current{background:rgba(255,255,255,.115);border-color:rgba(215,244,226,.36)}
+.sgq-clean-sidebar .sgq35-client-home:focus-visible{outline:3px solid #b0e3c9;outline-offset:3px}
+.sgq-clean-sidebar .sgq35-client-home .sgq-clean-client-logo{
+  width:49px;height:49px;flex:0 0 49px;border-radius:11px;padding:4px;
+}
+.sgq-clean-sidebar .sgq35-client-home .sgq-clean-client-logo img{width:100%;height:100%;object-fit:contain}
+.sgq35-logo-fallback{display:grid;place-items:center;width:100%;height:100%;background:#eff7f2;color:#195b41;border-radius:7px;font-size:25px;font-weight:800}
+.sgq-clean-sidebar .sgq35-client-home .sgq35-client-copy{min-width:0;flex:1}
+.sgq-clean-sidebar .sgq35-client-home .sgq35-client-copy strong{
+  display:block;white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.24;font-weight:800;color:#fff;
+}
+.sgq-clean-sidebar .sgq35-client-home .sgq35-client-copy small{display:block;white-space:normal;line-height:1.35;margin-top:5px;font-size:11px;color:#b8d5c8}
+.sgq35-client-arrow{align-self:flex-start;font-size:17px;line-height:1;color:#b9d9cb;flex:0 0 auto}
+.sgq35-nav-label{margin:2px 15px 9px;font-size:10px;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:#94bdab}
+.platform-layout.sgq-clean-shell .sgq-clean-nav .primary-nav-link{min-height:50px}
+.platform-layout.sgq-clean-shell .sgq-clean-bottom .app-build-version{font-size:10px;color:#91b6a4}
+.platform-topbar .breadcrumb-line span:first-child{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:820px){
+  .platform-layout.sgq-clean-shell .primary-sidebar.sgq-clean-sidebar{padding:12px 14px}
+  .sgq-clean-sidebar .sgq35-client-home{display:flex;margin:0 0 13px;min-height:69px;padding:9px 10px}
+  .sgq-clean-sidebar .sgq35-client-home .sgq-clean-client-logo{width:44px;height:44px;flex-basis:44px}
+  .sgq35-nav-label{margin:0 6px 7px}
+  /* A versao anterior ocultava o bloco de usuario e Sair em telas pequenas. */
+  .platform-layout.sgq-clean-shell .sgq-clean-bottom{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin-top:12px;padding:12px 5px 0;
+  }
+  .sgq-clean-bottom .primary-user{display:flex;align-items:center;gap:8px}
+  .sgq-clean-bottom .primary-user .avatar{width:32px;height:32px;flex-basis:32px}
+  .platform-layout.sgq-clean-shell .sgq-clean-bottom form{margin:0}
+  .sgq-clean-logout{font-size:12px;padding:7px 3px;margin:0}
+  .platform-layout.sgq-clean-shell .sgq-clean-bottom .app-build-version{display:none}
+}
+@media (max-width:420px){
+  .sgq-clean-sidebar .sgq35-client-home .sgq35-client-copy strong{font-size:13px}
+  .sgq-clean-sidebar .sgq35-client-home .sgq35-client-copy small{font-size:10px}
+  .platform-topbar .breadcrumb-line span:first-child{max-width:130px}
+}
+@media (prefers-reduced-motion:reduce){.sgq-clean-sidebar .sgq35-client-home{transition:none}}

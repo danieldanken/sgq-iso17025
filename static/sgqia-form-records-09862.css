@@ -1,0 +1,91 @@
+/* SGQIA 0.9.8.62 - escopo isolado .sgqfr/.sgqfr-profile; sem sobrescrever componentes globais */
+.sgqfr{max-width:1160px;width:100%;margin:0 auto;padding:6px 0 32px;color:#15392e}
+.sgqfr *{box-sizing:border-box}
+.sgqfr-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:12px;margin:0 0 18px;color:#6a7e76}
+.sgqfr-breadcrumb a{color:#176b53;text-decoration:none;font-weight:650}
+.sgqfr-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:0 0 13px}
+.sgqfr-heading-actions>a.btn{white-space:nowrap;align-self:center}
+.sgqfr-kicker{display:block;color:#4a7e69;font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.sgqfr-heading h1{font-size:clamp(22px,2.5vw,29px);margin:0 0 7px;line-height:1.22;letter-spacing:-.025em}
+.sgqfr-heading p{font-size:13px;color:#667b72;margin:0;line-height:1.6;max-width:760px}
+.sgqfr-summary{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.8fr);gap:0;margin-bottom:14px;background:#fff;border:1px solid #dce8e2;border-radius:12px;overflow:hidden}
+.sgqfr-summary>div{display:flex;flex-direction:column;gap:3px;border:0;border-radius:0;background:transparent;padding:12px 17px;min-width:0}
+.sgqfr-summary small{font-size:11px;color:#688477;line-height:1.3}
+.sgqfr-summary strong{font-size:16px;color:#153e2f;line-height:1.25;overflow-wrap:anywhere}
+.sgqfr-summary span{font-size:12px;color:#70867b;line-height:1.45;overflow-wrap:anywhere}
+.sgqfr-card{background:#fff;border:1px solid #dce8e2;border-radius:12px;padding:17px 19px;margin-bottom:12px;box-shadow:0 2px 12px rgba(13,58,37,.025)}
+.sgqfr-card-head{display:flex;gap:11px;align-items:center;padding-bottom:11px;margin-bottom:13px;border-bottom:1px solid #e9efea}
+.sgqfr-card-head h2,.sgqfr-list-head h2{font-size:15px;line-height:1.25;margin:0;color:#214a38}
+.sgqfr-card-head p{color:#70867b;font-size:12px;margin:0;line-height:1.5}
+.sgqfr-step{display:grid;place-items:center;width:31px;height:31px;border:1px solid #c8e2d4;border-radius:9px;background:#edf7f0;color:#195e3d;font-size:14px;font-weight:750;flex:0 0 auto}
+.sgqfr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 17px}
+.sgqfr-grid>label{display:flex;flex-direction:column;gap:6px;color:#2c5845;font-size:12px;font-weight:700;min-width:0}
+.sgqfr-grid>label small{font-size:11px;font-weight:400;line-height:1.4;color:#73877d}
+.sgqfr-grid :is(input,select,textarea),.sgqfr-search input{width:100%;max-width:100%;min-height:41px;border:1px solid #d3dfd8;border-radius:8px;background:#fff;padding:9px 11px;color:#244137;font:inherit;font-size:13px;outline-offset:2px}
+.sgqfr-grid select[multiple]{min-height:116px;padding:7px}
+.sgqfr-grid textarea{min-height:81px;resize:vertical}
+.sgqfr-grid input[type=file]{padding:8px;background:#f8fbf9}
+.sgqfr-full{grid-column:1/-1}
+.sgqfr-required{color:#b35b47}
+.sgqfr-grants{padding:15px;border:1px solid #dfebe4;border-radius:9px;background:#f8fbf9}
+.sgqfr-grants p{font-size:12px;margin:0 0 10px;color:#5e766a}
+.sgqfr-note{font-size:11px;line-height:1.5;color:#637a6c;margin:12px 0 0}
+.sgqfr-form-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:18px 0}
+.sgqfr-search{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.sgqfr-search label{flex:1 1 320px;display:flex;flex-direction:column;gap:8px;color:#3c5b4e;font-size:12px;font-weight:700}
+.sgqfr-search button,.sgqfr-search a{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.sgqfr-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sgqfr-list-head h2{margin:0}
+.sgqfr-list-head span{color:#71867a;font-size:11px}
+.sgqfr-table-wrap{width:100%;overflow-x:auto;border:1px solid #e1eae4;border-radius:9px}
+.sgqfr-table{width:100%;border-collapse:collapse;font-size:12px;min-width:680px}
+.sgqfr-table thead{background:#f3f8f4}
+.sgqfr-table th{padding:13px 14px;text-align:left;font-size:11px;color:#496959;font-weight:750;border-bottom:1px solid #ddebe2}
+.sgqfr-table td{padding:13px 14px;vertical-align:middle;border-bottom:1px solid #ebf0ec;color:#334e40}
+.sgqfr-table tbody tr:nth-child(even){background:#fcfefc}
+.sgqfr-table tbody tr:last-child td{border-bottom:0}
+.sgqfr-table td strong{font-size:12px;color:#244936}
+.sgqfr-person{display:block;font-weight:600}
+.sgqfr-table td small{display:block;color:#799084;font-size:10px;margin-top:3px}
+.sgqfr-chip{display:inline-block;background:#eef7f0;border:1px solid #d9eadb;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.sgqfr-actions{white-space:nowrap}
+.sgqfr-actions a{display:inline-block;margin-right:11px;font-weight:650;color:#176746;text-decoration:none}
+.sgqfr-actions a:hover{text-decoration:underline}
+.sgqfr-empty{text-align:center;color:#6c7c70;padding:28px 16px!important}
+.sgqfr-profile{margin:18px 0;padding:19px 21px;border:1px solid #dfeae3;border-radius:12px;background:#fff}
+.sgqfr-profile>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.sgqfr-profile h2{font-size:16px;margin:0;color:#28513c}
+.sgqfr-profile p{font-size:12px;margin:7px 0;color:#708579}
+.sgqfr-profile table{width:100%;border-collapse:collapse;font-size:12px}
+.sgqfr-profile th,.sgqfr-profile td{padding:10px 12px;border-bottom:1px solid #e7efe8;text-align:left}
+.sgqfr-profile th{background:#f7faf8;color:#4d6e5b;font-size:11px}
+.sgqfr-profile a{color:#17684d;text-decoration:none;font-weight:650}
+.sgqfr-profile .sgqfr-table-wrap{border-radius:8px}
+.sgqfr :is([hidden]),.sgqfr-profile [hidden]{display:none!important}
+@media(max-width:760px){
+ .sgqfr{padding:0 0 20px}
+ .sgqfr-heading{flex-direction:column;gap:12px}
+ .sgqfr-heading-actions>a.btn{align-self:stretch;text-align:center}
+ .sgqfr-summary{grid-template-columns:1fr}
+ .sgqfr-card{padding:16px 14px}
+ .sgqfr-grid{grid-template-columns:1fr;gap:13px}
+ .sgqfr-search{display:grid;grid-template-columns:1fr}
+ .sgqfr-search label{min-width:0}
+ .sgqfr-form-actions>*{flex:1 1 160px}
+}
+
+
+/* SGQIA_REGFORM_UI01_20261031: rotulos no mesmo eixo e resumo compacto */
+.sgqfr-grid>label>.sgqfr-label-title{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;row-gap:0;line-height:1.4;min-height:17px}
+.sgqfr-grid>label>.sgqfr-label-title>.sgqfr-required{display:inline!important;flex:none;line-height:inherit;margin:0}
+.sgqfr-grid>label>.sgqfr-label-title small{font-size:11px;font-weight:400;line-height:inherit}
+.sgqfr-summary>div+div{border-left:1px solid #e8efea}
+.sgqfr-summary span{font-size:11px}
+.sgqfr-form-actions{margin-top:13px}
+@media(max-width:760px){
+ .sgqfr-summary{grid-template-columns:1fr 1fr}
+ .sgqfr-summary>div:first-child{grid-column:1/-1;border-bottom:1px solid #e8efea}
+ .sgqfr-summary>div:nth-child(2){border-left:0}
+ .sgqfr-summary>div{padding:11px 13px}
+ .sgqfr-card{padding:15px 14px}
+}

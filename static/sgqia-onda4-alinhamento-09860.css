@@ -1,0 +1,71 @@
+/* SGQIA · Onda 4 / 0.9.8.60 · accordion alignment and metadata editing
+   Purposefully scoped: inherited 36 CSS files may define summary / button rules.
+   This layer normalizes only the affected surfaces and card lists. */
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary,
+.platform-content .sgq3-doc-view details.section-details.sgqux-action-expander > summary {
+  box-sizing:border-box!important;display:flex!important;flex-flow:row nowrap!important;
+  width:100%!important;min-width:0!important;min-height:47px!important;
+  align-items:center!important;justify-content:space-between!important;
+  text-align:left!important;text-indent:0!important;float:none!important;
+  padding:12px 16px!important;margin:0!important;
+  line-height:1.45!important;font-size:13px!important;font-weight:700!important;
+  color:#254f3c!important;cursor:pointer;
+  background:#f9fcfa!important;list-style:none!important;border-radius:9px;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary::-webkit-details-marker {display:none!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary::marker{content:""!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details > summary::after {
+  content:"⌄";display:block;flex:0 0 auto;margin-left:12px;
+  font-size:15px;color:#54806a;line-height:1;transition:transform .15s ease
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details[open] > summary::after{transform:rotate(180deg)}
+.platform-content .sgq3-doc-view details.section-details.sgqux-action-expander > summary::after{display:none!important}
+.platform-content .sgq3-doc-view details.section-details.sgqux-action-expander > summary > span:first-child{min-width:0;flex:1 1 auto;text-align:left}
+.platform-content .sgq3-doc-view details.section-details.sgqux-action-expander > summary > span.sgqux-accordion-chevron{
+  display:inline-flex!important;flex:0 0 18px;justify-content:center;align-items:center;
+  margin-left:auto!important;padding:0!important;position:static!important;line-height:1!important;
+}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details{overflow:hidden;border:1px solid #dce7df!important;background:#fff!important;border-radius:10px!important}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details[open]>summary{border-bottom:1px solid #e2ebe5;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.platform-content .sgq3-doc-view details.section-details.lean-inside-details> :not(summary){margin-left:0;margin-right:0;max-width:100%}
+/* The metadata editor is a separate, quiet disclosure instead of a new large card. */
+.platform-content .sgq3-doc-view .sgq4-metadata{border:1px solid #d5e4d9;border-radius:12px;background:#fff;margin:0 0 16px;overflow:hidden}
+.platform-content .sgq3-doc-view .sgq4-metadata>summary{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  min-height:55px;padding:13px 18px;cursor:pointer;list-style:none;background:#f7fbf8;
+}
+.platform-content .sgq3-doc-view .sgq4-metadata>summary::-webkit-details-marker{display:none}
+.platform-content .sgq3-doc-view .sgq4-metadata>summary>span:first-child{display:grid;gap:3px;min-width:0}
+.platform-content .sgq3-doc-view .sgq4-metadata>summary strong{font-size:13px;font-weight:720;color:#214f36}
+.platform-content .sgq3-doc-view .sgq4-metadata>summary small{font-size:12px;color:#64776a;font-weight:400}
+.platform-content .sgq3-doc-view .sgq4-metadata>summary .sgq4-arrow{flex:0 0 auto;color:#51715e;font-size:18px;transition:transform .15s ease}
+.platform-content .sgq3-doc-view .sgq4-metadata[open]>summary .sgq4-arrow{transform:rotate(180deg)}
+.platform-content .sgq3-doc-view .sgq4-metadata-body{padding:18px;border-top:1px solid #e0eae2}
+.platform-content .sgq3-doc-view .sgq4-note{color:#526c5b;font-size:12.5px;line-height:1.55;margin:0 0 17px}
+.platform-content .sgq3-doc-view .sgq4-metadata-grid{gap:14px 18px}
+.platform-content .sgq3-doc-view .sgq4-metadata-grid label{font-weight:650;font-size:12.5px}
+.platform-content .sgq3-doc-view .sgq4-metadata-grid input,
+.platform-content .sgq3-doc-view .sgq4-metadata-grid textarea{width:100%;font-size:14px;max-width:100%}
+.platform-content .sgq3-doc-view .sgq4-metadata-actions{display:flex;justify-content:flex-end;padding-top:4px}
+/* wave continuation: stricter visual separation on record/personnel/equipment overviews */
+.platform-content .sgqr :is(.sgqr-record,.sgqr-admin-card,.sgqr-metric,.sgqcat-card),
+.platform-content .sgq41-overview :is(.sgq42-person,.sgq41-team-panel,.sgq41-metric),
+.platform-content .sgqe :is(.sgqe-equipment,.sgqe-panel){
+  border:1px solid #dce7df!important;border-radius:12px!important;
+  background:#fff;box-shadow:0 3px 12px rgba(20,54,35,.035);
+}
+.platform-content .sgqr :is(.sgqr-record,.sgqcat-card),
+.platform-content .sgq41-overview .sgq42-person,
+.platform-content .sgqe .sgqe-equipment{transition:border-color .15s ease,box-shadow .15s ease}
+.platform-content .sgqr :is(.sgqr-record,.sgqcat-card):hover,
+.platform-content .sgq41-overview .sgq42-person:hover,
+.platform-content .sgqe .sgqe-equipment:hover{border-color:#a7c9b2!important;box-shadow:0 5px 18px rgba(20,54,35,.075)}
+.platform-content .sgqr :is(.sgqr-metrics,.sgqcat-cards,.sgqr-rows),
+.platform-content .sgq41-overview :is(.sgq41-metrics,.sgq42-person-list),
+.platform-content .sgqe :is(.sgqe-metrics,.sgqe-list){gap:12px}
+@media(max-width:700px){
+ .platform-content .sgq3-doc-view .sgq4-metadata-body{padding:14px}
+ .platform-content .sgq3-doc-view .sgq4-metadata-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+ .platform-content .sgq3-doc-view .sgq4-metadata-grid>label{grid-column:1/-1!important}
+ .platform-content .sgq3-doc-view details.section-details.lean-inside-details>summary{font-size:13px!important;padding:12px 13px!important}
+}

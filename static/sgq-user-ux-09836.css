@@ -1,0 +1,20 @@
+/* SGQIA 0.9.8.36 · atalhos de consulta e estados vazios de usuario comum. */
+.sgq36-shortcuts-description{margin:-3px 0 16px;color:#637c6b;font-size:13px;line-height:1.5}
+.sgq36-shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.sgq36-shortcut{display:flex;min-width:0;flex-direction:column;gap:7px;padding:15px 16px;text-decoration:none;color:#1e3e2d;background:#f9fcfa;border:1px solid #dce9df;border-radius:12px;min-height:133px;transition:border-color .15s,background .15s}
+.sgq36-shortcut:hover{border-color:#8bb79b;background:#f1f8f3}
+.sgq36-shortcut>span{font-size:10px;font-weight:800;letter-spacing:.085em;color:#3e7959}
+.sgq36-shortcut strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.sgq36-shortcut small{font-size:12px;line-height:1.5;color:#627c6d}
+.sgq36-shortcut em{font-size:12px;font-style:normal;font-weight:800;color:#217650;margin-top:auto}
+.sgq36-shortcut-empty{font-size:13px;color:#586c60}
+.sgq36-person-empty,.sgq36-doc-empty{padding:20px;background:#f7faf8;border:1px solid #dfeae2;border-radius:13px;color:#244433;line-height:1.55}
+.sgq36-person-empty strong,.sgq36-doc-empty strong{font-size:14px}
+.sgq36-person-empty p,.sgq36-doc-empty p{font-size:13px;color:#5b7464;margin:8px 0}
+.sgq36-person-empty a,.sgq36-doc-empty a{display:inline-block;margin-top:8px;font-size:13px;font-weight:750;color:#246a49;text-decoration:underline;text-underline-offset:3px}
+.sgq36-record-links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 15px}
+.sgq36-record-links a{display:inline-flex;padding:10px 12px;background:#f5faf6;border:1px solid #d6e7dc;border-radius:9px;color:#246b4d;font-size:13px;font-weight:750;text-decoration:none}
+.sgq36-record-links a:hover{background:#e9f5ec}
+.sgq36-shortcut:focus-visible,.sgq36-record-links a:focus-visible,.sgq36-person-empty a:focus-visible,.sgq36-doc-empty a:focus-visible{outline:3px solid #86b89b;outline-offset:3px}
+@media(max-width:650px){.sgq36-shortcut-grid{grid-template-columns:1fr}.sgq36-shortcut{min-height:110px}}
+@media(prefers-reduced-motion:reduce){.sgq36-shortcut{transition:none}}

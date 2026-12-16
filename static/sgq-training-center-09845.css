@@ -1,0 +1,64 @@
+.sgq45-training{max-width:1100px;margin:auto;display:grid;gap:20px}.sgq45-title{display:flex;justify-content:space-between;gap:18px;align-items:center}.sgq45-title h1{margin:8px 0 6px}.sgq45-title p{color:#64748b;margin:0}.sgq45-title a:not(.btn){font-size:13px;color:inherit}.sgq45-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sgq45-stats>div{border:1px solid #e3e8e8;padding:18px;border-radius:16px;background:#fff;display:grid;gap:3px}.sgq45-stats strong{font-size:28px;line-height:1.2}.sgq45-stats small{color:#60716c}.sgq45-panel{min-width:0}.sgq45-line{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #e6eae7;text-decoration:none;color:inherit}.sgq45-line span:first-child{flex:1;min-width:0;display:grid;gap:5px}.sgq45-line strong{font-weight:650}.sgq45-line small{color:#667770}.sgq45-chip{border-radius:999px;background:#e9f3f0;padding:5px 10px;font-size:12px;white-space:nowrap}.sgq45-search{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.sgq45-search label{flex:1;min-width:180px}.sgq45-empty{color:#657971;margin:14px 0}.sgq45-disclaimer,.sgq45-help{color:#657971;font-size:13px}.sgq45-form{display:grid;gap:16px}.sgq45-form>.panel{padding:22px}.sgq45-form h2{margin:0 0 13px}.sgq45-participants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:350px;overflow:auto;margin:12px 0}.sgq45-check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e2e9e6;border-radius:11px;cursor:pointer}.sgq45-check input{margin-top:5px;flex-shrink:0}.sgq45-check span{display:grid;gap:4px}.sgq45-check small{font-size:12px;color:#6e7774}.sgq45-form-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px}.sgq45-saved{padding:14px;border:1px solid #a8c7b2;border-radius:9px;background:#edf7f0}.sgq45-central-entry,.sgq45-central-history,.sgq45-quick-entry{border:1px solid #d5e6de;border-radius:13px;padding:16px;margin:12px 0;background:#f6fbf8}.sgq45-quick-entry{display:flex;align-items:center;justify-content:space-between;gap:15px}.sgq45-quick-entry p{margin:4px 0 0}.sgq45-central-entry p{margin:8px 0}.sgq45-central-history h3{margin:0 0 12px}@media(max-width:680px){.sgq45-title{align-items:stretch;flex-direction:column}.sgq45-stats{grid-template-columns:1fr}.sgq45-participants{grid-template-columns:1fr}.sgq45-quick-entry{align-items:stretch;flex-direction:column}.sgq45-line{align-items:flex-start;flex-wrap:wrap}.sgq45-form-foot{flex-wrap:wrap}}
+
+
+/* Hotfix v0.9.8.45 — caixas de selecao do registro de treinamento.
+   Isola checkboxes das regras globais de input (100%, min-height e padding). */
+.sgq45-training .sgq45-check > input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  appearance: auto;
+  box-sizing: border-box;
+  display: inline-block;
+  position: static;
+  width: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  flex: 0 0 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  border-radius: 4px;
+  transform: none;
+  accent-color: var(--client-primary, var(--accent, #1f6b4f));
+}
+.sgq45-training .sgq45-check > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sgq45-training .sgq45-check:focus-within {
+  border-color: var(--client-primary, var(--accent, #1f6b4f));
+}
+
+/* v0.9.8.46: programar e registrar sem novos paineis administrativos. */
+.sgq45-head-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.sgq45-plan-cancel{font-size:12px}
+.sgq45-plan-cancel form{display:grid;gap:8px;margin-top:8px;min-width:190px}
+.sgq45-note{border-left:2px solid #c6d7cf;padding:8px 12px;margin:10px 0}
+.sgq45-note p{white-space:pre-wrap;margin:6px 0 0}
+@media(max-width:680px){.sgq45-head-buttons{width:100%}.sgq45-head-buttons .btn{flex:1}}
+
+/* v0.9.8.47: registro único, previsão documental conferida antes de concluir */
+.sgq47-pick-toolbar{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.sgq47-pick-toolbar .sgq47-filter-label{flex:1;min-width:190px;max-width:420px}
+.sgq47-pick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sgq45-training .sgq45-participants label[hidden]{display:none!important}
+.sgq47-doc-preview{background:#f3f8f5;border:1px solid #c4ddce;border-radius:12px;padding:14px 16px;margin-top:12px}
+.sgq47-doc-preview[hidden]{display:none}
+.sgq47-doc-preview strong{display:block;color:#184d38}
+.sgq47-doc-preview p{margin:5px 0 0;color:#465e53;font-size:13px;line-height:1.6}
+.sgq47-optional{align-self:center;padding:8px 0}
+.sgq47-optional>summary{cursor:pointer;font-weight:550;color:#40665a}
+.sgq47-optional>label{display:block;margin-top:9px}
+.sgq45-form-foot button:disabled{opacity:.55;cursor:wait}
+@media(max-width:680px){.sgq47-pick-actions{width:100%}.sgq47-pick-actions button{flex:1}.sgq47-pick-toolbar .sgq47-filter-label{max-width:none;width:100%}}
+.sgq47-pending-details summary{cursor:pointer;font-weight:600;padding:10px 0}
+
+/* Layout fluido em telas pequenas; campos nao podem impor largura ao painel. */
+.sgq45-training,.sgq45-form,.sgq45-form>.panel,.sgq45-form .form-grid,.sgq45-form label{min-width:0;max-width:100%;box-sizing:border-box}
+.sgq45-form input:not([type="checkbox"]),.sgq45-form select,.sgq45-form textarea{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:680px){.sgq45-form .form-grid.two{display:grid;grid-template-columns:minmax(0,1fr)}.sgq45-form .form-grid .span2{grid-column:auto}}
+
+/* v0.9.8.48 — Diferenciar programação de realização sem adicionar formulário. */
+.sgq48-plan-context{display:flex;flex-wrap:wrap;gap:5px 14px;align-items:center;padding:12px 14px;border:1px solid var(--border,#d8dee3);border-radius:10px;margin-bottom:14px;background:var(--surface,#f7f9f9);font-size:0.92rem}
+.sgq48-plan-context span{flex-basis:100%;font-size:0.83rem;color:var(--text-muted,#52616b)}

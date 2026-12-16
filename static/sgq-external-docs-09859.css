@@ -1,0 +1,10 @@
+/* SGQIA 0.9.8.59 — somente documentos externos */
+.external-doc-upload{border:1px solid var(--line,#d7e2da);border-radius:14px;padding:18px;margin-top:18px;background:var(--panel,#fff)}
+.external-doc-upload h3{margin:0 0 8px;font-size:1.06rem}
+.external-doc-upload p{margin-top:0}
+.external-doc-check{display:flex!important;align-items:flex-start;gap:10px;font-weight:400;line-height:1.45;cursor:pointer}
+.external-doc-check input[type=checkbox]{flex:0 0 18px!important;width:18px!important;height:18px!important;min-height:18px!important;max-width:18px!important;margin:2px 0 0!important;accent-color:#1f6b4f}
+.external-doc-check span{flex:1;min-width:0}
+.external-doc-alert{border-left:4px solid #a56b16;background:#fff6e8;padding:12px 14px;margin:12px 0;border-radius:6px;color:#62430d}
+.external-doc-upload input[type=file]{max-width:100%;width:100%}
+@media(max-width:680px){.external-doc-upload{padding:14px}}

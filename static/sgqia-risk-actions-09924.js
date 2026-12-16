@@ -1,0 +1,2 @@
+'use strict';
+(()=>{const s=document.getElementById('risk-ai-action');if(!s)return;s.addEventListener('change',()=>{const f=s.closest('form');if(!s.value)return;const title=f.elements.namedItem('title'),criteria=f.elements.namedItem('criteria');if((title.value||criteria.value)&&!confirm('Substituir a ação e o critério atuais?'))return;title.value=s.value;criteria.value=s.selectedOptions[0].dataset.criteria;});})();

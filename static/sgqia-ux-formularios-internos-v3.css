@@ -1,0 +1,108 @@
+/* SGQIA UX 03 — Fichas de documentos internos (v0.9.8.59).
+   Todos os ajustes são visuais; sem ocultar ações de negócio nem alterar permissões. */
+:root{--sgqv3-line:#dce6e0;--sgqv3-muted:#64766d;--sgqv3-ink:#233a2e;--sgqv3-soft:#f6f9f7}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document{max-width:100%;font-size:14px;line-height:1.55;color:var(--sgqv3-ink)}
+/* Cabeçalho interno segue a mesma hierarquia visual já aprovada no externo. */
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document~*{min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .panel{border:1px solid var(--sgqv3-line);box-shadow:0 3px 15px rgba(20,52,37,.035);border-radius:14px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document :is(h2,h3,strong){letter-spacing:-.01em}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document p{line-height:1.55}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document :is(.muted,.lean-footnote){font-size:13px;color:var(--sgqv3-muted)}
+.platform-layout.sgq-clean-shell .platform-content .lean-doc-head.sgqux-internal-doc-head .sgqux-doc-code{margin:0 0 3px;font-size:clamp(23px,2vw,29px);font-weight:790;line-height:1.2;color:#153e2d;letter-spacing:-.035em;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .platform-content .lean-doc-head.sgqux-internal-doc-head .sgqux-doc-title{font-size:clamp(15px,1.25vw,18px);font-weight:560;color:#344f40;line-height:1.45;max-width:95ch;margin:0 0 9px}
+/* Navegação: pequenos atalhos em uma linha, não cartões competindo com o trabalho. */
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 17px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs .sgqd-document-shortcut{display:inline-flex;flex:0 0 auto;min-width:0;min-height:39px;padding:8px 13px;border:1px solid var(--sgqv3-line);border-radius:10px;box-shadow:none;gap:8px;transition:background .15s,border-color .15s;white-space:normal}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs .sgqd-document-shortcut>span{width:23px;height:23px;font-size:14px;display:grid;place-items:center;grid-row:auto;border-radius:7px;line-height:1}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs .sgqd-document-shortcut strong{font-size:13px;font-weight:690;line-height:1.35}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs .sgqd-document-shortcut small{display:none}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs .sgqd-document-shortcut:hover{border-color:#9bbda8;background:#f3faf5;transform:none}
+/* Próximo passo: aviso compacto e único CTA sem duplicação. */
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:19px 23px;margin:0 0 16px;border-left:4px solid #31855c;scroll-margin-top:20px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next .panel-head{display:block;flex:1;border:0;padding:0;margin:0;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next .panel-head .eyebrow{font-size:10px;letter-spacing:.09em;margin-bottom:4px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next h2{font-size:16px;line-height:1.35;margin:0 0 4px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next p{font-size:13px;line-height:1.48;margin:0;color:var(--sgqv3-muted)}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next>.btn{min-width:145px;min-height:38px;flex:0 0 auto}
+/* Quadro de revisão tem UMA hierarquia: título > cartão da revisão > opções internas. */
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow{scroll-margin-top:22px;padding:24px 26px;overflow:visible}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-flow-heading{padding:0 0 15px;margin:0 0 17px;border-bottom:1px solid #e5ede8;display:block}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-flow-heading h2{font-size:19px;margin:3px 0 5px;color:#193d2c;line-height:1.3}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-flow-heading p{font-size:13px;color:var(--sgqv3-muted);margin:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .lean-action-grid{display:flex;flex-direction:column;gap:22px;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .lean-action-box{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-adequacy-section{border-top:1px solid #e4ede7;padding-top:20px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-work-heading{font-size:15px;line-height:1.4;margin:0 0 13px;color:#2b4b3a;font-weight:730}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-approval-card{margin:0 0 12px;padding:19px 21px;background:#fff;border:1px solid var(--sgqv3-line);border-radius:12px;box-shadow:none;max-width:100%;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-header{padding-bottom:13px;margin-bottom:2px;align-items:flex-start;gap:12px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-info{min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-info>strong{font-size:15px;color:#1f4130}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-info p{font-size:13px;margin:6px 0 0;line-height:1.4;color:#62776b}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-recipient{background:#f3f8f5;color:#24553a;padding:11px 13px;margin:10px 0 0;border:1px solid #e1ece5;border-radius:9px;font-size:13px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-recipient span{font-size:12px;color:#61776a}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-card>p.muted,.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-card>.muted{margin:10px 0 0;font-size:13px}
+/* Expansores: “Alterar responsável” e “Criar revisão” são linhas de ação alinhadas. */
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander{margin:13px 0 0;padding:0;background:#fff;border:1px solid var(--sgqv3-line);border-radius:10px;box-shadow:none;overflow:hidden}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;padding:11px 14px!important;border:0;background:#fff;color:#28543d;font-size:13px!important;font-weight:690;line-height:1.45;text-align:left;list-style:none;cursor:pointer}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander>summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-accordion-chevron{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;font-size:17px;color:#4e8266;transition:transform .15s}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander[open]>summary .sgqux-accordion-chevron{transform:rotate(180deg)}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander>summary:hover{background:#f5faf7}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander>summary:focus-visible{outline:3px solid #a1d2b7;outline-offset:-3px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander>form,
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander>p{margin:0;padding:16px 15px;border-top:1px solid #e6eee9}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander .approval-reassign-form{padding:16px 15px;align-items:end}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander .form-grid{padding:16px 15px;gap:14px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander .top-gap{margin-top:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-action-expander label{font-size:13px;font-weight:650;color:#355444}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow details.sgqux-new-revision{margin-top:14px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-publish-form{padding:12px 0 3px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-file-form,.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-send-form{margin-top:13px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-file-form button,.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-send-form button{white-space:normal}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-adequacy-section p{margin:0 0 10px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-adequacy-section .lean-inline-action{margin:9px 0 0}
+/* Recolhível quando não há pendências. */
+.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible{padding:0;overflow:hidden}
+.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;font-size:14px;font-weight:730;color:#264b36;list-style:none}
+.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible>summary:hover{background:#f5faf7}
+.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible[open]>summary .sgqux-accordion-chevron{transform:rotate(180deg)}
+.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible>.panel-head,.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible>.lean-action-grid{margin-left:22px;margin-right:22px}
+.platform-layout.sgq-clean-shell .platform-content details.sgqux-internal-collapsible>.lean-action-grid{margin-bottom:22px}
+/* Rodapé operacional com a mesma tipografia; subtítulos pequenos mas legíveis. */
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .sgqd-distribution>summary,
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .sgqd-admin>summary{padding:16px 20px;gap:10px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document :is(.sgqd-distribution,.sgqd-admin)>summary strong{font-size:14px;line-height:1.35;font-weight:730}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document :is(.sgqd-distribution,.sgqd-admin)>summary small{font-size:12px;line-height:1.45;color:var(--sgqv3-muted)}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .lean-history-details>summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:17px 21px;font-size:14px;color:#284b38}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .lean-history-details>summary small{font-size:12px;color:var(--sgqv3-muted);font-weight:450;margin:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .lean-history-body{padding:0 21px 21px}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document :is(.sgqd-distribution,.sgqd-admin,.lean-history-details){margin-top:13px}
+@media(max-width:720px){
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next{display:block;padding:17px 17px}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next>.btn{margin-top:13px;width:100%}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow{padding:18px 16px}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .sgqux-approval-card{padding:15px 13px}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs .sgqd-document-shortcut{width:100%;box-sizing:border-box;white-space:normal}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-revision-header{display:flex;align-items:flex-start}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-file-form,
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-send-form,
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow .approval-reassign-form{display:flex;flex-direction:column;align-items:stretch}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow :is(.approval-file-form,.approval-send-form,.approval-reassign-form) label{flex:0 1 auto;width:100%}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-flow :is(.approval-file-form,.approval-send-form,.approval-reassign-form) .btn{width:100%}
+}
+@media(max-width:420px){.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-tabs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sgqux-accordion-chevron{transition:none!important}}
+/* Final refinements: prevent flex wrapping of the action CTA in desktop. */
+@media(min-width:721px){
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next .panel-head{width:auto!important;min-width:0;flex:none!important}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next>.btn{justify-self:end;align-self:center}
+}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .sgqd-admin>summary>span:first-child,
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .sgqd-distribution>summary>span:first-child{flex:1 1 auto;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content .sgqux-internal-document .sgqd-admin>summary .sgqd-summary-arrow{margin-left:auto}
+@media(min-width:721px){
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next .panel-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;width:100%!important}
+ .platform-layout.sgq-clean-shell .platform-content .sgqux-internal-next .panel-head>.btn{justify-self:end;min-width:155px}
+}

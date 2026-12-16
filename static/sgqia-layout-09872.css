@@ -1,0 +1,54 @@
+/* SGQIA .72: shared geometry and typography. No visibility or workflow rules. */
+.platform-layout.sgq-clean-shell .platform-content {
+  --sgq72-ink:#23332d; --sgq72-muted:#52625a; --sgq72-line:#d5dfda;
+  --sgq72-accent:var(--client-primary,#17664f); --sgq72-gap:16px;
+  font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  font-size:14px;line-height:1.55;min-width:0;
+}
+/* Header descriptions need the available column, not a fixed character count. */
+.platform-layout.sgq-clean-shell .platform-content :is(.page-head,.lean-header,.sgq-module-intro,.sgqe-heading,.sgqr-heading,.sgqr-head,.sgq41-heading,.sgqa-heading,.sgqrd-head,.sgq45-title,.sgqo-head,.sgq24-head,.sgqf-heading,.sgqw-head,.sgqp-person-head,.panel-head,.sgqe-panel-heading,.sgqa-section-head,.sgq2-surface-head,.sgqcat-head,.sgqrev-header,.sgqdc-head) {
+  gap:12px 18px;min-width:0;align-items:flex-start;flex-wrap:wrap;
+}
+.platform-layout.sgq-clean-shell .platform-content :is(.page-head,.lean-header,.sgq-module-intro,.sgqe-heading,.sgqr-heading,.sgqr-head,.sgq41-heading,.sgqa-heading,.sgqrd-head,.sgq45-title,.sgqo-head,.sgq24-head,.sgqf-heading,.sgqw-head,.sgqp-person-head,.panel-head,.sgqe-panel-heading,.sgqa-section-head,.sgq2-surface-head,.sgqcat-head,.sgqrev-header,.sgqdc-head)>div:first-child {flex:1 1 260px;min-width:0;max-width:100%}
+.platform-layout.sgq-clean-shell .platform-content :is(.page-head,.lean-header,.sgq-module-intro,.sgqe-heading,.sgqr-heading,.sgqr-head,.sgq41-heading,.sgqa-heading,.sgqrd-head,.sgq45-title,.sgqo-head,.sgq24-head,.sgqf-heading,.sgqw-head,.sgqp-person-head,.panel-head,.sgqe-panel-heading,.sgqa-section-head,.sgq2-surface-head,.sgqcat-head,.sgqrev-header,.sgqdc-head) p {
+  max-width:none!important;width:auto!important;line-height:1.6;white-space:normal;text-wrap:pretty;overflow-wrap:break-word; margin:5px 0 0;
+}
+.platform-layout.sgq-clean-shell .platform-content :is(.page-head,.lean-header,.sgq-module-intro,.sgqe-heading,.sgqr-heading,.sgqr-head,.sgq41-heading,.sgqa-heading,.sgqrd-head,.sgq45-title,.sgqo-head,.sgq24-head,.sgqf-heading,.sgqw-head,.sgqp-person-head,.sgqcat-head,.sgqrev-header,.sgqdc-head) h1 {font-size:25px;line-height:1.26;letter-spacing:-.02em;text-wrap:wrap;overflow-wrap:break-word;margin:0 0 6px}
+.platform-layout.sgq-clean-shell .platform-content :is(.panel-head,.sgqe-panel-heading,.sgqa-section-head,.sgq2-surface-head) h2 {font-size:19px;line-height:1.3;margin:0;letter-spacing:-.01em;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content :is(.page-head,.lean-header) .back-link {display:inline-flex;max-width:100%;margin:0 0 12px;line-height:1.5;white-space:normal}
+.platform-layout.sgq-clean-shell .platform-content :is(.page-head,.lean-header) .eyebrow {display:block;line-height:1.5;margin:0 0 7px}
+.platform-layout.sgq-clean-shell .platform-content :is(.page-actions,.sgq45-head-buttons,.sgqe-actions-row,.sgqrd-actions) {min-width:0;max-width:100%;gap:8px;flex-wrap:wrap}
+/* Documentary module: exactly one content rail, including legacy wrappers. */
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope > :is(.sgqcat,.sgqrev,.sgq2,.sgqdc-home,.sgq3-doc-view,.sgq3-review-page,.sgq3-migration-page,.sgq3-import-page,.sgq3-copies,.sgqo,.lean-header,.page-head,.lean-narrow,.lean-link-grid,.sgq8-pending-columns,.grid-2,.panel) {
+  width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0;box-sizing:border-box;
+}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-home {width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgq69-module-header,.sgq71-tiles,.sgqcat-head,.sgqrev-header,.sgqdc-head,.sgqdc-kpis,.sgqdc-queues,.sgqrev-tabs,.sgqrev-list,.sgq71-table-scroll,.sgqx2-filter-surface) {width:100%;max-width:none!important;min-width:0;box-sizing:border-box;margin-inline:0!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgqcat-head,.sgqrev-header,.sgqdc-head,.lean-header,.page-head,.lean-doc-head) {padding:0 0 16px!important;margin:0 0 20px!important;border:0!important;border-bottom:1px solid var(--sgq72-line)!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;align-items:flex-start;justify-content:space-between}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgqcat-head,.sgqrev-header,.sgqdc-head,.lean-header,.page-head,.lean-doc-head) > :is(.btn,.page-actions) {margin:0;flex:0 0 auto;max-width:100%}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgqcat-head,.sgqrev-header,.sgqdc-head,.lean-header,.page-head) h1 {font-size:25px!important;line-height:1.26;margin:0 0 6px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgq69-module-header h1 {font-size:28px;line-height:1.25}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.panel-head,.sgq2-surface-head) p {font-size:14px;line-height:1.6;color:var(--sgq72-muted)}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.panel-head,.sgq2-surface-head) h2 {font-size:19px;line-height:1.3}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .lean-doc-head .sgqux-doc-title {max-width:none!important;font-size:17px;line-height:1.5;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .lean-doc-head .sgqux-doc-code {font-size:25px!important;line-height:1.26;margin:0 0 8px!important}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgq3-doc-view,.sgq3-review-page,.sgq3-migration-page,.sgq3-import-page) .panel {border-radius:8px;box-shadow:none}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqd-document-shortcut strong {white-space:normal;overflow-wrap:break-word;font-size:13px;line-height:1.4}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqd-document-shortcut {min-height:44px;max-width:100%}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqrev-item-main {flex:1 1 260px}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-queues {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgqdc-queue,.sgqdc-task,.sgqdc-task>span,.sgqdc-task>div) {min-width:0}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-task :is(strong,small) {overflow-wrap:break-word;line-height:1.55}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-task em {white-space:nowrap;flex:0 0 auto}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqrev-tab {min-width:0;overflow-wrap:break-word}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgq71-doc-table td {line-height:1.55}
+.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgq71-tiles {grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+@media(max-width:1000px){.platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-queues {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgq71-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgq69-module-header h1{font-size:23px}
+ .platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgqcat-head,.sgqrev-header,.sgqdc-head,.lean-header,.page-head,.lean-doc-head) > div:first-child{flex:1 1 100%}
+ .platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope :is(.sgqcat-head,.sgqrev-header,.sgqdc-head,.lean-header,.page-head,.lean-doc-head) > :is(.btn,.page-actions){margin-left:0;justify-content:flex-start}
+ .platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-task{flex-wrap:wrap}
+ .platform-layout.sgq-clean-shell .platform-content.sgq71-document-scope .sgqdc-task em{margin-left:auto}
+}

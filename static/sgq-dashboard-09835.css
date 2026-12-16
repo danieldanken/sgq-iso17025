@@ -1,0 +1,7 @@
+/* v0.9.8.35: esconder indicadores de acompanhamento vazios sem alterar contagens. */
+.sgq24-indicators.sgq35-indicators-user{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sgq24-workspace.sgq35-workspace-single{grid-template-columns:minmax(0,1fr)}
+@media(max-width:430px){
+ .sgq24-indicators.sgq35-indicators-user{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sgq24-indicators.sgq35-indicators-user .sgq24-indicator:last-child{grid-column:auto}
+}

@@ -1,0 +1,14 @@
+/* SGQIA 0.9.8.37: consultar ciencia e treinamento sem confundir responsabilidades. */
+.sgq37-document-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sgq37-document-cards .lean-hero-card{padding:19px;min-height:170px}
+.sgq37-document-cards .lean-hero-card strong{font-size:36px}
+.sgq37-document-cards .lean-hero-card span:not(.lean-overline){font-size:13px;line-height:1.5}
+.sgq37-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 17px}
+.sgq37-summary a{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 17px;border:1px solid #dce9df;border-radius:12px;background:#f9fcfa;text-decoration:none;color:#204732}
+.sgq37-summary a:hover,.sgq37-summary a[aria-current="page"]{border-color:#83b99a;background:#eff8f1}
+.sgq37-summary a strong{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sgq37-summary a span{font-size:13px;line-height:1.45;font-weight:700}
+.sgq37-alert{border:1px solid #ebd6a8;background:#fff9ed;color:#694e1e;padding:12px 15px;margin:0 0 16px;border-radius:10px;font-size:13px;line-height:1.5}
+.sgq37-summary a:focus-visible{outline:3px solid #83b99a;outline-offset:3px}
+@media(max-width:1100px){.sgq37-document-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sgq37-document-cards,.sgq37-summary{grid-template-columns:1fr}.sgq37-document-cards .lean-hero-card{min-height:130px}}

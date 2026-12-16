@@ -1,0 +1,36 @@
+/* SGQIA v0.9.8.51 - arquivo primeiro, gestão em segundo plano. */
+.sgq51-evidence {padding:clamp(16px,2.3vw,28px)!important;}
+.sgq51-head h3 {margin:0 0 4px;font-size:1.25rem;}
+.sgq51-head p {margin:0 0 15px;font-size:.87rem;}
+.sgq51-file-list {display:grid;gap:10px;}
+.sgq51-file {display:flex;align-items:center;gap:14px;padding:15px 16px;border:1px solid #dde7df;border-radius:13px;background:#fff;min-width:0;}
+.sgq51-file-icon {display:grid;place-items:center;flex:0 0 40px;height:44px;border-radius:10px;background:#e8f4ee;color:#176a43;font-size:24px;}
+.sgq51-file-info {flex:1;min-width:0;overflow-wrap:anywhere;}
+.sgq51-file-info strong {display:block;margin-bottom:6px;font-size:.96rem;}
+.sgq51-file-meta {display:flex;gap:10px;flex-wrap:wrap;color:#61746a;font-size:.79rem;}
+.sgq51-file-sync {font-size:.79rem;margin-top:5px;}
+.sgq51-ok {color:#167348;} .sgq51-pending {color:#93600a;}
+.sgq51-superseded {opacity:.7;}
+.sgq51-file-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+.sgq51-file-controls .btn {white-space:nowrap;}
+.sgq51-file-more {position:relative;}
+.sgq51-file-more > summary {padding:8px 9px;color:#215c42;font-size:.83rem;cursor:pointer;}
+.sgq51-file-more[open] {width:100%;}
+.sgq51-file-more-inner {display:grid;gap:10px;border:1px solid #e2ebe4;background:#fbfdfa;padding:12px;border-radius:9px;max-width:350px;}
+.sgq51-file-more-inner label,.sgq51-file-more-inner input,.sgq51-file-more-inner textarea {width:100%;}
+.sgq51-hash {font-size:.74rem;color:#61766d;overflow-wrap:anywhere;}
+.sgq51-replace {margin-top:3px;}
+.sgq51-replace summary {cursor:pointer;font-size:.83rem;}
+.sgq51-drive-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;border-top:1px solid #e4ebe6;padding:14px 0 0;}
+.sgq51-drive-text {display:flex;flex-direction:column;gap:4px;flex:1 1 280px;}
+.sgq51-drive-text strong {font-size:.9rem;}
+.sgq51-drive-text span {font-size:.82rem;color:#586e60;}
+.sgq51-drive-error {margin-top:12px;padding:12px 14px;border:1px solid #ebc6ad;border-left:4px solid #b5532a;border-radius:9px;background:#fffaf6;}
+.sgq51-drive-error p {margin:5px 0 8px;font-size:.9rem;}
+.sgq51-drive-error small {color:#755a47;}
+.sgq51-drive-done {color:#176847;font-size:.88rem;margin:12px 0 0;}
+.sgq51-explain {margin-top:13px;padding:11px 12px;background:#f9fbf9;border:1px solid #e5ebe6;border-radius:9px;}
+.sgq51-explain summary {font-size:.87rem;font-weight:600;color:#2b6147;}
+.sgq51-explain p {margin:8px 0 0;font-size:.84rem;}
+.sgq51-empty {color:#66766c;}
+@media(max-width:750px){.sgq51-file {align-items:flex-start;flex-wrap:wrap;gap:9px;padding:13px;}.sgq51-file-icon {height:38px;flex-basis:36px;}.sgq51-file-info {flex-basis:calc(100% - 50px);}.sgq51-file-controls {width:100%;justify-content:flex-start;padding-left:46px;}.sgq51-file-more[open] {width:100%;}.sgq51-drive-summary form,.sgq51-drive-summary form button {max-width:100%;}.sgq51-file-more-inner {max-width:100%;}}

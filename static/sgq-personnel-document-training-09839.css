@@ -1,0 +1,13 @@
+/* SGQIA 0.9.8.39 - resumo consultivo; sem alteracao do fluxo documental. */
+.sgq39-doc-training { border:1px solid var(--border, #dbe3e7); border-radius:12px; padding:16px; margin:18px 0; }
+.sgq39-section-heading {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px}
+.sgq39-section-heading h3 {font-size:1rem; margin:0 0 4px}
+.sgq39-section-heading p {font-size:.86rem; margin:0; color:var(--muted,#697681)}
+.sgq39-person-training-heading {margin-top:20px}
+.sgq39-counts {display:flex;gap:6px;flex-wrap:wrap}
+.sgq39-counts span {border:1px solid var(--border,#dae2e5); border-radius:999px; padding:4px 9px; font-size:.78rem}
+.sgq39-training-row {gap:12px}
+.sgq39-training-actions {display:flex; flex-direction:column; align-items:flex-end; gap:7px; min-width:115px}
+.sgq39-training-actions a {font-size:.83rem}
+.sgq39-note {background:var(--surface-2,#f4f7f7);border-left:3px solid var(--primary,#407e7c);padding:10px 12px;line-height:1.4;font-size:.88rem;margin-top:14px}
+@media(max-width:640px){.sgq39-doc-training{padding:11px}.sgq39-training-actions{align-items:flex-start}.sgq39-training-row{flex-wrap:wrap}}

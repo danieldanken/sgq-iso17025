@@ -1,0 +1,42 @@
+/* SGQIA v0.9.8.44 — ficha orientada por atividade, sem modificar formulários. */
+.sgq44-focus{padding:20px;border:1px solid #d9e8de;border-radius:14px;background:#fff;margin:0 0 14px;color:#254334}
+.sgq44-focus-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:19px}
+.sgq44-eyebrow{font-size:10px;letter-spacing:.13em;font-weight:800;color:#3b8560}
+.sgq44-focus-heading h2{font-size:21px;line-height:1.25;margin:5px 0 7px;color:#203f2e}
+.sgq44-focus-heading p{font-size:12px;color:#63796a;margin:0;max-width:760px;line-height:1.5}
+.sgq44-counter{flex-shrink:0;border-radius:30px;padding:8px 10px;background:#edf6ef;color:#36724f;font-size:11px;font-weight:800}
+.sgq44-toolbar{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:15px}
+.sgq44-search-label{font-size:11px;color:#5b7464;font-weight:700;width:min(400px,100%);display:grid;gap:5px}
+.sgq44-search-label input{display:block;width:100%;min-height:38px;border:1px solid #cddfd1;border-radius:8px;padding:9px 12px;background:#fff;color:#233e2e;font:inherit;font-size:13px}
+.sgq44-tally{color:#738879;font-size:11px}
+.sgq44-activity-list{display:grid;gap:9px}
+.sgq44-activity{border:1px solid #dfe9e1;border-radius:11px;overflow:hidden;background:#fff}
+.sgq44-activity[open]{border-color:#aaceb5;box-shadow:0 4px 18px rgba(32,95,51,.045)}
+.sgq44-activity[hidden]{display:none!important}
+.sgq44-activity-summary{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto;align-items:center;gap:13px;padding:15px 16px;cursor:pointer;list-style:none}
+.sgq44-activity-summary::-webkit-details-marker{display:none}
+.sgq44-activity-summary:focus-visible{outline:3px solid #549b71;outline-offset:-3px}
+.sgq44-expander{width:10px;height:10px;border:solid #548263;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.sgq44-activity[open] .sgq44-expander{transform:rotate(45deg)}
+.sgq44-name{min-width:0}
+.sgq44-name strong{display:block;line-height:1.4;font-size:13px;overflow-wrap:anywhere;color:#213f2c}
+.sgq44-name small{display:block;margin-top:3px;color:#728577;font-size:11px;line-height:1.35}
+.sgq44-show{color:#31784f;font-size:11px;font-weight:700}
+.sgq44-activity-body{padding:0 15px 17px 45px;background:#fbfdfb;border-top:1px solid #e8efe9}
+.sgq44-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:16px 0}
+.sgq44-step{border:1px solid #dfe8e1;border-radius:9px;padding:12px;background:#fff;min-width:0}
+.sgq44-step-label{font-size:10px;color:#538163;font-weight:800;display:block;margin-bottom:8px}
+.sgq44-step strong{display:block;color:#294a34;font-size:12px;line-height:1.4;min-height:34px}
+.sgq44-step small{color:#667b6e;font-size:11px;line-height:1.45;display:block;margin-top:5px}
+.sgq44-next{padding:12px 13px;border-radius:9px;background:#edf6f0;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.sgq44-next strong{display:block;font-size:12px;color:#214e32}
+.sgq44-next p{font-size:11px;color:#54705d;margin:4px 0 0;line-height:1.5}
+.sgq44-primary{box-sizing:border-box;white-space:normal;border-radius:8px;padding:10px 14px;text-align:center;font-size:12px;font-weight:800;text-decoration:none;line-height:1.4;flex:0 0 auto}
+.sgq44-primary-action{background:#23794f;color:#fff!important}.sgq44-primary-action:hover{background:#1b5c3c}
+.sgq44-primary-consult{color:#276f49!important;background:#fff;border:1px solid #a9cfb6}.sgq44-primary-consult:hover{background:#f5faf6}
+.sgq44-note{margin:15px 0 0;color:#667f6b;font-size:11px;line-height:1.5}
+.sgq44-empty{background:#f4f8f5;color:#64796a;padding:18px;border-radius:9px;font-size:13px}
+.sgq44-empty[hidden]{display:none!important}
+.sgq44-workarea-note{font-size:11px;color:#60786a}
+@media(max-width:900px){.sgq44-steps{grid-template-columns:1fr}.sgq44-step strong{min-height:0}}
+@media(max-width:680px){.sgq44-focus{padding:13px}.sgq44-focus-heading{flex-direction:column}.sgq44-toolbar{align-items:stretch;flex-direction:column}.sgq44-activity-summary{grid-template-columns:15px minmax(0,1fr);gap:6px 11px;padding:13px}.sgq44-status{grid-column:2;justify-self:start}.sgq44-show{display:none}.sgq44-activity-body{padding:0 12px 12px}.sgq44-steps{padding:12px 0}.sgq44-next{flex-direction:column;align-items:stretch}.sgq44-primary{width:100%}}

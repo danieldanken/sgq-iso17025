@@ -1,0 +1,14 @@
+/* Compact navigation. Never hide accessible actions. */
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles.sgq36-ten,
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles.sgq910-eight {grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles>.sgq69-tile {grid-column:auto;min-height:64px;padding:9px;flex-direction:row;gap:8px;overflow-wrap:normal}
+.sgq36-choices{max-height:220px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;margin:8px 0;}
+.sgq36-choice{display:flex!important;align-items:flex-start;gap:8px;min-width:0;overflow-wrap:anywhere;font-weight:normal!important;padding:5px}
+.sgq36-choice input[type=checkbox]{width:auto!important;flex:none;margin-top:3px;}
+.sgq36-extra,.sgq36-general,.sgq36-docs{border:1px solid #dce4e0;padding:12px;border-radius:8px;margin:8px 0;min-width:0}
+.sgq36-extra summary,.sgq36-general summary,.sgq36-docs summary{cursor:pointer;font-weight:600}
+.sgq36-functions textarea{width:100%;box-sizing:border-box;}
+@media(max-width:1200px){.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles.sgq36-ten,.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles.sgq910-eight{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles.sgq36-ten,.platform-layout.sgq-clean-shell .sgq69-personnel-scope .sgq69-tiles.sgq910-eight{grid-template-columns:repeat(2,minmax(0,1fr))}.sgq36-choices{grid-template-columns:minmax(0,1fr)}}
+/* Other module nav already has <=6 entries; wrap on narrow viewports. */
+@media(min-width:601px) and (max-width:1100px){.platform-layout.sgq-clean-shell .platform-content .sgq69-tiles:not(.sgq36-ten):not(.sgq910-eight){grid-template-columns:repeat(3,minmax(0,1fr))}}

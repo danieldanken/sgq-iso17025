@@ -1,0 +1,46 @@
+/* SGQIA — operações visíveis e hierarquia de ações. */
+.sgq-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%;justify-content:flex-start}
+.sgq-row-action{--action-color:#40534b;--action-border:#c9d3cd;--action-bg:#fff;display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;min-height:34px;max-width:100%;box-sizing:border-box;padding:6px 10px!important;border:1px solid var(--action-border)!important;border-radius:6px!important;background:var(--action-bg)!important;color:var(--action-color)!important;font-family:inherit;font-size:13px!important;font-weight:600!important;line-height:1.25!important;text-decoration:none!important;white-space:nowrap!important;cursor:pointer;box-shadow:none!important;list-style:none;vertical-align:middle;text-transform:none!important;letter-spacing:normal!important}
+.sgq-row-action span{display:inline!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+.sgq-row-action:hover{background:color-mix(in srgb,var(--action-color) 8%,white)!important;border-color:var(--action-color)!important}
+.sgq-row-action:focus-visible{outline:2px solid var(--action-color);outline-offset:2px}
+.sgq-row-action.sgq-action-edit,.sgq-row-action.sgq-action-add{--action-color:var(--client-primary,#17664f);--action-border:#b5cbbf;--action-bg:#fff}
+.sgq-row-action.sgq-action-delete{--action-color:#a12d35;--action-border:#e5b9bc;--action-bg:#fff7f7}
+.sgq-row-action.sgq-action-cancel,.sgq-row-action.sgq-action-archive{--action-color:#875814;--action-border:#e6d2b1;--action-bg:#fffbf4}
+.sgq-row-action.sgq-action-open,.sgq-row-action.sgq-action-history{--action-color:#40534b;--action-border:#c9d3cd;--action-bg:white}
+.sgq-row-action svg.sgq-action-icon{display:inline-block!important;flex:0 0 15px;width:15px!important;height:15px!important;stroke:currentColor!important;fill:none!important;stroke-width:1.7!important;vertical-align:middle}
+.sgq-row-action svg path{stroke:currentColor!important;fill:none!important}
+summary.sgq-row-action::marker{content:''}summary.sgq-row-action::-webkit-details-marker{display:none}summary.sgq-row-action::after,summary.sgq-row-action::before{content:none!important;display:none!important}
+.sgq-inline-action-forms{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;min-width:0}
+.sgq-inline-action-forms>details:not([open]){width:auto!important;max-width:100%;margin:0!important;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
+.sgq-inline-action-forms>details[open]{flex:1 1 100%;max-width:100%;min-width:0}
+.sgq-action-disclosure:not([open]){padding:0!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important}
+.sgq-action-disclosure[open]>summary{margin-bottom:12px!important}
+.sgq-maintenance-form{max-width:100%;width:100%;box-sizing:border-box}
+.sgq-maintenance-form .nc-form>p{grid-column:1/-1;margin:0;color:#52635a}
+.nc-page .nc-table th:last-child,.nc-page .nc-table td:last-child{min-width:190px}
+.nc-page .nc-table .sgq-row-actions{min-width:180px}
+.sgq-row-actions .sgq-row-action{flex:0 0 auto}
+.sgq-profile-actions{margin:12px 0}
+.sgq-action-target{scroll-margin-top:100px}
+.sgq-action-target:target{outline:2px solid var(--client-primary,#17664f);outline-offset:3px}
+/* Wrap buttons only as complete units; scroll stays inside table on small screens. */
+@media(max-width:650px){.sgq-row-actions{gap:5px}.sgq-row-action{min-height:36px;padding:6px 8px!important;font-size:12px!important}.nc-page .nc-table th:last-child,.nc-page .nc-table td:last-child{min-width:170px}}
+/* In table rows keep the operation group together; narrow screens scroll only the table. */
+.platform-content table .sgq-row-actions{flex-wrap:nowrap;min-width:max-content;max-width:none}
+.platform-content table td:has(> .sgq-row-actions),.platform-content table td:has(.sgq71-row-actions .sgq-row-actions){width:1%;white-space:nowrap}
+.nc-page .nc-table th:last-child,.nc-page .nc-table td:last-child{min-width:0}
+.nc-page .nc-table .sgq-row-actions{min-width:max-content}
+.platform-content .sgqa-activity-actions>details:not([open]){flex:0 0 auto!important}
+.platform-content .sgqa-activity-actions>details>summary.sgq-button{min-height:34px!important;padding:6px 10px!important;font-size:13px!important;line-height:1.25!important}
+.platform-content .sgqa-activity-actions>details[open]{flex:1 1 100%!important}
+/* Preserve dates, document codes and short headings when more actions are present. */
+.nc-page .nc-table :is(th,td){overflow-wrap:normal;word-break:normal;vertical-align:middle;padding:10px}
+.nc-page .nc-table th{white-space:nowrap}
+.nc-page .nc-table td:nth-child(1){min-width:180px;overflow-wrap:anywhere}
+.nc-page .nc-table td:nth-child(2){min-width:104px;white-space:nowrap}
+.nc-page .nc-table td:nth-child(3){min-width:110px;overflow-wrap:anywhere}
+.nc-page .nc-table td:nth-child(4){min-width:150px;overflow-wrap:normal}
+.nc-page .nc-table td:nth-child(5){min-width:100px;white-space:nowrap}
+.nc-page .nc-table .sgq-row-action{padding:6px 8px!important}
+.sgq71-table-scroll table td:first-child{white-space:nowrap;min-width:76px;overflow-wrap:normal!important;word-break:normal!important}

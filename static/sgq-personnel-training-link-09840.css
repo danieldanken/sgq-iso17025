@@ -1,0 +1,11 @@
+/* SGQIA 0.9.8.40: associação formal sem duplicação de evidências */
+.sgq40-link-display {padding:9px 11px;border:1px solid var(--border,#dae2e5);border-radius:8px;margin:7px 0;font-size:.85rem;line-height:1.55;background:var(--surface-2,#f7f9fa)}
+.sgq40-link-display small {display:block;margin-top:4px}
+.sgq40-link-form {margin-top:8px;padding:6px 10px;border-left:3px solid var(--primary,#407e7c)}
+.sgq40-link-form form {margin:10px 0;display:grid;gap:9px;max-width:580px}
+.sgq40-link-form label {display:grid;gap:5px;font-size:.86rem}
+.sgq40-link-form select,.sgq40-link-form textarea {width:100%}
+.sgq40-link-form summary,.sgq40-history summary {cursor:pointer;font-weight:600;font-size:.85rem}
+.sgq40-history {margin-top:9px}
+.sgq40-history small {display:block;padding:5px 8px}
+.sgq40-feedback{border-left:3px solid #367e68;background:#f1f8f4;padding:10px 12px;border-radius:4px;font-size:.9rem}
